@@ -332,7 +332,9 @@
   <script>
   document.addEventListener("DOMContentLoaded", () => {
     const SAVE_KEY = "ant_kingdom_zanvora_v1";
-    const PORTAL_GAME_FOLDER = "Games/AntKingdom";
+    const PORTAL_GAME_ID = "antkingdom";
+    const PORTAL_GAME_FOLDER = "games/antkingdom";
+    const PORTAL_URL = "../../index.html";
     const WORLD_W = 2400;
     const RIVAL_KEYS = ["red", "yellow", "blue", "green"];
     const FACTIONS = {
@@ -522,36 +524,63 @@
       } catch (e) {}
     }
 
-    function returnToZanvoraPortal() {
-      saveState(true);
-      const payload = {
-        type: "back_to_portal",
-        action: "back_to_portal",
-        gameId: "ant-kingdom",
-        folder: PORTAL_GAME_FOLDER
-      };
-      let notifiedHost = false;
+    function sendPortalMessage(msgObj) {
+      let sent = false;
       try {
         if (window.parent && window.parent !== window) {
-          window.parent.postMessage("back_to_portal", "*");
-          window.parent.postMessage(payload, "*");
-          notifiedHost = true;
+          window.parent.postMessage(msgObj, "*");
+          sent = true;
         }
       } catch (e) {}
       try {
         if (window.opener && !window.opener.closed) {
-          window.opener.postMessage("back_to_portal", "*");
-          window.opener.postMessage(payload, "*");
-          notifiedHost = true;
+          window.opener.postMessage(msgObj, "*");
+          sent = true;
         }
       } catch (e) {}
-      if (!notifiedHost) {
+      return sent;
+    }
+
+    function returnToZanvoraPortal() {
+      saveState(true);
+      const payload = {
+        source: "ZANVORA_GAME",
+        type: "back_to_portal",
+        action: "back_to_portal",
+        gameId: PORTAL_GAME_ID,
+        game: PORTAL_GAME_ID,
+        folder: PORTAL_GAME_FOLDER,
+        payload: {
+          level: S.level,
+          food: Math.floor(S.food),
+          waveCount: S.waveCount
+        }
+      };
+
+      const hasParentIframe = !!(window.parent && window.parent !== window);
+      const hasOpenerTab = !!(window.opener && !window.opener.closed);
+
+      sendPortalMessage(payload);
+
+      if (hasParentIframe) {
+        showToast("Kembali ke Portal Zanvora Studio...");
+        return;
+      }
+
+      if (hasOpenerTab) {
         try {
-          window.location.href = "../../index.html";
-          return;
+          window.opener.focus();
+        } catch (e) {}
+        try {
+          window.opener.location.hash = "#games";
         } catch (e) {}
       }
-      showToast("Kembali ke Portal Zanvora Studio...");
+
+      try {
+        window.location.href = PORTAL_URL;
+      } catch (e) {
+        showToast("Kembali ke Portal Zanvora Studio...");
+      }
     }
 
     function formatGameClock() {
@@ -1467,8 +1496,8 @@
         a.dustCd = Math.max(0, (a.dustCd || 0) - dt);
         const reach = a.caste === "spitter" ? 105 : 36;
         const moveSpd = (a.caste === "alate" ? 76 : a.caste === "guard" ? 36 : a.caste === "soldier" ? 48 : 44)
-                        * (a.faction === "black" ? 1 + (S.upgrades.speed - 1) * 0.14 : 1)
-                        * season.speedMult * rainSlow * (a.y > groundY ? floodSlow : 1);
+          * (a.faction === "black" ? 1 + (S.upgrades.speed - 1) * 0.14 : 1)
+          * season.speedMult * rainSlow * (a.y > groundY ? floodSlow : 1);
 
         let enemy = null, enemyDist = reach;
         for (let j = 0; j < ants.length; j++) {
