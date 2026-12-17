@@ -48,7 +48,8 @@
     .btn.active { background: var(--accent); color: #111827; border-color: #fde68a; }
     .btn.danger { border-color: rgba(239,68,68,.5); color: #fca5a5; }
     .btn.water { background: rgba(37, 99, 235, 0.9); border-color: #93c5fd; color: #fff; }
-    .btn.captured { opacity: 0.65; border-style: dashed; }
+    .btn.captured { opacity: 0.72; border-style: dashed; border-color: rgba(253, 224, 71, 0.55); }
+    .base-hp-tag { font-size: 9.5px; opacity: 0.88; font-weight: 800; }
 
     #baseNavBar {
       position: fixed; top: calc(44px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
@@ -216,11 +217,11 @@
   <!-- Navigasi Cepat Markas Kerajaan -->
   <div id="baseNavBar" aria-label="Navigasi Cepat Markas Kerajaan">
     <span class="nav-label">📍 Markas:</span>
-    <button class="btn active" data-base="black" title="Pindah kamera ke Markas Semut Hitam">⚫ Hitam</button>
-    <button class="btn" data-base="red" title="Pindah kamera ke Markas Semut Merah">🔴 Merah</button>
-    <button class="btn" data-base="yellow" title="Pindah kamera ke Markas Semut Kuning">🟡 Kuning</button>
-    <button class="btn" data-base="blue" title="Pindah kamera ke Markas Semut Biru">🔵 Biru</button>
-    <button class="btn" data-base="green" title="Pindah kamera ke Markas Semut Hijau">🟢 Hijau</button>
+    <button class="btn active" data-base="black" title="Pindah kamera ke Markas Semut Hitam">⚫ Hitam <span class="base-hp-tag" id="baseTagBlack"></span></button>
+    <button class="btn" data-base="red" title="Pindah kamera ke Markas Semut Merah">🔴 Merah <span class="base-hp-tag" id="baseTagRed"></span></button>
+    <button class="btn" data-base="yellow" title="Pindah kamera ke Markas Semut Kuning">🟡 Kuning <span class="base-hp-tag" id="baseTagYellow"></span></button>
+    <button class="btn" data-base="blue" title="Pindah kamera ke Markas Semut Biru">🔵 Biru <span class="base-hp-tag" id="baseTagBlue"></span></button>
+    <button class="btn" data-base="green" title="Pindah kamera ke Markas Semut Hijau">🟢 Hijau <span class="base-hp-tag" id="baseTagGreen"></span></button>
   </div>
 
   <!-- Log Kejadian -->
@@ -510,15 +511,20 @@
     }
 
     let S = loadState();
+    function syncColonyCountsSnapshot() {
+      if (!Array.isArray(ants) || ants.length === 0) return;
+      S.colonyCounts = {
+        worker: ants.filter(a => a.faction === "black" && a.caste === "worker").length,
+        soldier: ants.filter(a => a.faction === "black" && a.caste === "soldier").length,
+        guard: ants.filter(a => a.faction === "black" && a.caste === "guard").length,
+        spitter: ants.filter(a => a.faction === "black" && a.caste === "spitter").length,
+        alate: ants.filter(a => a.faction === "black" && a.caste === "alate").length
+      };
+    }
+
     function saveState(silent = true) {
       try {
-        S.colonyCounts = {
-          worker: ants.filter(a => a.faction === "black" && a.caste === "worker").length,
-          soldier: ants.filter(a => a.faction === "black" && a.caste === "soldier").length,
-          guard: ants.filter(a => a.faction === "black" && a.caste === "guard").length,
-          spitter: ants.filter(a => a.faction === "black" && a.caste === "spitter").length,
-          alate: ants.filter(a => a.faction === "black" && a.caste === "alate").length
-        };
+        syncColonyCountsSnapshot();
         localStorage.setItem(SAVE_KEY, JSON.stringify(S));
         if (!silent) showToast("Progres tersimpan!");
       } catch (e) {}
@@ -582,6 +588,11 @@
         showToast("Kembali ke Portal Zanvora Studio...");
       }
     }
+
+    window.addEventListener("pagehide", () => saveState(true));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveState(true);
+    });
 
     function formatGameClock() {
       const h = Math.floor(S.timeHours) % 24;
@@ -813,6 +824,20 @@
     pushLog(`👑 Koloni siap • 4 Kerajaan Rival (${S.difficulty.toUpperCase()})`);
 
     function syncBaseNavUI() {
+      const blackTag = document.getElementById("baseTagBlack");
+      if (blackTag) blackTag.textContent = `${Math.max(0, Math.floor(S.queenHp))}`;
+
+      RIVAL_KEYS.forEach(rk => {
+        const tagEl = document.getElementById(`baseTag${rk.charAt(0).toUpperCase() + rk.slice(1)}`);
+        if (!tagEl) return;
+        if (S.baseCaptured[rk]) {
+          tagEl.textContent = "✓";
+        } else {
+          const hpVal = Math.max(0, Math.floor(S.baseHp[rk] ?? ((rk === "blue" || rk === "green") ? 420 : 400)));
+          tagEl.textContent = `${hpVal}`;
+        }
+      });
+
       document.querySelectorAll("[data-base]").forEach(btn => {
         const key = btn.dataset.base;
         const isCaptured = key !== "black" && !!S.baseCaptured[key];
@@ -931,7 +956,9 @@
       const nestX = WORLD_W * FACTIONS.black.baseX;
       spawnAnt("black", caste, nestX, groundY + yOff);
       if (lvUp) { S.level += 1; addFloat(nestX, groundY - 40, `👑 Koloni Lv.${S.level}!`, "#fde047"); }
-      beep(620, 0.07); updateHUD();
+      beep(620, 0.07);
+      saveState(true);
+      updateHUD();
     }
 
     document.getElementById("btnSpawnWorker").addEventListener("click", () => buyUnit(15, 0, "worker"));
@@ -1151,7 +1178,7 @@
       wrap.querySelectorAll("[data-claim]").forEach(btn => {
         btn.onclick = () => {
           const q = QUESTS.find(x => x.id === btn.dataset.claim);
-          if (!q) return;
+          if (!q || S.questsDone[q.id]) return;
           S.questsDone[q.id] = true; S.food += q.reward.food; S.protein += q.reward.protein;
           beep(880, 0.12); showToast(`Hadiah: +${q.reward.food}🍯 +${q.reward.protein}🧬`); renderQuests(); updateHUD(); saveState(true);
         };
@@ -1181,7 +1208,7 @@
       wrap.querySelectorAll("[data-ach]").forEach(btn => {
         btn.onclick = () => {
           const a = ACHS.find(x => x.id === btn.dataset.ach);
-          if (!a) return;
+          if (!a || S.achDone[a.id]) return;
           S.achDone[a.id] = true; S.food += a.reward.food; S.protein += a.reward.protein;
           beep(920, 0.14, "triangle"); showToast(`Prestasi Diraih! +${a.reward.food}🍯 +${a.reward.protein}🧬`); renderAch(); updateHUD(); saveState(true);
         };
@@ -1235,6 +1262,7 @@
     }
 
     function updateHUD() {
+      syncColonyCountsSnapshot();
       document.getElementById("uiFood").textContent = Math.floor(S.food);
       document.getElementById("uiProtein").textContent = Math.floor(S.protein);
       document.getElementById("uiQueenHp").textContent = Math.max(0, Math.floor(S.queenHp));
