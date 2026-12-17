@@ -38,10 +38,13 @@
     .gradient { background: linear-gradient(100deg,#fff 10%,#71dcff 48%,#9c7aff 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero p { color: var(--muted); max-width: 610px; margin: 18px auto 27px; line-height: 1.8; font-size: clamp(14px,2vw,17px); }
     .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 12px; padding: 13px 20px; font-size: 14px; font-weight: 850; transition: .2s; border: 1px solid var(--line); cursor: pointer; font-family: inherit; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 13px 20px; font-size: 14px; font-weight: 850; transition: .2s; border: 1px solid var(--line); cursor: pointer; font-family: inherit; }
     .btn-primary { color: #04101e; background: linear-gradient(100deg,#65e0ff,#5997ff); border: 0; box-shadow: 0 8px 28px #278fff38; }
     .btn:hover { transform: translateY(-3px); filter: brightness(1.1); }
     .btn-ghost { background: #ffffff08; color: white; }
+
+    .ico { width: 16px; height: 16px; flex: none; display: block; }
+    .ico-sm { width: 15px; height: 15px; flex: none; display: block; }
 
     .orbital { width: min(520px,85vw); height: 170px; margin: 48px auto 0; position: relative; display: grid; place-items: center; }
     .orbital:before,.orbital:after { content:""; position:absolute; inset: 24px 5%; border: 1px solid #36bfff66; border-radius: 50%; transform: rotate(-12deg); box-shadow: 0 0 28px #1d91ff24; }
@@ -67,9 +70,9 @@
     .game { overflow:hidden; border:1px solid var(--line); border-radius:20px; background: linear-gradient(145deg,#121d35,#0b1224); transition:.25s; display:flex; flex-direction:column; }
     .game[hidden] { display:none; }
     .game:hover { transform: translateY(-5px); border-color:#53bdff88; box-shadow:0 18px 45px #0005; }
-    .art { min-height: 175px; display:grid; place-items:center; position:relative; overflow:hidden; background: radial-gradient(circle at 50% 55%,#247dce66,transparent 45%), linear-gradient(130deg,#101c3b,#11102a); }
-    .art:before { content:""; position:absolute; width:210px;height:210px;border:1px solid #65cfff55;border-radius:50%; box-shadow:0 0 40px #358cff33; }
-    .art-icon { position:relative; font-size:68px; filter: drop-shadow(0 8px 18px #259fff77); }
+    .art { height: 214px; position:relative; overflow:hidden; background: #091020; border-bottom: 1px solid rgba(135,170,255,.14); }
+    .art-canvas { width: 100%; height: 100%; display: block; }
+    .art-vignette { position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 -24px 36px rgba(6,10,22,.62), inset 0 1px 0 rgba(255,255,255,.08); }
     .game-body { padding:20px; display:flex; flex-direction:column; flex:1; }
     .game-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .game h3 { margin:0; font-size:19px; }
@@ -89,7 +92,7 @@
     .about-card p { color:var(--muted); line-height:1.8; font-size:14px; }
     .values { display:grid; gap:15px; }
     .value { display:flex; gap:13px; align-items:center; }
-    .value-icon { width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#1c3760;color:#7cddff;font-size:18px; }
+    .value-icon { width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:#1c3760;color:#7cddff;border:1px solid #4bbfff33; }
     .value b { display:block;font-size:14px; }
     .value small { color:var(--muted);font-size:12px; }
 
@@ -100,9 +103,10 @@
     .modal-backdrop { position:fixed; inset:0; z-index:50; background:rgba(4,8,19,.8); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; }
     .modal-backdrop.open { display:flex; }
     .modal-panel { width:min(620px,100%); max-height:90vh; overflow-y:auto; border:1px solid #4bbfff55; border-radius:20px; background:linear-gradient(145deg,#121d35,#0a1122); padding:24px; position:relative; box-shadow:0 24px 60px rgba(0,0,0,.65); }
-    .modal-close { position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:#ffffff0d; color:var(--text); cursor:pointer; font-size:14px; }
+    .modal-close { position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:#ffffff0d; color:var(--text); cursor:pointer; display:grid; place-items:center; }
     .modal-head { display:flex; align-items:center; gap:14px; padding-right:40px; margin-top:10px; }
-    .modal-emoji { font-size:42px; }
+    .modal-visual { width:108px; height:68px; flex:none; border-radius:14px; border:1px solid #4bbfff44; background:#091020; overflow:hidden; position:relative; }
+    .modal-visual canvas { width:100%; height:100%; display:block; }
     .modal-head h3 { margin:0; font-size:22px; }
     .modal-sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
     .modal-block { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
@@ -110,7 +114,7 @@
     .modal-block p { margin:0; color:#d7e2f8; font-size:13.5px; line-height:1.7; }
     .ctrl-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .ctrl-box { border:1px solid var(--line); border-radius:12px; padding:12px; background:#0b1326aa; }
-    .ctrl-box strong { display:block; font-size:12.5px; margin-bottom:4px; color:#fff; }
+    .ctrl-label { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; margin-bottom:5px; color:#fff; font-weight:700; }
     .ctrl-box span { display:block; font-size:12.5px; color:var(--muted); line-height:1.55; }
     .notes-list { margin:0; padding-left:18px; display:grid; gap:6px; color:#d7e2f8; font-size:13px; }
     .modal-foot { margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
@@ -129,6 +133,7 @@
       nav { gap:14px; font-size:12px; }
       .hero { padding:66px 0 42px; }
       .orbital { margin-top:38px; height:140px; }
+      .art { height: 192px; }
       .games { grid-template-columns:1fr; }
       .about { grid-template-columns:1fr; }
       .section-head { align-items:start; flex-direction:column; }
@@ -157,7 +162,15 @@
       <h1><span class="gradient">ZANVORA</span><br>STUDIO</h1>
       <p>Selamat datang di dunia game Zanvora Studio. Temukan game seru yang bisa dimainkan langsung melalui browser.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#games">🎮 LIHAT GAME</a>
+        <a class="btn btn-primary" href="#games">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M8 10v4M6 12h4"/>
+            <circle cx="15.5" cy="11" r="1" fill="currentColor"/>
+            <circle cx="18" cy="13" r="1" fill="currentColor"/>
+          </svg>
+          <span>LIHAT GAME</span>
+        </a>
         <a class="btn btn-ghost" href="#about">TENTANG KAMI</a>
       </div>
       <div class="orbital" aria-hidden="true"><div class="orbital-logo">Z</div></div>
@@ -169,7 +182,10 @@
       </div>
       <div class="game-tools">
         <label class="search-box">
-          <span aria-hidden="true">⌕</span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
           <input id="gameSearch" type="search" placeholder="Cari game..." aria-label="Cari game">
         </label>
         <div class="filters" role="group" aria-label="Filter game">
@@ -181,91 +197,127 @@
       <p class="no-results" id="noResults" hidden>Game tidak ditemukan.</p>
       <div class="games" id="gamesList">
         <article class="game" data-id="rolling-ball-ultimate" data-status="available" data-name="rolling ball ultimate">
-          <div class="art"><div class="art-icon">🔵</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="rolling-ball-ultimate" role="img" aria-label="Render HD semi-realistis bola metalik biru di lintasan arena 3D"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>Rolling Ball Ultimate</h3><span class="tag">AVAILABLE</span></div>
             <div class="game-meta-line">3D Arcade • Obstacle Course</div>
             <div class="game-recent-line" data-recent-for="rolling-ball-ultimate" hidden></div>
             <p>Kendalikan bola, lewati rintangan, dan taklukkan berbagai level.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="rolling-ball-ultimate" href="https://fauzanhw.github.io/Rolling-Ball-Ultimate/" target="_blank" rel="noopener noreferrer">▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="rolling-ball-ultimate" href="https://fauzanhw.github.io/Rolling-Ball-Ultimate/" target="_blank" rel="noopener noreferrer">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="rolling-ball-ultimate">DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="rolling-ball-ultimate">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="rolling-ball-ultimate"></button>
             </div>
           </div>
         </article>
 
         <article class="game" data-id="laundryku" data-status="available" data-name="laundryku simulasi laundry 3d">
-          <div class="art"><div class="art-icon">🧺</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="laundryku" role="img" aria-label="Render HD semi-realistis ruang laundry dengan mesin cuci kaca, deterjen, dan setrika uap"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>LaundryKu</h3><span class="tag">AVAILABLE</span></div>
             <div class="game-meta-line">3D Simulation • Business Management</div>
             <div class="game-recent-line" data-recent-for="laundryku" hidden></div>
             <p>Kelola usaha laundry 3D, atur tarif, stok deterjen & pewangi, mini-game setrika, serta dekorasi toko.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="laundryku" href="./games/laundryku/index.html" target="_blank" rel="noopener noreferrer">▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="laundryku" href="./games/laundryku/index.html" target="_blank" rel="noopener noreferrer">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="laundryku">DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="laundryku">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="laundryku"></button>
             </div>
           </div>
         </article>
 
         <article class="game" data-id="antkingdom" data-status="available" data-name="ant kingdom antkingdom simulasi semut kerajaan perang koloni">
-          <div class="art"><div class="art-icon">🐜</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="antkingdom" role="img" aria-label="Render HD semi-realistis terowongan bawah tanah berlapis dengan semut koloni dan genangan air"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>Ant Kingdom</h3><span class="tag">AVAILABLE</span></div>
             <div class="game-meta-line">Simulation • Colony Strategy</div>
             <div class="game-recent-line" data-recent-for="antkingdom" hidden></div>
             <p>Bangun koloni semut, gali terowongan bawah tanah, tangani banjir, dan pimpin perang melawan faksi lawan.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="antkingdom" href="./games/antkingdom/index.html" target="_blank" rel="noopener noreferrer">▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="antkingdom" href="./games/antkingdom/index.html" target="_blank" rel="noopener noreferrer">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="antkingdom">DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="antkingdom">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="antkingdom"></button>
             </div>
           </div>
         </article>
 
         <article class="game" data-id="coin-hunter-2d" data-status="soon" data-name="coin hunter 2d">
-          <div class="art"><div class="art-icon">🪙</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="coin-hunter-2d" role="img" aria-label="Render HD semi-realistis koin emas berukir di atas tebing platform bertekstur"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>Coin Hunter 2D</h3><span class="tag tag-soon">COMING SOON</span></div>
             <div class="game-meta-line">2D Platformer • Adventure</div>
             <div class="game-recent-line" data-recent-for="coin-hunter-2d" hidden></div>
             <p>Petualangan mengumpulkan koin akan segera hadir.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="coin-hunter-2d" href="./games/coin-hunter-2d/index.html" target="_blank" rel="noopener noreferrer" hidden>▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="coin-hunter-2d" href="./games/coin-hunter-2d/index.html" target="_blank" rel="noopener noreferrer" hidden>
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="coin-hunter-2d">INFO & DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="coin-hunter-2d">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="coin-hunter-2d"></button>
             </div>
           </div>
         </article>
 
         <article class="game" data-id="badminton-3d" data-status="soon" data-name="badminton 3d">
-          <div class="art"><div class="art-icon">🏸</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="badminton-3d" role="img" aria-label="Render HD semi-realistis arena badminton dengan raket, shuttlecock, dan sorot lampu"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>Badminton 3D</h3><span class="tag tag-soon">COMING SOON</span></div>
             <div class="game-meta-line">3D Sports • Arcade</div>
             <div class="game-recent-line" data-recent-for="badminton-3d" hidden></div>
             <p>Rasakan pengalaman pertandingan badminton dalam game 3D.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="badminton-3d" href="./games/badminton-3d/index.html" target="_blank" rel="noopener noreferrer" hidden>▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="badminton-3d" href="./games/badminton-3d/index.html" target="_blank" rel="noopener noreferrer" hidden>
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="badminton-3d">INFO & DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="badminton-3d">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="badminton-3d"></button>
             </div>
           </div>
         </article>
 
         <article class="game" data-id="rumah-makan-nusantara" data-status="soon" data-name="rumah makan nusantara">
-          <div class="art"><div class="art-icon">🍜</div></div>
+          <div class="art">
+            <canvas class="art-canvas" data-art="rumah-makan-nusantara" role="img" aria-label="Render HD semi-realistis hidangan hangat di meja kayu rumah makan Nusantara"></canvas>
+            <div class="art-vignette"></div>
+          </div>
           <div class="game-body">
             <div class="game-top"><h3>Rumah Makan Nusantara</h3><span class="tag tag-soon">COMING SOON</span></div>
             <div class="game-meta-line">Simulation • Management</div>
             <div class="game-recent-line" data-recent-for="rumah-makan-nusantara" hidden></div>
             <p>Bangun dan kelola rumah makan dengan cita rasa Nusantara.</p>
             <div class="card-actions">
-              <a class="btn btn-primary btn-play-now" data-play-now="rumah-makan-nusantara" href="./games/rumah-makan-nusantara/index.html" target="_blank" rel="noopener noreferrer" hidden>▶ MAIN</a>
+              <a class="btn btn-primary btn-play-now" data-play-now="rumah-makan-nusantara" href="./games/rumah-makan-nusantara/index.html" target="_blank" rel="noopener noreferrer" hidden>
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+                <span>MAIN</span>
+              </a>
               <button class="btn btn-ghost" type="button" data-detail="rumah-makan-nusantara">INFO & DETAIL</button>
-              <button class="btn btn-follow" type="button" data-follow="rumah-makan-nusantara">☆ Ikuti</button>
+              <button class="btn btn-follow" type="button" data-follow="rumah-makan-nusantara"></button>
             </div>
           </div>
         </article>
@@ -281,9 +333,24 @@
           <p>Jelajahi koleksi game kami dan nantikan pembaruan berikutnya!</p>
         </div>
         <div class="values">
-          <div class="value"><span class="value-icon">✦</span><span><b>CREATE</b><small>Mengembangkan ide menjadi game.</small></span></div>
-          <div class="value"><span class="value-icon">▶</span><span><b>PLAY</b><small>Menghadirkan pengalaman bermain.</small></span></div>
-          <div class="value"><span class="value-icon">⚡</span><span><b>INNOVATE</b><small>Terus belajar dan membuat hal baru.</small></span></div>
+          <div class="value">
+            <span class="value-icon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            </span>
+            <span><b>CREATE</b><small>Mengembangkan ide menjadi game.</small></span>
+          </div>
+          <div class="value">
+            <span class="value-icon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M9 6.5v11l9-5.5-9-5.5z"/></svg>
+            </span>
+            <span><b>PLAY</b><small>Menghadirkan pengalaman bermain.</small></span>
+          </div>
+          <div class="value">
+            <span class="value-icon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z"/></svg>
+            </span>
+            <span><b>INNOVATE</b><small>Terus belajar dan membuat hal baru.</small></span>
+          </div>
         </div>
       </div>
     </section>
@@ -298,10 +365,12 @@
 
   <div class="modal-backdrop" id="gameModal" aria-hidden="true">
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-      <button class="modal-close" type="button" id="mClose" aria-label="Tutup">✕</button>
+      <button class="modal-close" type="button" id="mClose" aria-label="Tutup">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
       <span class="tag" id="mBadge">AVAILABLE</span>
       <div class="modal-head">
-        <div class="modal-emoji" id="mEmoji">🔵</div>
+        <div class="modal-visual" aria-hidden="true"><canvas id="mCanvas"></canvas></div>
         <div>
           <h3 id="mTitle">Rolling Ball Ultimate</h3>
           <div class="modal-sub" id="mSub">Oleh Zanvora Studio • 3D Arcade</div>
@@ -317,11 +386,17 @@
         <h4>Panduan Kontrol</h4>
         <div class="ctrl-grid">
           <div class="ctrl-box">
-            <strong>💻 Desktop / Keyboard</strong>
+            <strong class="ctrl-label">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              <span>Desktop / Keyboard</span>
+            </strong>
             <span id="mCtrlDesktop"></span>
           </div>
           <div class="ctrl-box">
-            <strong>📱 Mobile / Layar Sentuh</strong>
+            <strong class="ctrl-label">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
+              <span>Mobile / Layar Sentuh</span>
+            </strong>
             <span id="mCtrlMobile"></span>
           </div>
         </div>
@@ -333,8 +408,11 @@
       </div>
 
       <div class="modal-foot">
-        <a class="btn btn-primary" id="mPlayLink" href="#" target="_blank" rel="noopener noreferrer">▶ MAIN SEKARANG</a>
-        <button class="btn btn-ghost" type="button" id="mFollowBtn">☆ Ikuti Update</button>
+        <a class="btn btn-primary" id="mPlayLink" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg>
+          <span>MAIN SEKARANG</span>
+        </a>
+        <button class="btn btn-ghost" type="button" id="mFollowBtn"></button>
         <button class="btn btn-ghost" type="button" id="mBackBtn">Kembali</button>
       </div>
     </div>
@@ -349,10 +427,12 @@
 
       const GAMES_DIR = "./games";
 
+      const STAR_OUTLINE_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
+      const STAR_FILLED_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
+
       const GAME_DETAILS = {
         "rolling-ball-ultimate": {
           title: "Rolling Ball Ultimate",
-          emoji: "🔵",
           status: "available",
           badge: "AVAILABLE",
           meta: "Oleh Zanvora Studio • 3D Arcade",
@@ -368,7 +448,6 @@
         },
         "laundryku": {
           title: "LaundryKu",
-          emoji: "🧺",
           status: "available",
           badge: "AVAILABLE",
           meta: "Oleh Zanvora Studio • 3D Simulation",
@@ -384,7 +463,6 @@
         },
         "antkingdom": {
           title: "Ant Kingdom",
-          emoji: "🐜",
           status: "available",
           badge: "AVAILABLE",
           meta: "Oleh Zanvora Studio • Colony Strategy",
@@ -400,7 +478,6 @@
         },
         "coin-hunter-2d": {
           title: "Coin Hunter 2D",
-          emoji: "🪙",
           status: "soon",
           badge: "COMING SOON",
           meta: "Oleh Zanvora Studio • 2D Platformer",
@@ -412,7 +489,6 @@
         },
         "badminton-3d": {
           title: "Badminton 3D",
-          emoji: "🏸",
           status: "soon",
           badge: "COMING SOON",
           meta: "Oleh Zanvora Studio • 3D Sports",
@@ -424,7 +500,6 @@
         },
         "rumah-makan-nusantara": {
           title: "Rumah Makan Nusantara",
-          emoji: "🍜",
           status: "soon",
           badge: "COMING SOON",
           meta: "Oleh Zanvora Studio • Simulation",
@@ -435,6 +510,655 @@
           playUrl: `${GAMES_DIR}/rumah-makan-nusantara/index.html`
         }
       };
+
+      /* --- HD SEMI-REALISTIC SHADED ARTWORK RENDERER --- */
+      function seededNoise(x, y) {
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      function createGrainPattern(ctx, alpha) {
+        const tile = document.createElement("canvas");
+        tile.width = 64;
+        tile.height = 64;
+        const tctx = tile.getContext("2d");
+        const img = tctx.createImageData(64, 64);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const px = (i / 4) % 64;
+          const py = Math.floor((i / 4) / 64);
+          const v = seededNoise(px, py) > 0.5 ? 255 : 0;
+          img.data[i] = v;
+          img.data[i + 1] = v;
+          img.data[i + 2] = v;
+          img.data[i + 3] = Math.round(alpha * 255);
+        }
+        tctx.putImageData(img, 0, 0);
+        return ctx.createPattern(tile, "repeat");
+      }
+
+      let cachedGrain = null;
+      function getGrainPattern(ctx) {
+        if (!cachedGrain) cachedGrain = createGrainPattern(ctx, 0.028);
+        return cachedGrain;
+      }
+
+      function drawBackdrop(ctx, w, h, topHex, midHex, botHex, glowColor, glowX, glowY, softWave) {
+        const sky = ctx.createLinearGradient(0, 0, w * 0.25, h);
+        sky.addColorStop(0, topHex);
+        sky.addColorStop(0.55, midHex);
+        sky.addColorStop(1, botHex);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const rad = ctx.createRadialGradient(w * glowX, h * glowY, 8, w * glowX, h * glowY, Math.max(w, h) * (0.64 + softWave * 0.025));
+        rad.addColorStop(0, glowColor);
+        rad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, w, h);
+
+        const grain = getGrainPattern(ctx);
+        if (grain) {
+          ctx.fillStyle = grain;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      function drawRollingBallArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 0.95) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#0b1633", "#12244d", "#080e20", `rgba(56,200,255,${0.18 + softWave * 0.04})`, 0.52, 0.35, softWave);
+
+        const beamShift = Math.sin(t * 0.55) * (w * 0.025);
+        const beam = ctx.createLinearGradient(w * 0.15 + beamShift, 0, w * 0.72 + beamShift, h);
+        beam.addColorStop(0, `rgba(120,225,255,${0.11 + softWave * 0.03})`);
+        beam.addColorStop(1, "rgba(56,200,255,0)");
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.08 + beamShift, 0);
+        ctx.lineTo(w * 0.42 + beamShift, 0);
+        ctx.lineTo(w * 0.88 + beamShift, h);
+        ctx.lineTo(w * 0.35 + beamShift, h);
+        ctx.closePath();
+        ctx.fillStyle = beam;
+        ctx.fill();
+        ctx.restore();
+
+        // Semi-realistic shaded depth obstacles
+        const obs1 = ctx.createLinearGradient(0, h * 0.22, 0, h * 0.58);
+        obs1.addColorStop(0, "#2f4e87");
+        obs1.addColorStop(1, "#111f3d");
+        ctx.fillStyle = obs1;
+        ctx.beginPath();
+        ctx.roundRect(w * 0.62, h * 0.22, w * 0.065, h * 0.36, 5);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(110,215,255,${0.25 + softWave * 0.08})`;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+
+        const obs2 = ctx.createLinearGradient(0, h * 0.16, 0, h * 0.54);
+        obs2.addColorStop(0, "#3b2875");
+        obs2.addColorStop(1, "#161130");
+        ctx.fillStyle = obs2;
+        ctx.beginPath();
+        ctx.roundRect(w * 0.71, h * 0.16, w * 0.065, h * 0.38, 5);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(165,125,255,${0.28 + (1 - softWave) * 0.08})`;
+        ctx.stroke();
+
+        // Curved 3D ramp track with side bevel
+        const rampGrad = ctx.createLinearGradient(w * 0.1, h * 0.86, w * 0.9, h * 0.36);
+        rampGrad.addColorStop(0, "#193466");
+        rampGrad.addColorStop(0.55, "#2d6fe3");
+        rampGrad.addColorStop(1, "#7b5cff");
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.08, h * 0.83);
+        ctx.quadraticCurveTo(w * 0.48, h * 0.68, w * 0.9, h * 0.38);
+        ctx.lineTo(w * 0.92, h * 0.48);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.8, w * 0.12, h * 0.93);
+        ctx.closePath();
+        ctx.fillStyle = rampGrad;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(155,235,255,0.42)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, h * 0.87);
+        ctx.quadraticCurveTo(w * 0.49, h * 0.73, w * 0.89, h * 0.43);
+        ctx.strokeStyle = "rgba(210,245,255,0.58)";
+        ctx.setLineDash([8, 7]);
+        ctx.lineDashOffset = -(t * 11) % 15;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        const bx = w * 0.39 + Math.sin(t * 0.75) * 2.2;
+        const by = h * 0.54 + Math.cos(t * 1.1) * 1.1;
+        const r = Math.min(w, h) * 0.185;
+        ctx.fillStyle = "rgba(3,7,18,0.6)";
+        ctx.beginPath();
+        ctx.ellipse(bx + r * 0.12, h * 0.72, r * 0.92, r * 0.25, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        const sphere = ctx.createRadialGradient(bx - r * 0.36, by - r * 0.38, r * 0.1, bx, by, r * 1.05);
+        sphere.addColorStop(0, "#d8f4ff");
+        sphere.addColorStop(0.25, "#4ec6f7");
+        sphere.addColorStop(0.64, "#2460d4");
+        sphere.addColorStop(0.9, "#112352");
+        sphere.addColorStop(1, "#09132e");
+
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.fillStyle = sphere;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(170,235,255,${0.35 + softWave * 0.12})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const angle = -0.55 + Math.sin(t * 0.75) * 0.12;
+        ctx.save();
+        ctx.translate(bx - r * 0.30, by - r * 0.30);
+        ctx.rotate(angle);
+        const spec = ctx.createRadialGradient(0, 0, 2, 0, 0, r * (0.42 + softWave * 0.03));
+        spec.addColorStop(0, `rgba(255,255,255,${0.62 + softWave * 0.10})`);
+        spec.addColorStop(0.55, `rgba(210,246,255,${0.20 + softWave * 0.05})`);
+        spec.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = spec;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.40, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLaundryArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 0.9) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#101c36", "#152547", "#0b1224", "rgba(101,224,255,0.17)", 0.45, 0.28, softWave);
+
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.74);
+        wallGrad.addColorStop(0, "#192b52");
+        wallGrad.addColorStop(1, "#0f1a33");
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h * 0.74);
+
+        ctx.strokeStyle = "rgba(135,170,255,0.08)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h * 0.74); ctx.stroke();
+        }
+        for (let y = 0; y < h * 0.74; y += 26) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const floorGrad = ctx.createLinearGradient(0, h * 0.74, 0, h);
+        floorGrad.addColorStop(0, "#203661");
+        floorGrad.addColorStop(1, "#0a1122");
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, h * 0.74, w, h * 0.26);
+
+        const shelfX = w * 0.08;
+        const shelfY = h * 0.22;
+        ctx.fillStyle = "#223d6b";
+        ctx.fillRect(shelfX, shelfY + 26, w * 0.16, 4);
+        ctx.fillRect(shelfX, shelfY + 62, w * 0.16, 4);
+
+        const bottles = [
+          { x: shelfX + 8, y: shelfY + 6, w: 12, h: 20, c: "#38c8ff" },
+          { x: shelfX + 25, y: shelfY + 9, w: 11, h: 17, c: "#9b5cff" },
+          { x: shelfX + 41, y: shelfY + 4, w: 13, h: 22, c: "#50e6b1" },
+          { x: shelfX + 10, y: shelfY + 42, w: 14, h: 20, c: "#6597ff" },
+          { x: shelfX + 30, y: shelfY + 45, w: 12, h: 17, c: "#38c8ff" }
+        ];
+        bottles.forEach((b) => {
+          ctx.fillStyle = b.c;
+          ctx.beginPath();
+          ctx.roundRect(b.x, b.y, b.w, b.h, 3);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.fillRect(b.x + 2, b.y + 3, 2.5, b.h - 6);
+        });
+
+        const mx = w * 0.33;
+        const my = h * 0.24;
+        const mw = Math.min(w * 0.26, 112);
+        const mh = h * 0.58;
+
+        ctx.fillStyle = "rgba(3,7,18,0.58)";
+        ctx.beginPath();
+        ctx.ellipse(mx + mw * 0.52, my + mh + 3, mw * 0.54, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cabGrad = ctx.createLinearGradient(mx, my, mx + mw, my + mh);
+        cabGrad.addColorStop(0, "#3a5b91");
+        cabGrad.addColorStop(0.5, "#213a66");
+        cabGrad.addColorStop(1, "#12203b");
+        ctx.fillStyle = cabGrad;
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 10);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(130,218,255,0.38)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0b1428";
+        ctx.beginPath();
+        ctx.roundRect(mx + 8, my + 7, mw - 16, 14, 4);
+        ctx.fill();
+        ctx.fillStyle = `rgba(80,230,177,${0.55 + softWave * 0.30})`;
+        ctx.beginPath(); ctx.arc(mx + 18, my + 14, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#38c8ff";
+        ctx.beginPath(); ctx.arc(mx + 28, my + 14, 2.5, 0, Math.PI * 2); ctx.fill();
+
+        const dr = Math.min(mw, mh - 24) * 0.36;
+        const dx = mx + mw * 0.5;
+        const dy = my + mh * 0.58;
+        ctx.fillStyle = "#0a1224";
+        ctx.beginPath(); ctx.arc(dx, dy, dr + 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(140,228,255,0.78)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const drumGrad = ctx.createRadialGradient(dx - dr * 0.3, dy - dr * 0.3, 3, dx, dy, dr);
+        drumGrad.addColorStop(0, "#94def7");
+        drumGrad.addColorStop(0.6, "#286fd6");
+        drumGrad.addColorStop(1, "#0f2247");
+        ctx.fillStyle = drumGrad;
+        ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr - 1, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.translate(dx, dy);
+        ctx.rotate(t * 1.15);
+        ctx.fillStyle = "rgba(230,248,255,0.82)";
+        ctx.beginPath();
+        ctx.ellipse(0, dr * 0.2, dr * 0.66, dr * 0.34, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const bubbles = [
+          { bx: w * 0.61, by0: h * 0.56, r: 4.5, spd: 8.5, phase: 0.0 },
+          { bx: w * 0.64, by0: h * 0.48, r: 6.2, spd: 6.8, phase: 1.4 },
+          { bx: w * 0.67, by0: h * 0.62, r: 3.8, spd: 9.8, phase: 2.6 },
+          { bx: mx + mw * 0.58, by0: dy + 4, r: 3.5, spd: 7.5, phase: 0.9 }
+        ];
+        bubbles.forEach((b) => {
+          const travel = ((t * b.spd + b.phase * 10) % 34);
+          const yPos = b.by0 - travel;
+          const xPos = b.bx + Math.sin(t * 1.3 + b.phase) * 2.8;
+          const alpha = Math.max(0, 1 - travel / 34) * 0.55;
+          ctx.strokeStyle = `rgba(180,242,255,${alpha})`;
+          ctx.fillStyle = `rgba(140,226,255,${alpha * 0.24})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(xPos, yPos, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(dx - dr * 0.55, dy - dr * 0.35);
+        ctx.lineTo(dx - dr * 0.15, dy - dr * 0.72);
+        ctx.stroke();
+
+        const ix = w * 0.69;
+        const iy = h * 0.56;
+        ctx.fillStyle = "#264273";
+        ctx.beginPath();
+        ctx.roundRect(ix - 10, iy + 22, w * 0.22, 8, 4);
+        ctx.fill();
+        ctx.fillRect(ix + 12, iy + 30, 5, h * 0.15);
+        ctx.fillRect(ix + w * 0.16, iy + 30, 5, h * 0.15);
+
+        for (let s = 0; s < 3; s++) {
+          const p = ((t * 0.26 + s * 0.33) % 1);
+          const sy = iy + 4 - p * 28;
+          const sx = ix + 24 + s * 7 + Math.sin(t * 1.6 + s) * 2.5;
+          const sr = 5 + p * 7;
+          ctx.fillStyle = `rgba(190,238,255,${(1 - p) * 0.20})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const ironGrad = ctx.createLinearGradient(ix + 4, iy + 8, ix + 46, iy + 22);
+        ironGrad.addColorStop(0, "#75adff");
+        ironGrad.addColorStop(1, "#3968c9");
+        ctx.fillStyle = ironGrad;
+        ctx.beginPath();
+        ctx.moveTo(ix + 4, iy + 21);
+        ctx.lineTo(ix + 46, iy + 21);
+        ctx.lineTo(ix + 38, iy + 9);
+        ctx.quadraticCurveTo(ix + 14, iy + 7, ix + 4, iy + 21);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawAntKingdomArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 1.0) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#141c33", "#1e1a29", "#0d0b14", "rgba(80,230,177,0.13)", 0.5, 0.25, softWave);
+
+        const topSoil = ctx.createLinearGradient(0, h * 0.38, 0, h * 0.68);
+        topSoil.addColorStop(0, "#523323");
+        topSoil.addColorStop(1, "#2f1c14");
+        ctx.fillStyle = topSoil;
+        ctx.fillRect(0, h * 0.38, w, h * 0.3);
+
+        const deepSoil = ctx.createLinearGradient(0, h * 0.68, 0, h);
+        deepSoil.addColorStop(0, "#271619");
+        deepSoil.addColorStop(1, "#0d0a14");
+        ctx.fillStyle = deepSoil;
+        ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+        ctx.fillStyle = "#42291d";
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.41);
+        ctx.quadraticCurveTo(w * 0.25, h * 0.26, w * 0.45, h * 0.38);
+        ctx.lineTo(w, h * 0.38);
+        ctx.lineTo(w, h * 0.44);
+        ctx.lineTo(0, h * 0.44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#120c10";
+        ctx.lineWidth = Math.max(12, h * 0.085);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.34, h * 0.36);
+        ctx.lineTo(w * 0.34, h * 0.62);
+        ctx.lineTo(w * 0.16, h * 0.78);
+        ctx.moveTo(w * 0.34, h * 0.62);
+        ctx.lineTo(w * 0.66, h * 0.58);
+        ctx.lineTo(w * 0.82, h * 0.76);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(56,200,255,${0.22 + softWave * 0.06})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const poolGrad = ctx.createLinearGradient(0, h * 0.74, 0, h * 0.88);
+        poolGrad.addColorStop(0, `rgba(56,200,255,${0.56 + softWave * 0.08})`);
+        poolGrad.addColorStop(1, "rgba(28,96,214,0.84)");
+        ctx.fillStyle = poolGrad;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.8, h * 0.8, w * 0.11, h * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        function drawAnt(ax, ay, scale, facingRight, accent, walkPhase) {
+          const legSwing = Math.sin(walkPhase) * 2.4;
+          const antWave = Math.sin(walkPhase * 0.5) * 1.0;
+          ctx.save();
+          ctx.translate(ax, ay + antWave);
+          ctx.scale(facingRight ? scale : -scale, scale);
+
+          ctx.strokeStyle = "#1c1318";
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          const legs = [
+            [-6, 1, -13 - legSwing, 9], [0, 1, -2 + legSwing, 10], [5, 1, 11 - legSwing, 9],
+            [-5, -1, -11 + legSwing, -8], [0, -1, legSwing, -9], [5, -1, 10 + legSwing, -8]
+          ];
+          legs.forEach(([x1, y1, x2, y2]) => {
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          });
+
+          const gGrad = ctx.createRadialGradient(-11, -2, 1, -10, 0, 9);
+          gGrad.addColorStop(0, accent);
+          gGrad.addColorStop(1, "#180d14");
+          ctx.fillStyle = gGrad;
+          ctx.beginPath(); ctx.ellipse(-10, 0, 7.5, 5.2, -0.15, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#47241d";
+          ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#2e1616";
+          ctx.beginPath(); ctx.ellipse(8.5, -0.5, 4.5, 3.8, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(142,229,255,0.78)";
+          ctx.lineWidth = 1.15;
+          const antTwitch = Math.sin(walkPhase * 1.0) * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(11.5, -2.5); ctx.quadraticCurveTo(16, -8 + antTwitch, 19, -6);
+          ctx.moveTo(11.5, 0.5); ctx.quadraticCurveTo(16, -3 - antTwitch, 19, -1);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        const patrolOffset = Math.sin(t * 0.55) * (w * 0.032);
+        drawAnt(w * 0.34 + patrolOffset * 0.5, h * 0.29, 1.15, true, "#9b5cff", t * 4.4);
+        drawAnt(w * 0.52 + patrolOffset, h * 0.59, 1.05, true, "#38c8ff", t * 4.8 + 1.5);
+        drawAnt(w * 0.22 - patrolOffset * 0.6, h * 0.72, 0.95, false, "#50e6b1", t * 4.1 + 3.0);
+      }
+
+      function drawCoinHunterArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 1.1) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#0d1b38", "#152652", "#090f21", `rgba(255,214,102,${0.15 + softWave * 0.04})`, 0.5, 0.42, softWave);
+
+        ctx.fillStyle = "#122247";
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.72);
+        ctx.lineTo(w * 0.22, h * 0.42);
+        ctx.lineTo(w * 0.46, h * 0.72);
+        ctx.lineTo(w * 0.74, h * 0.36);
+        ctx.lineTo(w, h * 0.72);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        const platGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        platGrad.addColorStop(0, "#31538f");
+        platGrad.addColorStop(1, "#111c36");
+        ctx.fillStyle = platGrad;
+        ctx.beginPath();
+        ctx.roundRect(w * 0.14, h * 0.72, w * 0.72, h * 0.15, 8);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(125,216,255,0.38)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        const cx = w * 0.5;
+        const cy = h * 0.46 + Math.sin(t * 1.15) * 2.4;
+        const cr = Math.min(w, h) * 0.17;
+        const scaleX = Math.max(0.45, Math.abs(Math.cos(t * 0.65)));
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scaleX, 1);
+
+        const coinGrad = ctx.createRadialGradient(-cr * 0.35, -cr * 0.35, 3, 0, 0, cr);
+        coinGrad.addColorStop(0, "#ffeaa0");
+        coinGrad.addColorStop(0.48, "#ffd15c");
+        coinGrad.addColorStop(0.86, "#c97a16");
+        coinGrad.addColorStop(1, "#7a4206");
+
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,232,158,${0.68 + softWave * 0.22})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#7a4206";
+        ctx.fillRect(-2.2, -cr * 0.42, 4.4, cr * 0.84);
+        ctx.restore();
+      }
+
+      function drawBadmintonArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 0.95) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#0d1b38", "#13294d", "#091326", "rgba(80,230,177,0.16)", 0.55, 0.35, softWave);
+
+        const courtGrad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+        courtGrad.addColorStop(0, "#18467a");
+        courtGrad.addColorStop(1, "#0b1e38");
+        ctx.fillStyle = courtGrad;
+        ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+        ctx.strokeStyle = "rgba(235,248,255,0.48)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.92); ctx.lineTo(w * 0.9, h * 0.92);
+        ctx.moveTo(w * 0.2, h * 0.72); ctx.lineTo(w * 0.8, h * 0.72);
+        ctx.moveTo(w * 0.5, h * 0.72); ctx.lineTo(w * 0.5, h * 0.92);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(165,228,255,0.3)";
+        ctx.lineWidth = 1;
+        for (let x = w * 0.18; x <= w * 0.82; x += 14) {
+          ctx.beginPath(); ctx.moveTo(x, h * 0.36); ctx.lineTo(x, h * 0.68); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(232,248,255,0.84)";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.moveTo(w * 0.16, h * 0.36); ctx.lineTo(w * 0.84, h * 0.36); ctx.stroke();
+
+        const sx = w * 0.58 + Math.sin(t * 1.1) * 9;
+        const sy = h * 0.45 + Math.cos(t * 1.1) * 4.5;
+        ctx.fillStyle = "rgba(232,248,255,0.9)";
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 20, sy - 16);
+        ctx.lineTo(sx + 15, sy + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#50e6b1";
+        ctx.beginPath(); ctx.arc(sx - 2, sy + 2, 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawNusantaraFoodArt(ctx, w, h, t) {
+        const softWave = Math.sin(t * 0.9) * 0.5 + 0.5;
+        drawBackdrop(ctx, w, h, "#181d38", "#242242", "#101326", "rgba(255,209,102,0.16)", 0.5, 0.38, softWave);
+
+        const woodGrad = ctx.createLinearGradient(0, h * 0.66, 0, h);
+        woodGrad.addColorStop(0, "#543222");
+        woodGrad.addColorStop(1, "#22130c");
+        ctx.fillStyle = woodGrad;
+        ctx.fillRect(0, h * 0.66, w, h * 0.34);
+
+        const bx = w * 0.5;
+        const by = h * 0.58;
+        const bw = Math.min(w * 0.32, 132);
+
+        const bowlGrad = ctx.createLinearGradient(bx - bw * 0.5, by, bx + bw * 0.5, by + 44);
+        bowlGrad.addColorStop(0, "#355e99");
+        bowlGrad.addColorStop(1, "#13223d");
+        ctx.fillStyle = bowlGrad;
+        ctx.beginPath();
+        ctx.moveTo(bx - bw * 0.5, by);
+        ctx.quadraticCurveTo(bx, by + 64, bx + bw * 0.5, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(130,218,255,0.42)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.fillStyle = "#d99b38";
+        ctx.beginPath();
+        ctx.ellipse(bx, by, bw * 0.5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#50e6b1";
+        ctx.beginPath(); ctx.arc(bx - bw * 0.16, by - 1, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath(); ctx.arc(bx + bw * 0.15, by + 1, 6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = "rgba(220,245,255,0.36)";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        [-22, 0, 22].forEach((ox, idx) => {
+          const wave = Math.sin(t * 1.2 + idx) * 3.8;
+          ctx.beginPath();
+          ctx.moveTo(bx + ox, by - 16);
+          ctx.quadraticCurveTo(bx + ox + wave, by - 32, bx + ox - wave * 0.6, by - 46);
+          ctx.stroke();
+        });
+      }
+
+      const ART_PAINTERS = {
+        "rolling-ball-ultimate": drawRollingBallArt,
+        "laundryku": drawLaundryArt,
+        "antkingdom": drawAntKingdomArt,
+        "coin-hunter-2d": drawCoinHunterArt,
+        "badminton-3d": drawBadmintonArt,
+        "rumah-makan-nusantara": drawNusantaraFoodArt
+      };
+
+      const canvasMeta = new Map();
+      const visibleCanvases = new Set();
+
+      function syncCanvasSize(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(100, Math.round(rect.width || canvas.parentElement?.clientWidth || 320));
+        const cssH = Math.max(60, Math.round(rect.height || canvas.parentElement?.clientHeight || 180));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        return { cssW, cssH, dpr };
+      }
+
+      function paintCanvasFrame(canvas, gameId, timeSec) {
+        const painter = ART_PAINTERS[gameId];
+        if (!painter) return;
+        const dims = syncCanvasSize(canvas);
+        if (!dims) return;
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dims.dpr, dims.dpr);
+        painter(ctx, dims.cssW, dims.cssH, timeSec);
+        ctx.restore();
+      }
+
+      document.querySelectorAll("canvas[data-art]").forEach((canvas) => {
+        canvasMeta.set(canvas, canvas.getAttribute("data-art"));
+        visibleCanvases.add(canvas);
+      });
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) visibleCanvases.add(entry.target);
+            else visibleCanvases.delete(entry.target);
+          });
+        }, { rootMargin: "120px" });
+        canvasMeta.forEach((_, c) => io.observe(c));
+      }
+
+      let lastFrameTime = 0;
+      let lastRealNow = null;
+      let simTimeSec = 0;
+      const CARD_FRAME_INTERVAL = 1000 / 30;
+
+      function tickArtLoop(now) {
+        if (lastRealNow === null) lastRealNow = now;
+        const rawDt = Math.max(0, Math.min((now - lastRealNow) * 0.001, 0.05));
+        lastRealNow = now;
+
+        if (!document.hidden) {
+          simTimeSec += rawDt;
+          if (now - lastFrameTime >= CARD_FRAME_INTERVAL) {
+            lastFrameTime = now;
+            visibleCanvases.forEach((canvas) => {
+              const article = canvas.closest(".game");
+              if (article && article.hidden) return;
+              paintCanvasFrame(canvas, canvasMeta.get(canvas), simTimeSec);
+            });
+            if (activeModalId && modal.classList.contains("open")) {
+              paintCanvasFrame(document.getElementById("mCanvas"), activeModalId, simTimeSec);
+            }
+          }
+        }
+        requestAnimationFrame(tickArtLoop);
+      }
+
+      requestAnimationFrame(tickArtLoop);
 
       const RECENT_KEY = "zanvora_recent_activity_v1";
       const FOLLOWED_KEY = "zanvora_followed_games_v1";
@@ -504,12 +1228,12 @@
         document.querySelectorAll("[data-follow]").forEach((btn) => {
           const id = btn.getAttribute("data-follow");
           const active = set.has(id);
-          btn.textContent = active ? "★ Diikuti" : "☆ Ikuti";
+          btn.innerHTML = `${active ? STAR_FILLED_SVG : STAR_OUTLINE_SVG}<span>${active ? "Diikuti" : "Ikuti"}</span>`;
           btn.classList.toggle("active", active);
         });
         if (activeModalId) {
           const active = set.has(activeModalId);
-          mFollowBtn.textContent = active ? "★ Diikuti" : "☆ Ikuti Update";
+          mFollowBtn.innerHTML = `${active ? STAR_FILLED_SVG : STAR_OUTLINE_SVG}<span>${active ? "Diikuti" : "Ikuti Update"}</span>`;
         }
       }
 
@@ -565,7 +1289,6 @@
         badgeEl.textContent = info.badge;
         badgeEl.classList.toggle("tag-soon", info.status !== "available");
 
-        document.getElementById("mEmoji").textContent = info.emoji;
         document.getElementById("mTitle").textContent = info.title;
         document.getElementById("mSub").textContent = info.meta;
         document.getElementById("mDesc").textContent = info.desc;
@@ -584,6 +1307,7 @@
         renderFollowButtons();
         modal.classList.add("open");
         modal.setAttribute("aria-hidden", "false");
+        paintCanvasFrame(document.getElementById("mCanvas"), gameId, simTimeSec);
         mClose.focus();
       }
 
