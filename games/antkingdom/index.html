@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ant Kingdom: Colony War - by Zanvora Studio</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel: rgba(15, 23, 42, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --top-offset: 88px;
+      --bottom-offset: 124px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
+      overflow: hidden; background: var(--bg-dark); color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+    .top-bar {
+      position: fixed; top: calc(6px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right));
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 5px; z-index: 20; pointer-events: none;
+    }
+    .top-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; pointer-events: auto; }
+    .pill {
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(8px);
+      border-radius: 9px; padding: 4px 7px; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 3px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: transform .1s, background .15s, border-color .15s;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn.active { background: var(--accent); color: #111827; border-color: #fde68a; }
+    .btn.danger { border-color: rgba(239,68,68,.5); color: #fca5a5; }
+    .btn.water { background: rgba(37, 99, 235, 0.9); border-color: #93c5fd; color: #fff; }
+    .btn.captured { opacity: 0.65; border-style: dashed; }
+
+    #baseNavBar {
+      position: fixed; top: calc(44px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 4px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(8px);
+      padding: 4px 6px; border-radius: 11px; z-index: 19; pointer-events: auto;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35); max-width: calc(100vw - 16px);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    #baseNavBar::-webkit-scrollbar { display: none; }
+    .nav-label { font-size: 10.5px; color: var(--muted); font-weight: 700; padding: 0 2px; white-space: nowrap; }
+
+    #minimapWrap {
+      position: fixed; top: var(--top-offset); right: calc(8px + env(safe-area-inset-right)); z-index: 19;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px; box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+    #minimap { display: block; border-radius: 6px; background: #1e293b; cursor: pointer; touch-action: none; }
+
+    #eventLog {
+      position: fixed; top: var(--top-offset); left: calc(8px + env(safe-area-inset-left)); z-index: 18;
+      width: 210px; max-width: calc(100vw - 196px); display: flex; flex-direction: column; gap: 3px;
+      pointer-events: none;
+    }
+    .log-item {
+      background: rgba(15, 23, 42, 0.82); border-left: 3px solid var(--accent);
+      padding: 3px 6px; border-radius: 4px; font-size: 10px; color: #e2e8f0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8); line-height: 1.25;
+    }
+
+    #raidBanner {
+      position: fixed; top: calc(var(--top-offset) + 78px); left: 50%; transform: translateX(-50%);
+      background: rgba(185, 28, 28, 0.95); color: #fff; border: 1px solid #fca5a5;
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      z-index: 25; display: none; animation: pulse 1s infinite alternate;
+      box-shadow: 0 4px 16px rgba(220,38,38,0.5); max-width: calc(100vw - 24px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    @keyframes pulse { from { opacity: .82; transform: translateX(-50%) scale(.98); } to { opacity: 1; transform: translateX(-50%) scale(1.02); } }
+
+    .bottom-bar {
+      position: fixed; bottom: calc(6px + env(safe-area-inset-bottom)); left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right));
+      display: flex; flex-direction: column; align-items: stretch;
+      gap: 5px; z-index: 20; pointer-events: none;
+    }
+    .bottom-group {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 5px;
+      background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(8px);
+      padding: 5px 6px; border-radius: 12px; pointer-events: auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4); overflow-x: auto; scrollbar-width: none;
+      max-width: 100%;
+    }
+    .bottom-group::-webkit-scrollbar { display: none; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 82dvh; overflow-y: auto;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.65);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .card-info { font-size: 12px; min-width: 0; flex: 1; }
+    .card-title { font-weight: 700; font-size: 12.5px; margin-bottom: 2px; word-wrap: break-word; }
+    .card-sub { color: var(--muted); font-size: 11px; line-height: 1.3; word-wrap: break-word; }
+    .badge { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(245,158,11,.2); color: #fcd34d; white-space: nowrap; }
+
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px; margin-bottom: 12px;
+    }
+    .stat-box {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .stat-val { font-size: 15px; font-weight: 800; color: #fde68a; }
+    .stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .section-tag {
+      font-size: 11.5px; font-weight: 800; color: #e2e8f0;
+      margin: 8px 0 6px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;
+    }
+    .filter-btn {
+      padding: 4px 8px; font-size: 10.5px; border-radius: 8px;
+    }
+    .history-item {
+      background: rgba(30, 41, 59, 0.72); border: 1px solid var(--border);
+      border-left: 3px solid var(--red); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 6px; font-size: 11.5px;
+    }
+    .history-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; }
+    .history-meta { color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+
+    #gameOverOverlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 70; text-align: center; padding: 20px; gap: 12px;
+    }
+    #gameOverOverlay.show { display: flex; }
+
+    #toast {
+      position: fixed; bottom: var(--bottom-offset); left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent);
+      color: #fde68a; padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      z-index: 40; display: none; pointer-events: none; max-width: calc(100vw - 24px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    @media (min-width: 768px) {
+      :root { --top-offset: 88px; --bottom-offset: 78px; }
+      .bottom-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+      .bottom-group { flex-wrap: wrap; overflow-x: visible; }
+      #eventLog { max-width: 54vw; }
+      #raidBanner { top: 88px; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --top-offset: 114px; --bottom-offset: 122px; }
+      .pill, .btn { font-size: 10.5px; padding: 4px 6px; }
+      #baseNavBar { top: calc(74px + env(safe-area-inset-top)); }
+      #minimap { width: 132px; height: 58px; }
+      #eventLog { width: 160px; max-width: calc(100vw - 160px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD Atas -->
+  <div class="top-bar">
+    <div class="top-group">
+      <button class="btn" id="btnPortal" title="Kembali ke Portal Zanvora Studio">← Portal</button>
+      <div class="pill">🍯 <span id="uiFood">120</span></div>
+      <div class="pill">🧬 <span id="uiProtein">20</span></div>
+      <div class="pill">👑 HP <span id="uiQueenHp">300</span></div>
+      <div class="pill">🐜 <span id="uiPop">0</span></div>
+      <div class="pill">👑 Lv.<span id="uiLv">1</span></div>
+      <div class="pill" id="uiSeason">🌱 Subur</div>
+      <div class="pill" id="uiTime">☀️ 08:00</div>
+      <button class="btn water" id="btnDrainFlood" style="display:none;" title="Kuras genangan banjir di terowongan">💧 Kuras Banjir (10🍯)</button>
+    </div>
+    <div class="top-group">
+      <button class="btn active" data-cam="default" title="Tampilan Standar">🌐</button>
+      <button class="btn" data-cam="surface" title="Fokus Permukaan">🌿</button>
+      <button class="btn" data-cam="queen" title="Fokus Ruang Ratu">👑</button>
+      <button class="btn" id="btnAudio">🔊</button>
+      <button class="btn" id="btnPause">⏸</button>
+      <button class="btn active" data-speed="1">1x</button>
+      <button class="btn" data-speed="2">2x</button>
+      <button class="btn" data-speed="4">4x</button>
+    </div>
+  </div>
+
+  <!-- Navigasi Cepat Markas Kerajaan -->
+  <div id="baseNavBar" aria-label="Navigasi Cepat Markas Kerajaan">
+    <span class="nav-label">📍 Markas:</span>
+    <button class="btn active" data-base="black" title="Pindah kamera ke Markas Semut Hitam">⚫ Hitam</button>
+    <button class="btn" data-base="red" title="Pindah kamera ke Markas Semut Merah">🔴 Merah</button>
+    <button class="btn" data-base="yellow" title="Pindah kamera ke Markas Semut Kuning">🟡 Kuning</button>
+    <button class="btn" data-base="blue" title="Pindah kamera ke Markas Semut Biru">🔵 Biru</button>
+    <button class="btn" data-base="green" title="Pindah kamera ke Markas Semut Hijau">🟢 Hijau</button>
+  </div>
+
+  <!-- Log Kejadian -->
+  <div id="eventLog"></div>
+
+  <!-- Raid Warning -->
+  <div id="raidBanner">⚠️ SERBUAN BESAR MUSUH!</div>
+
+  <!-- Minimap -->
+  <div id="minimapWrap" title="Klik minimap untuk pindah kamera">
+    <canvas id="minimap" width="168" height="72"></canvas>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Game Over -->
+  <div id="gameOverOverlay">
+    <h2 style="margin:0;font-size:22px;color:#f87171;">💀 RATU GUGUR — KOLONI RUNTUH</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:13px;max-width:360px;">
+      Pertahanan sarang berhasil ditembus. Bangkitkan kembali koloni dengan sisa evolusi & riset atau mulai ulang dari awal.
+    </p>
+    <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn active" id="btnRevive">👑 Bangkitkan Ratu</button>
+      <button class="btn danger" id="btnHardRestart">🔄 Ulang Penuh</button>
+    </div>
+  </div>
+
+  <!-- HUD Bawah -->
+  <div class="bottom-bar">
+    <div class="bottom-group">
+      <button class="btn active" data-tool="food">🍯 Makan</button>
+      <button class="btn" data-tool="attack">⚔️ Serang</button>
+      <button class="btn" data-tool="defend">🛡️ Bertahan</button>
+      <button class="btn" id="btnSpawnWorker">Pekerja (15🍯)</button>
+      <button class="btn" id="btnSpawnSoldier">Prajurit (25🍯)</button>
+      <button class="btn" id="btnSpawnGuard">Penjaga (35🍯)</button>
+      <button class="btn" id="btnSpawnSpitter">Asam (40🍯 5🧬)</button>
+      <button class="btn" id="btnSpawnAlate">Alate (60🍯 10🧬)</button>
+    </div>
+    <div class="bottom-group">
+      <button class="btn" id="btnBuild">🏗️ Bangun</button>
+      <button class="btn" id="btnResearch">🔬 Riset</button>
+      <button class="btn" id="btnQuest">📜 Misi</button>
+      <button class="btn" id="btnWarStats">📊 Perang</button>
+      <button class="btn" id="btnAch">🏆 Prestasi</button>
+      <button class="btn" id="btnUpgrade">⚡ Evolusi</button>
+    </div>
+  </div>
+
+  <!-- Modal Bangun -->
+  <div class="modal-backdrop" id="modalBuild">
+    <div class="modal">
+      <h3><span>🏗️ Ekspansi Bawah Tanah</span><button class="btn" data-close="modalBuild">✕</button></h3>
+      <div id="buildList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Riset -->
+  <div class="modal-backdrop" id="modalResearch">
+    <div class="modal">
+      <h3><span>🔬 Riset Koloni (🧬)</span><button class="btn" data-close="modalResearch">✕</button></h3>
+      <div id="researchList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Misi -->
+  <div class="modal-backdrop" id="modalQuest">
+    <div class="modal">
+      <h3><span>📜 Misi Koloni</span><button class="btn" data-close="modalQuest">✕</button></h3>
+      <div id="questList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Statistik Perang & Riwayat Gelombang -->
+  <div class="modal-backdrop" id="modalWarStats">
+    <div class="modal">
+      <h3><span>📊 Statistik Perang & Gelombang</span><button class="btn" data-close="modalWarStats">✕</button></h3>
+      <div id="warStatsBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Prestasi -->
+  <div class="modal-backdrop" id="modalAch">
+    <div class="modal">
+      <h3><span>🏆 Prestasi & Gelar Koloni</span><button class="btn" data-close="modalAch">✕</button></h3>
+      <div id="achList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Evolusi & Save -->
+  <div class="modal-backdrop" id="modalUpgrade">
+    <div class="modal">
+      <h3><span>⚡ Evolusi, Mutasi & Tantangan</span><button class="btn" data-close="modalUpgrade">✕</button></h3>
+      <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:12px;color:#cbd5e1;">Kesulitan:</span>
+        <button class="btn" data-diff="chill">Santai</button>
+        <button class="btn" data-diff="normal">Normal</button>
+        <button class="btn" data-diff="brutal">Brutal</button>
+      </div>
+      <div id="upgradeList"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" id="btnSaveNow" style="flex:1;justify-content:center;">💾 Simpan Sekarang</button>
+        <button class="btn danger" id="btnReset" style="flex:1;justify-content:center;">🗑️ Reset Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const SAVE_KEY = "ant_kingdom_zanvora_v1";
+    const WORLD_W = 2400;
+    const RIVAL_KEYS = ["red", "yellow", "blue", "green"];
+    const FACTIONS = {
+      black:  { name: "Hitam",  color: "#1e293b", light: "#475569", stroke: "#cbd5e1", baseX: 0.50 },
+      red:    { name: "Merah",  color: "#dc2626", light: "#f87171", stroke: "#fecaca", baseX: 0.08 },
+      yellow: { name: "Kuning", color: "#ca8a04", light: "#facc15", stroke: "#fef08a", baseX: 0.92 },
+      blue:   { name: "Biru",   color: "#2563eb", light: "#60a5fa", stroke: "#bfdbfe", baseX: 0.29 },
+      green:  { name: "Hijau",  color: "#16a34a", light: "#4ade80", stroke: "#bbf7d0", baseX: 0.71 }
+    };
+    const SEASONS = [
+      { key: "fertile", label: "🌱 Subur", foodMult: 1.35, speedMult: 1.05 },
+      { key: "drought", label: "☀️ Kemarau", foodMult: 0.55, speedMult: 0.92 },
+      { key: "monsoon", label: "🌧️ Musim Hujan", foodMult: 0.85, speedMult: 0.82 }
+    ];
+    const DIFF_MULT = { chill: 0.75, normal: 1, brutal: 1.45 };
+
+    let audioCtx = null, soundOn = true;
+    function beep(freq = 440, dur = 0.06, type = "sine", vol = 0.04) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq; gain.gain.value = vol;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playPumpUpgrade(level = 1) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const baseFreq = 220 + Math.min(level, 8) * 28;
+        [baseFreq, baseFreq * 1.25, baseFreq * 1.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx === 0 ? "triangle" : "sine";
+          const t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t0);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.08, t0 + 0.08);
+          gain.gain.setValueAtTime(0.045, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t0); osc.stop(t0 + 0.12);
+        });
+      } catch (e) {}
+    }
+
+    function playPumpPulse() {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(250, now + 0.08);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.11);
+      } catch (e) {}
+    }
+
+    function playFloodDrained() {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        [440, 587.33, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx === 2 ? "triangle" : "sine";
+          const t0 = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.04, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t0); osc.stop(t0 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const mmCanvas = document.getElementById("minimap");
+    const mmCtx = mmCanvas.getContext("2d");
+    let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let groundY = H * 0.42;
+    let camMode = "default", camZoom = 1;
+    let camX = WORLD_W * 0.5, camY = groundY + 40;
+    let manualCamLockTimer = 0;
+    let focusedBaseKey = "black";
+    let raidHistoryFilter = "all";
+    let worldClock = 0;
+
+    function syncResponsiveOffsets() {
+      const topBarEl = document.querySelector(".top-bar");
+      const baseNavEl = document.getElementById("baseNavBar");
+      const bottomBarEl = document.querySelector(".bottom-bar");
+      const topBarH = topBarEl ? topBarEl.getBoundingClientRect().height : 38;
+      const navH = baseNavEl ? baseNavEl.getBoundingClientRect().height : 34;
+      const bottomH = bottomBarEl ? bottomBarEl.getBoundingClientRect().height : 84;
+      document.documentElement.style.setProperty("--top-offset", `${Math.ceil(topBarH + navH + 14)}px`);
+      document.documentElement.style.setProperty("--bottom-offset", `${Math.ceil(bottomH + 16)}px`);
+    }
+
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      groundY = H * 0.42;
+      syncResponsiveOffsets();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const defaultState = () => ({
+      food: 120,
+      protein: 20,
+      queenHp: 300,
+      maxQueenHp: 300,
+      level: 1,
+      waveCount: 0,
+      difficulty: "normal",
+      seasonIndex: 0,
+      seasonTimer: 45,
+      flooded: false,
+      timeHours: 8,
+      isRaining: false,
+      weatherTimer: 35,
+      upgrades: { attack: 1, speed: 1, queenRate: 1 },
+      mutations: { doubleCarry: 0, acidBite: 0 },
+      research: { tunnelWard: 0, efficientDiet: 0, longPheromone: 0 },
+      buildings: { mushroom: 0, barracks: 0, drainPump: 0 },
+      baseHp: { red: 400, yellow: 400, blue: 420, green: 420 },
+      baseCaptured: { red: false, yellow: false, blue: false, green: false },
+      stats: { foodCollected: 0, enemiesKilled: 0, bossesKilled: 0, basesCaptured: 0, feasts: 0 },
+      raidHistory: [],
+      questsDone: {},
+      achDone: {},
+      colonyCounts: { worker: 7, soldier: 3, guard: 1, spitter: 0, alate: 0 }
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+          mutations: { ...def.mutations, ...(parsed.mutations || {}) },
+          research: { ...def.research, ...(parsed.research || {}) },
+          buildings: { ...def.buildings, ...(parsed.buildings || {}) },
+          baseHp: { ...def.baseHp, ...(parsed.baseHp || {}) },
+          baseCaptured: { ...def.baseCaptured, ...(parsed.baseCaptured || {}) },
+          stats: { ...def.stats, ...(parsed.stats || {}) },
+          raidHistory: Array.isArray(parsed.raidHistory) ? parsed.raidHistory.slice(0, 20) : [],
+          questsDone: { ...(parsed.questsDone || {}) },
+          achDone: { ...(parsed.achDone || {}) },
+          colonyCounts: { ...def.colonyCounts, ...(parsed.colonyCounts || {}) }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let S = loadState();
+    function saveState(silent = true) {
+      try {
+        S.colonyCounts = {
+          worker: ants.filter(a => a.faction === "black" && a.caste === "worker").length,
+          soldier: ants.filter(a => a.faction === "black" && a.caste === "soldier").length,
+          guard: ants.filter(a => a.faction === "black" && a.caste === "guard").length,
+          spitter: ants.filter(a => a.faction === "black" && a.caste === "spitter").length,
+          alate: ants.filter(a => a.faction === "black" && a.caste === "alate").length
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+        if (!silent) showToast("Progres tersimpan!");
+      } catch (e) {}
+    }
+
+    function formatGameClock() {
+      const h = Math.floor(S.timeHours) % 24;
+      const m = Math.floor((S.timeHours % 1) * 60);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function recordRaidHistory(waveNum, factionKey, unitCount) {
+      if (!Array.isArray(S.raidHistory)) S.raidHistory = [];
+      S.raidHistory.unshift({
+        wave: waveNum,
+        faction: factionKey,
+        factionName: FACTIONS[factionKey]?.name || factionKey,
+        count: unitCount,
+        seasonLabel: SEASONS[S.seasonIndex]?.label || "🌱 Subur",
+        timeStr: formatGameClock()
+      });
+      if (S.raidHistory.length > 20) S.raidHistory.length = 20;
+    }
+
+    const logLines = [];
+    function pushLog(msg) {
+      logLines.unshift(msg);
+      if (logLines.length > 4) logLines.pop();
+      document.getElementById("eventLog").innerHTML = logLines.map(t => `<div class="log-item">${t}</div>`).join("");
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    let paused = false, speed = 1, activeTool = "food", isGameOver = false;
+    let ants = [], foods = [], pheromones = [], bosses = [], acidShots = [], floodBubbles = [], particles = [], floatTexts = [], rainDrops = [], surfaceProps = [], soilStones = [], ambientSpores = [];
+    let raidTimer = 45, activeRaid = null, bossTimer = 38, feastTimer = 36, queenEggTimer = 10, mushroomTimer = 3, hungerTimer = 8, autoDrainTimer = 0, pumpPulseCd = 0;
+
+    function screenToWorld(sx, sy) {
+      const wx = (sx - W / 2) / camZoom + camX;
+      const wy = (sy - H / 2) / camZoom + camY;
+      return { x: wx, y: wy };
+    }
+
+    function addFloat(x, y, text, color = "#fef08a") {
+      floatTexts.push({ x, y, text, color, life: 1.1 });
+    }
+
+    function spawnSoilDust(x, y, count = 2) {
+      for (let k = 0; k < count; k++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y - 1,
+          vx: (Math.random() - 0.5) * 26,
+          vy: -12 - Math.random() * 18,
+          r: 1.4 + Math.random() * 1.6,
+          life: 0.32 + Math.random() * 0.16,
+          color: y > groundY ? "#5c4028" : "#855e3c"
+        });
+      }
+    }
+
+    function spawnWaterSplash(cx, wy) {
+      for (let k = 0; k < 22; k++) {
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 220,
+          y: wy,
+          vx: (Math.random() - 0.5) * 85,
+          vy: -32 - Math.random() * 58,
+          r: 2 + Math.random() * 2,
+          life: 0.45 + Math.random() * 0.2,
+          color: k % 2 === 0 ? "#60a5fa" : "#bae6fd"
+        });
+      }
+    }
+
+    function tryTriggerFlood(baseChance) {
+      const pumpLvl = S.buildings.drainPump || 0;
+      const riskReduction = Math.min(0.85, pumpLvl * 0.22);
+      const finalChance = baseChance * (1 - riskReduction);
+      if (Math.random() < finalChance) {
+        S.flooded = true;
+        autoDrainTimer = Math.max(3.5, 9 - pumpLvl * 1.4);
+        pumpPulseCd = 0.6;
+        return true;
+      }
+      return false;
+    }
+
+    function spawnAcidBurst(x, y, count = 8) {
+      for (let k = 0; k < count; k++) {
+        const ang = (Math.PI * 2 * k) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 25 + Math.random() * 55;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 15,
+          r: 2 + Math.random() * 1.8,
+          life: 0.35 + Math.random() * 0.15,
+          color: k % 2 === 0 ? "#4ade80" : "#bef264"
+        });
+      }
+    }
+
+    function launchAcidShot(fromX, fromY, toX, toY, dmg, targetRef, baseKey = null) {
+      const dx = toX - fromX, dy = toY - fromY;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const spd = 220;
+      acidShots.push({
+        x: fromX, y: fromY - 4,
+        vx: (dx / dist) * spd, vy: (dy / dist) * spd,
+        tx: toX, ty: toY - 4,
+        dmg, targetRef, baseKey,
+        life: dist / spd + 0.15
+      });
+    }
+
+    function spawnAnt(faction, caste, x, y, waveScale = 1) {
+      const isBlack = faction === "black";
+      let baseHp = 30, baseDmg = 4;
+      if (caste === "soldier") { baseHp = 65; baseDmg = 12; }
+      else if (caste === "guard") { baseHp = 115; baseDmg = 9; }
+      else if (caste === "spitter") { baseHp = 42; baseDmg = 15; }
+      else if (caste === "alate") { baseHp = 50; baseDmg = 9; }
+
+      const maxHp = isBlack
+        ? baseHp + (caste !== "worker" ? S.upgrades.attack * 10 + S.buildings.barracks * 14 : 0)
+        : Math.round(baseHp * waveScale * DIFF_MULT[S.difficulty]);
+      const dmg = isBlack
+        ? baseDmg + (caste !== "worker" ? S.upgrades.attack * 3 + S.buildings.barracks * 4 + S.mutations.acidBite * 6 : 0)
+        : Math.round(baseDmg * waveScale * DIFF_MULT[S.difficulty]);
+
+      ants.push({
+        faction, caste, x, y,
+        dir: Math.random() < 0.5 ? -1 : 1,
+        hp: maxHp, maxHp, dmg,
+        carrying: 0, phase: Math.random() * Math.PI * 2, atkCd: 0, dustCd: Math.random() * 0.3
+      });
+    }
+
+    function spawnFood(x = null, amount = null, typeOverride = null) {
+      const season = SEASONS[S.seasonIndex];
+      const fx = x !== null ? x : (0.06 + Math.random() * 0.88) * WORLD_W;
+      const types = ["sugar", "leaf", "bug"];
+      const type = typeOverride || types[Math.floor(Math.random() * types.length)];
+      const rawAmt = amount || (type === "cake" ? 140 : type === "sugar" ? 40 : type === "leaf" ? 28 : 55);
+      const amt = typeOverride ? rawAmt : Math.max(12, Math.round(rawAmt * season.foodMult));
+      foods.push({ x: fx, y: groundY - 4, type, amount: amt, maxAmount: amt });
+    }
+
+    function spawnBoss() {
+      if (bosses.length >= 1) return;
+      const isBeetle = Math.random() < 0.5;
+      const fromLeft = Math.random() < 0.5;
+      const name = isBeetle ? "Kumbang Tanduk" : "Laba-laba Liar";
+      const mult = (1 + S.waveCount * 0.15) * DIFF_MULT[S.difficulty];
+      const hp = Math.round((isBeetle ? 260 : 210) * mult);
+      bosses.push({
+        name, x: fromLeft ? 70 : WORLD_W - 70, y: groundY - 12,
+        dir: fromLeft ? 1 : -1, hp, maxHp: hp, atkCd: 0, phase: 0
+      });
+      pushLog(`⚠️ ${name} (HP ${hp}) muncul!`);
+      showToast(`⚠️ ${name} muncul di permukaan!`);
+      beep(180, 0.25, "sawtooth", 0.06);
+    }
+
+    function initScenery() {
+      surfaceProps = [];
+      soilStones = [];
+      ambientSpores = [];
+      for (let x = 40; x < WORLD_W - 40; x += 48) {
+        const r = Math.random();
+        const kind = r < 0.45 ? "grass" : r < 0.72 ? "rock" : r < 0.9 ? "mushroom_wild" : "twig";
+        surfaceProps.push({
+          x: x + (Math.random() - 0.5) * 24,
+          kind,
+          scale: 0.8 + Math.random() * 0.5,
+          swayPhase: Math.random() * Math.PI * 2
+        });
+      }
+      for (let i = 0; i < 70; i++) {
+        soilStones.push({
+          x: Math.random() * WORLD_W,
+          y: groundY + 24 + Math.random() * 240,
+          rx: 5 + Math.random() * 9,
+          ry: 3 + Math.random() * 5,
+          shade: Math.random() < 0.5 ? "#1e150e" : "#4b382a"
+        });
+      }
+      for (let i = 0; i < 42; i++) {
+        ambientSpores.push({
+          x: Math.random() * WORLD_W,
+          y: groundY - 10 - Math.random() * (groundY * 0.75),
+          r: 1.2 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2,
+          driftX: 6 + Math.random() * 10
+        });
+      }
+    }
+
+    function initEntities() {
+      ants = []; foods = []; pheromones = []; bosses = []; acidShots = []; floodBubbles = []; particles = []; floatTexts = []; rainDrops = [];
+      initScenery();
+      isGameOver = false;
+      document.getElementById("gameOverOverlay").classList.remove("show");
+      const nestX = WORLD_W * FACTIONS.black.baseX;
+      camX = nestX; camY = groundY + 35;
+      focusedBaseKey = "black";
+
+      for (let i = 0; i < S.colonyCounts.worker; i++) spawnAnt("black", "worker", nestX + (Math.random() - 0.5) * 140, groundY - 3);
+      for (let i = 0; i < S.colonyCounts.soldier; i++) spawnAnt("black", "soldier", nestX + (Math.random() - 0.5) * 100, groundY - 3);
+      for (let i = 0; i < S.colonyCounts.guard; i++) spawnAnt("black", "guard", nestX + (Math.random() - 0.5) * 60, groundY - 3);
+      for (let i = 0; i < S.colonyCounts.spitter; i++) spawnAnt("black", "spitter", nestX + (Math.random() - 0.5) * 80, groundY - 3);
+      for (let i = 0; i < S.colonyCounts.alate; i++) spawnAnt("black", "alate", nestX + (Math.random() - 0.5) * 90, groundY - 26);
+
+      RIVAL_KEYS.forEach((rk, idx) => {
+        if (!S.baseCaptured[rk]) {
+          const bx = WORLD_W * FACTIONS[rk].baseX;
+          for (let i = 0; i < 6; i++) {
+            spawnAnt(rk, i < (idx < 2 ? 3 : 2) ? "soldier" : "worker", bx + (Math.random() - 0.5) * 50, groundY - 3);
+          }
+        }
+      });
+
+      for (let i = 0; i < 10; i++) spawnFood();
+      for (let i = 0; i < 110; i++) rainDrops.push({ x: Math.random() * W, y: Math.random() * H, sp: 260 + Math.random() * 140 });
+      for (let i = 0; i < 20; i++) floodBubbles.push({ x: nestX + (Math.random() - 0.5) * 320, y: groundY + 75 + Math.random() * 75, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2 });
+    }
+    initEntities();
+    pushLog(`👑 Koloni siap • 4 Kerajaan Rival (${S.difficulty.toUpperCase()})`);
+
+    function syncBaseNavUI() {
+      document.querySelectorAll("[data-base]").forEach(btn => {
+        const key = btn.dataset.base;
+        const isCaptured = key !== "black" && !!S.baseCaptured[key];
+        btn.classList.toggle("active", focusedBaseKey === key);
+        btn.classList.toggle("captured", isCaptured);
+      });
+    }
+
+    function moveCameraTo(wx, wy = null, duration = 2.6) {
+      camX = Math.max(W * 0.45, Math.min(WORLD_W - W * 0.45, wx));
+      if (wy !== null) camY = wy;
+      manualCamLockTimer = duration;
+    }
+
+    function jumpToKingdomBase(key) {
+      const f = FACTIONS[key];
+      if (!f) return;
+      focusedBaseKey = key;
+      const bx = WORLD_W * f.baseX;
+      const by = key === "black" ? groundY + 45 : groundY - 12;
+      moveCameraTo(bx, by, 3.2);
+      beep(540, 0.06, "triangle", 0.035);
+      addFloat(bx, groundY - 58, `📍 Markas ${f.name}`, f.stroke);
+      syncBaseNavUI();
+    }
+
+    document.querySelectorAll("[data-base]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        jumpToKingdomBase(btn.dataset.base);
+      });
+    });
+
+    function handleMinimapJump(clientX, clientY) {
+      const rect = mmCanvas.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      const targetWorldX = nx * WORLD_W;
+      const targetWorldY = ny < 0.45 ? groundY - 20 : groundY + 95;
+      moveCameraTo(targetWorldX, targetWorldY, 3.0);
+      addFloat(targetWorldX, groundY - 34, "📍 Kamera Pindah", "#93c5fd");
+    }
+
+    let mmDragging = false;
+    mmCanvas.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      mmDragging = true;
+      handleMinimapJump(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!mmDragging) return;
+      handleMinimapJump(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointerup", () => { mmDragging = false; });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (isGameOver) return;
+      const rect = canvas.getBoundingClientRect();
+      const pt = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      if (pt.y > groundY + 22) return;
+      const life = 14 + S.research.longPheromone * 5;
+      pheromones.push({ type: activeTool, x: pt.x, y: groundY - 6, life, maxLife: life });
+      if (pheromones.length > 6) pheromones.shift();
+      beep(activeTool === "attack" ? 280 : activeTool === "defend" ? 360 : 520, 0.07, "triangle");
+      addFloat(pt.x, groundY - 26, activeTool === "attack" ? "⚔️ Serang!" : activeTool === "defend" ? "🛡️ Bertahan!" : "🍯 Cari Makan!", "#fff");
+    });
+
+    document.getElementById("btnDrainFlood").addEventListener("click", () => {
+      if (!S.flooded) return showToast("Tidak ada genangan banjir saat ini.");
+      if (S.food < 10) return showToast("Butuh 10🍯 untuk menguras banjir!");
+      S.food -= 10;
+      S.flooded = false;
+      const nestX = WORLD_W * FACTIONS.black.baseX;
+      spawnWaterSplash(nestX, groundY + 82);
+      addFloat(nestX, groundY + 70, "💧 Banjir Terkuras!", "#93c5fd");
+      pushLog("💧 Genangan banjir terowongan berhasil dikuras!");
+      showToast("💧 Banjir dikuras! Terowongan kembali normal.");
+      playFloodDrained();
+      updateHUD();
+      saveState(true);
+    });
+
+    document.getElementById("btnPortal").addEventListener("click", () => {
+      saveState(true);
+      try { window.parent.postMessage("back_to_portal", "*"); } catch (e) {}
+      showToast("Kembali ke Portal Zanvora Studio.");
+    });
+
+    document.querySelectorAll("[data-cam]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        camMode = btn.dataset.cam;
+        manualCamLockTimer = 0;
+        document.querySelectorAll("[data-cam]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("btnAudio").addEventListener("click", (e) => {
+      soundOn = !soundOn; e.target.textContent = soundOn ? "🔊" : "🔇";
+    });
+    document.getElementById("btnPause").addEventListener("click", (e) => {
+      paused = !paused; e.target.textContent = paused ? "▶️" : "⏸";
+    });
+    document.querySelectorAll("[data-speed]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        speed = Number(btn.dataset.speed);
+        document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+    document.querySelectorAll("[data-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTool = btn.dataset.tool;
+        document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    function buyUnit(costFood, costProt, caste, yOff = -3, lvUp = false) {
+      if (isGameOver) return;
+      if (S.food < costFood || S.protein < costProt) return showToast(`Butuh ${costFood}🍯${costProt ? ` & ${costProt}🧬` : ""}`);
+      S.food -= costFood; S.protein -= costProt;
+      const nestX = WORLD_W * FACTIONS.black.baseX;
+      spawnAnt("black", caste, nestX, groundY + yOff);
+      if (lvUp) { S.level += 1; addFloat(nestX, groundY - 40, `👑 Koloni Lv.${S.level}!`, "#fde047"); }
+      beep(620, 0.07); updateHUD();
+    }
+
+    document.getElementById("btnSpawnWorker").addEventListener("click", () => buyUnit(15, 0, "worker"));
+    document.getElementById("btnSpawnSoldier").addEventListener("click", () => buyUnit(25, 0, "soldier"));
+    document.getElementById("btnSpawnGuard").addEventListener("click", () => buyUnit(35, 0, "guard"));
+    document.getElementById("btnSpawnSpitter").addEventListener("click", () => buyUnit(40, 5, "spitter"));
+    document.getElementById("btnSpawnAlate").addEventListener("click", () => buyUnit(60, 10, "alate", -28, true));
+
+    document.getElementById("btnRevive").addEventListener("click", () => {
+      S.queenHp = S.maxQueenHp;
+      S.food = Math.max(S.food, 80);
+      S.colonyCounts = { worker: 6, soldier: 3, guard: 2, spitter: 1, alate: 0 };
+      initEntities();
+      pushLog("👑 Ratu bangkit membela sarang!");
+      saveState(true); updateHUD();
+    });
+    document.getElementById("btnHardRestart").addEventListener("click", () => {
+      localStorage.removeItem(SAVE_KEY); location.reload();
+    });
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+    });
+
+    document.getElementById("btnBuild").addEventListener("click", () => { renderBuild(); openModal("modalBuild"); });
+    document.getElementById("btnResearch").addEventListener("click", () => { renderResearch(); openModal("modalResearch"); });
+    document.getElementById("btnQuest").addEventListener("click", () => { renderQuests(); openModal("modalQuest"); });
+    document.getElementById("btnWarStats").addEventListener("click", () => { renderWarStats(); openModal("modalWarStats"); });
+    document.getElementById("btnAch").addEventListener("click", () => { renderAch(); openModal("modalAch"); });
+    document.getElementById("btnUpgrade").addEventListener("click", () => { renderUpgrades(); openModal("modalUpgrade"); });
+
+    document.getElementById("btnSaveNow").addEventListener("click", () => saveState(false));
+    document.getElementById("btnReset").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
+
+    const RIVAL_FILTERS = [
+      { key: "all", label: "Semua" },
+      { key: "red", label: "🔴 Merah" },
+      { key: "yellow", label: "🟡 Kuning" },
+      { key: "blue", label: "🔵 Biru" },
+      { key: "green", label: "🟢 Hijau" }
+    ];
+
+    function renderWarStats() {
+      const wrap = document.getElementById("warStatsBody");
+      const allHistory = Array.isArray(S.raidHistory) ? S.raidHistory : [];
+      const filteredHistory = raidHistoryFilter === "all"
+        ? allHistory
+        : allHistory.filter(item => item.faction === raidHistoryFilter);
+      const capturedTotal = RIVAL_KEYS.filter(k => !!S.baseCaptured[k]).length;
+
+      const filterButtonsHtml = RIVAL_FILTERS.map(f => {
+        const activeCls = raidHistoryFilter === f.key ? "active" : "";
+        return `<button class="btn filter-btn ${activeCls}" data-raid-filter="${f.key}">${f.label}</button>`;
+      }).join("");
+
+      const activeFilterObj = RIVAL_FILTERS.find(f => f.key === raidHistoryFilter) || RIVAL_FILTERS[0];
+      const historyHtml = filteredHistory.length > 0
+        ? filteredHistory.map(item => {
+            const fCol = FACTIONS[item.faction]?.stroke || "#fca5a5";
+            return `
+              <div class="history-item">
+                <div class="history-top">
+                  <span style="color:${fCol};">Gelombang #${item.wave} • Semut ${item.factionName}</span>
+                  <span class="badge">${item.count} pasukan</span>
+                </div>
+                <div class="history-meta">Jam ${item.timeStr} • ${item.seasonLabel}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="card"><div class="card-info"><div class="card-sub">${
+            raidHistoryFilter === "all"
+              ? "Belum ada gelombang serbuan musuh yang tercatat sejauh ini."
+              : `Belum ada gelombang serbuan dari faksi ${activeFilterObj.label}.`
+          }</div></div></div>`;
+
+      wrap.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-val">${S.stats.enemiesKilled || 0}</div>
+            <div class="stat-lbl">⚔️ Musuh Rival Dikalahkan</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${S.stats.bossesKilled || 0}</div>
+            <div class="stat-lbl">🪲 Boss / Hama Tumbang</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${capturedTotal}/${RIVAL_KEYS.length}</div>
+            <div class="stat-lbl">🚩 Markas Rival Direbut</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${S.waveCount || 0}</div>
+            <div class="stat-lbl">🌊 Total Gelombang Serbuan</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${S.stats.foodCollected || 0}🍯</div>
+            <div class="stat-lbl">🍯 Pangan Terkumpul</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${S.stats.feasts || 0}🍰</div>
+            <div class="stat-lbl">🍰 Pesta Manisan Diraih</div>
+          </div>
+        </div>
+        <div class="section-tag">
+          <span>📜 Riwayat Gelombang Serbuan Musuh</span>
+          <span style="font-size:10.5px;color:var(--muted);">${filteredHistory.length} catatan</span>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter Faksi Rival">${filterButtonsHtml}</div>
+        <div>${historyHtml}</div>
+      `;
+
+      wrap.querySelectorAll("[data-raid-filter]").forEach(btn => {
+        btn.onclick = () => {
+          raidHistoryFilter = btn.dataset.raidFilter;
+          beep(520, 0.04, "sine", 0.025);
+          renderWarStats();
+        };
+      });
+    }
+
+    function renderBuild() {
+      const wrap = document.getElementById("buildList");
+      const mCost = 50 + S.buildings.mushroom * 40;
+      const bCost = 65 + S.buildings.barracks * 50;
+      const pLvl = S.buildings.drainPump || 0;
+      const pCost = 55 + pLvl * 45;
+      const riskPct = Math.round((1 - Math.min(0.85, pLvl * 0.22)) * 100);
+      const nestX = WORLD_W * FACTIONS.black.baseX;
+      wrap.innerHTML = `
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">🍄 Kebun Jamur (Lv.${S.buildings.mushroom})</div>
+            <div class="card-sub">Hasilkan +${2 + S.buildings.mushroom * 2}🍯 otomatis tiap 3 detik (tahan kemarau)</div>
+          </div>
+          <button class="btn" id="buyMushroom">${mCost}🍯</button>
+        </div>
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">🛡️ Barak Prajurit (Lv.${S.buildings.barracks})</div>
+            <div class="card-sub">Bonus +14 HP & +4 ATK untuk pasukan tempur Hitam</div>
+          </div>
+          <button class="btn" id="buyBarracks">${bCost}🍯</button>
+        </div>
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">🚰 Pompa Drainase Otomatis (Lv.${pLvl})</div>
+            <div class="card-sub">Risiko banjir ${riskPct}% & kuras banjir otomatis di terowongan</div>
+          </div>
+          <button class="btn" id="buyDrainPump">${pCost}🍯</button>
+        </div>
+      `;
+      document.getElementById("buyMushroom").onclick = () => {
+        if (S.food < mCost) return showToast("Makanan kurang!");
+        S.food -= mCost; S.buildings.mushroom++; beep(660, 0.08); pushLog(`🍄 Kebun Jamur Lv.${S.buildings.mushroom}`); renderBuild(); updateHUD(); saveState(true);
+      };
+      document.getElementById("buyBarracks").onclick = () => {
+        if (S.food < bCost) return showToast("Makanan kurang!");
+        S.food -= bCost; S.buildings.barracks++; beep(480, 0.08); pushLog(`🛡️ Barak Lv.${S.buildings.barracks}`); renderBuild(); updateHUD(); saveState(true);
+      };
+      document.getElementById("buyDrainPump").onclick = () => {
+        if (S.food < pCost) return showToast("Makanan kurang!");
+        S.food -= pCost; S.buildings.drainPump = pLvl + 1;
+        playPumpUpgrade(S.buildings.drainPump);
+        addFloat(nestX - 78, groundY + 66, `🚰 Pompa Lv.${S.buildings.drainPump}!`, "#93c5fd");
+        pushLog(`🚰 Pompa Drainase Lv.${S.buildings.drainPump}`); renderBuild(); updateHUD(); saveState(true);
+      };
+    }
+
+    function renderResearch() {
+      const wrap = document.getElementById("researchList");
+      const items = [
+        { key: "tunnelWard", name: "🏰 Benteng Ratu", sub: "+80 Max HP Ratu & pulihkan HP Ratu", cost: 15 + S.research.tunnelWard * 15 },
+        { key: "efficientDiet", name: "🌿 Pencernaan Efisien", sub: "Kurangi konsumsi pangan rutin koloni", cost: 15 + S.research.efficientDiet * 15 },
+        { key: "longPheromone", name: "📡 Feromon Jarak Jauh", sub: "+5 detik durasi jejak aroma perintah", cost: 12 + S.research.longPheromone * 12 }
+      ];
+      wrap.innerHTML = items.map(it => `
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">${it.name} (Lv.${S.research[it.key]})</div>
+            <div class="card-sub">${it.sub}</div>
+          </div>
+          <button class="btn" data-res="${it.key}">${it.cost}🧬</button>
+        </div>
+      `).join("");
+      wrap.querySelectorAll("[data-res]").forEach(btn => {
+        btn.onclick = () => {
+          const it = items.find(x => x.key === btn.dataset.res);
+          if (!it) return;
+          if (S.protein < it.cost) return showToast("Protein kurang!");
+          S.protein -= it.cost; S.research[it.key]++;
+          if (it.key === "tunnelWard") { S.maxQueenHp += 80; S.queenHp = Math.min(S.maxQueenHp, S.queenHp + 100); }
+          beep(760, 0.1, "triangle"); pushLog(`🔬 Riset ${it.name} selesai!`); renderResearch(); updateHUD(); saveState(true);
+        };
+      });
+    }
+
+    const QUESTS = [
+      { id: "q_food", title: "Kumpulkan 150 Makanan", prog: () => S.stats.foodCollected, goal: 150, reward: { food: 60, protein: 10 } },
+      { id: "q_kill", title: "Kalahkan 6 Semut Rival", prog: () => S.stats.enemiesKilled, goal: 6, reward: { food: 50, protein: 15 } },
+      { id: "q_boss", title: "Kalahkan 1 Boss/Hama Liar", prog: () => S.stats.bossesKilled, goal: 1, reward: { food: 120, protein: 30 } }
+    ];
+    function renderQuests() {
+      const wrap = document.getElementById("questList");
+      wrap.innerHTML = QUESTS.map(q => {
+        const done = !!S.questsDone[q.id];
+        const cur = Math.min(q.prog(), q.goal);
+        const ready = !done && cur >= q.goal;
+        return `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title">${q.title} ${done ? '<span class="badge">SELESAI</span>' : ''}</div>
+              <div class="card-sub">Progres: ${cur}/${q.goal} • Hadiah: ${q.reward.food}🍯 ${q.reward.protein}🧬</div>
+            </div>
+            ${done ? '' : `<button class="btn ${ready ? 'active' : ''}" data-claim="${q.id}" ${ready ? '' : 'disabled'}>Klaim</button>`}
+          </div>`;
+      }).join("");
+      wrap.querySelectorAll("[data-claim]").forEach(btn => {
+        btn.onclick = () => {
+          const q = QUESTS.find(x => x.id === btn.dataset.claim);
+          if (!q) return;
+          S.questsDone[q.id] = true; S.food += q.reward.food; S.protein += q.reward.protein;
+          beep(880, 0.12); showToast(`Hadiah: +${q.reward.food}🍯 +${q.reward.protein}🧬`); renderQuests(); updateHUD(); saveState(true);
+        };
+      });
+    }
+
+    const ACHS = [
+      { id: "a_pop", title: "Koloni Raksasa (25 Semut)", prog: () => ants.filter(a => a.faction === "black").length, goal: 25, reward: { food: 100, protein: 20 } },
+      { id: "a_base", title: "Penakluk Markas Rival", prog: () => S.stats.basesCaptured, goal: 1, reward: { food: 150, protein: 35 } },
+      { id: "a_feast", title: "Pesta Manisan (2 Event)", prog: () => S.stats.feasts, goal: 2, reward: { food: 90, protein: 15 } }
+    ];
+    function renderAch() {
+      const wrap = document.getElementById("achList");
+      wrap.innerHTML = ACHS.map(a => {
+        const done = !!S.achDone[a.id];
+        const cur = Math.min(a.prog(), a.goal);
+        const ready = !done && cur >= a.goal;
+        return `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title">🏆 ${a.title} ${done ? '<span class="badge">DIRAIH</span>' : ''}</div>
+              <div class="card-sub">${cur}/${a.goal} • Hadiah: ${a.reward.food}🍯 ${a.reward.protein}🧬</div>
+            </div>
+            ${done ? '' : `<button class="btn ${ready ? 'active' : ''}" data-ach="${a.id}" ${ready ? '' : 'disabled'}>Klaim</button>`}
+          </div>`;
+      }).join("");
+      wrap.querySelectorAll("[data-ach]").forEach(btn => {
+        btn.onclick = () => {
+          const a = ACHS.find(x => x.id === btn.dataset.ach);
+          if (!a) return;
+          S.achDone[a.id] = true; S.food += a.reward.food; S.protein += a.reward.protein;
+          beep(920, 0.14, "triangle"); showToast(`Prestasi Diraih! +${a.reward.food}🍯 +${a.reward.protein}🧬`); renderAch(); updateHUD(); saveState(true);
+        };
+      });
+    }
+
+    function renderUpgrades() {
+      document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("active", b.dataset.diff === S.difficulty));
+      document.querySelectorAll("[data-diff]").forEach(b => {
+        b.onclick = () => {
+          S.difficulty = b.dataset.diff;
+          pushLog(`🎯 Kesulitan: ${S.difficulty.toUpperCase()}`);
+          renderUpgrades(); saveState(true);
+        };
+      });
+
+      const wrap = document.getElementById("upgradeList");
+      const items = [
+        { type: "upg", key: "attack", name: "⚔️ Rahang Baja", sub: "Tingkatkan serangan pasukan tempur", cost: 40 * S.upgrades.attack, cur: "food" },
+        { type: "upg", key: "speed", name: "💨 Kaki Cepat", sub: "Tingkatkan kecepatan gerak koloni", cost: 35 * S.upgrades.speed, cur: "food" },
+        { type: "upg", key: "queenRate", name: "👑 Kesuburan Ratu", sub: "Percepat penetasan telur otomatis", cost: 50 * S.upgrades.queenRate, cur: "food" },
+        { type: "mut", key: "doubleCarry", name: "🐜 Mutasi: Pengangkut Ganda", sub: "Pekerja membawa +8 makanan per jalan", cost: 15 * (S.mutations.doubleCarry + 1), cur: "protein" },
+        { type: "mut", key: "acidBite", name: "☠️ Mutasi: Mandibula Asam", sub: "+6 ATK tambahan untuk pasukan tempur Hitam", cost: 20 * (S.mutations.acidBite + 1), cur: "protein" }
+      ];
+      wrap.innerHTML = items.map(it => {
+        const lv = it.type === "upg" ? S.upgrades[it.key] : S.mutations[it.key];
+        const icon = it.cur === "protein" ? "🧬" : "🍯";
+        return `
+          <div class="card">
+            <div class="card-info">
+              <div class="card-title">${it.name} (Lv.${lv})</div>
+              <div class="card-sub">${it.sub}</div>
+            </div>
+            <button class="btn" data-key="${it.key}" data-type="${it.type}">${it.cost}${icon}</button>
+          </div>`;
+      }).join("");
+      wrap.querySelectorAll("[data-key]").forEach(btn => {
+        btn.onclick = () => {
+          const it = items.find(x => x.key === btn.dataset.key);
+          if (!it) return;
+          if (it.cur === "protein") {
+            if (S.protein < it.cost) return showToast("Protein kurang!");
+            S.protein -= it.cost; S.mutations[it.key]++;
+          } else {
+            if (S.food < it.cost) return showToast("Makanan kurang!");
+            S.food -= it.cost; S.upgrades[it.key]++;
+          }
+          beep(700, 0.09); pushLog(`⚡ ${it.name} meningkat!`); renderUpgrades(); updateHUD(); saveState(true);
+        };
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById("uiFood").textContent = Math.floor(S.food);
+      document.getElementById("uiProtein").textContent = Math.floor(S.protein);
+      document.getElementById("uiQueenHp").textContent = Math.max(0, Math.floor(S.queenHp));
+      document.getElementById("uiPop").textContent = ants.filter(a => a.faction === "black").length;
+      document.getElementById("uiLv").textContent = S.level;
+      document.getElementById("uiSeason").textContent = `${SEASONS[S.seasonIndex].label}${S.flooded ? " 🌊" : ""}`;
+      document.getElementById("btnDrainFlood").style.display = S.flooded ? "inline-flex" : "none";
+      const h = Math.floor(S.timeHours) % 24;
+      const m = Math.floor((S.timeHours % 1) * 60);
+      const icon = S.isRaining ? "🌧️" : (h >= 6 && h < 18 ? "☀️" : "🌙");
+      document.getElementById("uiTime").textContent = `${icon} ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      syncBaseNavUI();
+      syncResponsiveOffsets();
+    }
+
+    let saveCd = 10;
+    function update(rawDt) {
+      const nestX = WORLD_W * FACTIONS.black.baseX;
+      const tZoom = camMode === "default" ? 1 : 1.38;
+      camZoom += (tZoom - camZoom) * Math.min(1, rawDt * 6);
+
+      if (manualCamLockTimer > 0) {
+        manualCamLockTimer -= Math.min(rawDt, 0.05);
+      } else {
+        const latestPher = pheromones[pheromones.length - 1];
+        let goalX = nestX;
+        let goalY = groundY + 35;
+        if (camMode === "surface") {
+          goalX = latestPher ? latestPher.x : nestX;
+          goalY = groundY - 22;
+        } else if (camMode === "queen") {
+          goalX = nestX;
+          goalY = groundY + 112;
+        } else if (latestPher) {
+          goalX = latestPher.x;
+          goalY = groundY + 25;
+        }
+        const halfVisW = (W / camZoom) * 0.45;
+        goalX = Math.max(halfVisW, Math.min(WORLD_W - halfVisW, goalX));
+        camX += (goalX - camX) * Math.min(1, rawDt * 4.5);
+        camY += (goalY - camY) * Math.min(1, rawDt * 4.5);
+      }
+
+      if (paused || isGameOver) return;
+      const dt = Math.min(rawDt, 0.05) * speed;
+      worldClock += dt;
+      const season = SEASONS[S.seasonIndex];
+
+      ambientSpores.forEach(sp => {
+        sp.phase += dt * 1.8;
+        sp.x += Math.sin(sp.phase * 0.6) * sp.driftX * dt;
+        sp.y += Math.cos(sp.phase) * 5 * dt;
+        if (sp.x < 10) sp.x = WORLD_W - 10;
+        if (sp.x > WORLD_W - 10) sp.x = 10;
+      });
+
+      S.timeHours = (S.timeHours + dt * 0.25) % 24;
+      S.seasonTimer -= dt;
+      if (S.seasonTimer <= 0) {
+        S.seasonIndex = (S.seasonIndex + 1) % SEASONS.length;
+        S.seasonTimer = 45;
+        const didFlood = SEASONS[S.seasonIndex].key === "monsoon" ? tryTriggerFlood(0.65) : false;
+        if (!didFlood) S.flooded = false;
+        pushLog(`🗓️ Berganti ke ${SEASONS[S.seasonIndex].label}${S.flooded ? " (Terowongan Tergenang!)" : ""}`);
+      }
+
+      S.weatherTimer -= dt;
+      if (S.weatherTimer <= 0) {
+        S.isRaining = !S.isRaining;
+        S.weatherTimer = S.isRaining ? 20 + Math.random() * 12 : 35 + Math.random() * 20;
+        if (S.isRaining && SEASONS[S.seasonIndex].key === "monsoon") {
+          if (tryTriggerFlood(0.5)) pushLog("🌊 Banjir melanda terowongan bawah tanah!");
+        } else if (!S.isRaining && S.flooded && !(S.buildings.drainPump > 0)) {
+          S.flooded = false;
+          playFloodDrained();
+          pushLog("💧 Hujan reda, genangan banjir surut.");
+        }
+      }
+
+      if (S.flooded && (S.buildings.drainPump || 0) > 0) {
+        pumpPulseCd -= dt;
+        if (pumpPulseCd <= 0) {
+          pumpPulseCd = 1.15;
+          playPumpPulse();
+        }
+        if (Math.random() < 0.55) {
+          particles.push({
+            x: nestX - 94,
+            y: groundY - 8,
+            vx: -38 - Math.random() * 34,
+            vy: -32 - Math.random() * 28,
+            r: 2 + Math.random() * 1.5,
+            life: 0.38 + Math.random() * 0.16,
+            color: Math.random() < 0.5 ? "#60a5fa" : "#bae6fd"
+          });
+        }
+        autoDrainTimer -= dt;
+        if (autoDrainTimer <= 0) {
+          S.flooded = false;
+          spawnWaterSplash(nestX, groundY + 82);
+          addFloat(nestX, groundY + 70, "🚰 Banjir Surut!", "#93c5fd");
+          pushLog("🚰 Pompa drainase menguras banjir hingga surut!");
+          playFloodDrained();
+        }
+      }
+
+      hungerTimer -= dt;
+      if (hungerTimer <= 0) {
+        hungerTimer = 8;
+        const blackCount = ants.filter(a => a.faction === "black").length;
+        const dietFactor = Math.max(0.45, 1 - S.research.efficientDiet * 0.14);
+        const need = Math.max(1, Math.round(blackCount * 0.45 * dietFactor * DIFF_MULT[S.difficulty]));
+        if (S.food >= need) {
+          S.food -= need;
+        } else {
+          S.food = 0;
+          ants.filter(a => a.faction === "black").forEach(a => { a.hp -= 5; });
+          addFloat(nestX, groundY - 22, "🍽️ Koloni Kelaparan!", "#fca5a5");
+          pushLog("🍽️ Stok pangan habis! Semut kelaparan");
+        }
+      }
+
+      if (S.buildings.mushroom > 0) {
+        mushroomTimer -= dt;
+        if (mushroomTimer <= 0) {
+          mushroomTimer = S.flooded ? 4.5 : 3;
+          const gain = 2 + S.buildings.mushroom * 2;
+          S.food += gain; S.stats.foodCollected += gain;
+          addFloat(nestX - 150, groundY + 110, `+${gain}🍄`, "#86efac");
+        }
+      }
+
+      queenEggTimer -= dt;
+      if (queenEggTimer <= 0 && ants.filter(a => a.faction === "black").length < 55) {
+        queenEggTimer = Math.max(4, 13 - S.upgrades.queenRate * 1.6) * (S.flooded ? 1.35 : 1);
+        const r = Math.random();
+        const caste = r < 0.55 ? "worker" : r < 0.8 ? "soldier" : "guard";
+        spawnAnt("black", caste, nestX, groundY - 3);
+        addFloat(nestX, groundY + 90, `🥚 ${caste} menetas!`, "#fde68a");
+      }
+
+      if (foods.length < 10 && Math.random() < dt * 0.32 * season.foodMult) spawnFood();
+
+      feastTimer -= dt;
+      if (feastTimer <= 0) {
+        feastTimer = 55 + Math.random() * 25;
+        spawnFood(WORLD_W * (0.18 + Math.random() * 0.64), 140, "cake");
+        S.stats.feasts++;
+        pushLog("🍰 Pesta Manisan Jatuh di permukaan!");
+        showToast("🍰 Pesta Manisan Jatuh! Rebut makanannya!");
+        beep(660, 0.14, "triangle");
+      }
+
+      pheromones.forEach(p => p.life -= dt);
+      pheromones = pheromones.filter(p => p.life > 0);
+
+      bossTimer -= dt;
+      if (bossTimer <= 0) { bossTimer = 52 + Math.random() * 22; spawnBoss(); }
+
+      raidTimer -= dt;
+      if (raidTimer <= 0) {
+        raidTimer = Math.max(32, 58 - S.waveCount * 2);
+        const candidates = RIVAL_KEYS.filter(r => !S.baseCaptured[r]);
+        if (candidates.length > 0) {
+          S.waveCount++;
+          const waveScale = 1 + S.waveCount * 0.12;
+          const raider = candidates[Math.floor(Math.random() * candidates.length)];
+          activeRaid = { faction: raider, timer: 10 };
+          const count = Math.min(8, 4 + Math.floor(S.waveCount / 2));
+          for (let i = 0; i < count; i++) {
+            spawnAnt(raider, i % 2 === 0 ? "soldier" : "guard", WORLD_W * FACTIONS[raider].baseX, groundY - 3, waveScale);
+          }
+          recordRaidHistory(S.waveCount, raider, count);
+          document.getElementById("raidBanner").textContent = `⚠️ SERBUAN #${S.waveCount} SEMUT ${FACTIONS[raider].name.toUpperCase()}!`;
+          document.getElementById("raidBanner").style.display = "block";
+          pushLog(`⚠️ Serbuan #${S.waveCount} Semut ${FACTIONS[raider].name}!`);
+          beep(220, 0.2, "sawtooth");
+        }
+      }
+      if (activeRaid) {
+        activeRaid.timer -= dt;
+        if (activeRaid.timer <= 0) { activeRaid = null; document.getElementById("raidBanner").style.display = "none"; }
+      }
+
+      bosses.forEach(b => {
+        b.phase = (b.phase || 0) + dt * 6;
+        b.atkCd = Math.max(0, b.atkCd - dt);
+        b.x += b.dir * 20 * dt;
+        if (b.x < 60) b.dir = 1;
+        if (b.x > WORLD_W - 60) b.dir = -1;
+        if (b.atkCd <= 0) {
+          const near = ants.find(a => a.faction === "black" && Math.abs(a.x - b.x) < 28);
+          if (near) { near.hp -= 16; b.atkCd = 1.05; addFloat(near.x, near.y - 14, "-16", "#f87171"); }
+        }
+      });
+      bosses = bosses.filter(b => {
+        if (b.hp <= 0) {
+          S.food += 80; S.protein += 25; S.stats.bossesKilled++;
+          addFloat(b.x, b.y - 20, "+80🍯 +25🧬!", "#fde047");
+          pushLog(`🏆 ${b.name} dikalahkan!`);
+          spawnFood(b.x, 60); beep(800, 0.16, "triangle");
+          return false;
+        }
+        return true;
+      });
+
+      const waveScale = 1 + S.waveCount * 0.1;
+      RIVAL_KEYS.forEach(rk => {
+        if (!S.baseCaptured[rk] && ants.filter(a => a.faction === rk).length < 6 && Math.random() < dt * 0.22) {
+          spawnAnt(rk, Math.random() < 0.45 ? "soldier" : "worker", WORLD_W * FACTIONS[rk].baseX, groundY - 3, waveScale);
+        }
+      });
+
+      acidShots.forEach(s => {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+        if (Math.random() < 0.65) {
+          particles.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20, r: 2, life: 0.18, color: "#86efac" });
+        }
+        if (Math.hypot(s.x - s.tx, s.y - s.ty) < 12 || s.life <= 0) {
+          if (s.targetRef && s.targetRef.hp > 0) {
+            s.targetRef.hp -= s.dmg;
+            addFloat(s.targetRef.x, s.targetRef.y - 18, `-${s.dmg}`, "#86efac");
+          } else if (s.baseKey && !S.baseCaptured[s.baseKey]) {
+            S.baseHp[s.baseKey] -= s.dmg;
+            addFloat(WORLD_W * FACTIONS[s.baseKey].baseX, groundY - 62, `-${s.dmg}`, "#86efac");
+            if (S.baseHp[s.baseKey] <= 0) {
+              S.baseHp[s.baseKey] = 0; S.baseCaptured[s.baseKey] = true;
+              S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+              pushLog(`🚩 Markas Semut ${FACTIONS[s.baseKey].name} DIREBUT!`);
+              showToast(`🚩 Markas ${FACTIONS[s.baseKey].name} Direbut! +180🍯 +40🧬`);
+              beep(900, 0.25, "triangle");
+            }
+          }
+          spawnAcidBurst(s.x, s.y, 8);
+          s.life = -1;
+        }
+      });
+      acidShots = acidShots.filter(s => s.life > 0);
+
+      if (S.flooded) {
+        floodBubbles.forEach(b => {
+          b.phase += dt * 4;
+          b.y -= 10 * dt;
+          if (b.y < groundY + 68) {
+            b.y = groundY + 145;
+            b.x = nestX + (Math.random() - 0.5) * 320;
+          }
+        });
+      }
+
+      const rainSlow = S.isRaining ? 0.78 : 1;
+      const floodSlow = S.flooded ? 0.75 : 1;
+      for (let i = 0; i < ants.length; i++) {
+        const a = ants[i];
+        a.phase += dt * 10;
+        a.atkCd = Math.max(0, a.atkCd - dt);
+        a.dustCd = Math.max(0, (a.dustCd || 0) - dt);
+        const reach = a.caste === "spitter" ? 105 : 36;
+        const moveSpd = (a.caste === "alate" ? 76 : a.caste === "guard" ? 36 : a.caste === "soldier" ? 48 : 44)
+                        * (a.faction === "black" ? 1 + (S.upgrades.speed - 1) * 0.14 : 1)
+                        * season.speedMult * rainSlow * (a.y > groundY ? floodSlow : 1);
+
+        let enemy = null, enemyDist = reach;
+        for (let j = 0; j < ants.length; j++) {
+          const b = ants[j];
+          if (b.faction === a.faction) continue;
+          const d = Math.hypot(b.x - a.x, b.y - a.y);
+          if (d < enemyDist) { enemy = b; enemyDist = d; }
+        }
+        let bossTarget = null;
+        if (a.faction === "black" && bosses.length > 0 && Math.abs(bosses[0].x - a.x) < reach + 8) bossTarget = bosses[0];
+
+        let baseTarget = null;
+        if (a.faction === "black" && ["soldier", "guard", "spitter", "alate"].includes(a.caste)) {
+          for (const fk of RIVAL_KEYS) {
+            if (!S.baseCaptured[fk] && Math.abs(a.x - WORLD_W * FACTIONS[fk].baseX) < (a.caste === "spitter" ? 95 : 34)) {
+              baseTarget = fk;
+              break;
+            }
+          }
+        }
+
+        if (a.faction !== "black" && a.y > groundY + 40 && Math.hypot(a.x - nestX, a.y - (groundY + 116)) < 45 && a.atkCd <= 0) {
+          S.queenHp -= a.dmg; a.atkCd = 0.8;
+          addFloat(nestX, groundY + 95, `👑 -${a.dmg}`, "#f87171");
+          if (S.queenHp <= 0) { isGameOver = true; document.getElementById("gameOverOverlay").classList.add("show"); return; }
+          continue;
+        }
+
+        if (bossTarget && a.atkCd <= 0) {
+          a.dir = bossTarget.x >= a.x ? 1 : -1;
+          if (a.caste === "spitter") {
+            launchAcidShot(a.x + a.dir * 8, a.y - 3, bossTarget.x, bossTarget.y - 8, a.dmg, bossTarget);
+            a.atkCd = 0.95;
+            beep(540, 0.05, "sawtooth", 0.025);
+          } else {
+            bossTarget.hp -= a.dmg; a.atkCd = 0.65;
+            addFloat(bossTarget.x, bossTarget.y - 24, `-${a.dmg}`, "#fbbf24");
+          }
+          continue;
+        }
+        if (enemy && a.atkCd <= 0) {
+          a.dir = enemy.x >= a.x ? 1 : -1;
+          if (a.caste === "spitter") {
+            launchAcidShot(a.x + a.dir * 8, a.y - 3, enemy.x, enemy.y - 3, a.dmg, enemy);
+            a.atkCd = 0.9;
+            beep(560, 0.05, "sawtooth", 0.025);
+          } else {
+            enemy.hp -= a.dmg; a.atkCd = 0.65;
+            particles.push({ x: enemy.x, y: enemy.y - 6, vx: (Math.random()-0.5)*50, vy: -30, r: 2.2, life: 0.3, color: "#fca5a5" });
+          }
+          continue;
+        }
+        if (baseTarget && a.atkCd <= 0) {
+          const bx = WORLD_W * FACTIONS[baseTarget].baseX;
+          a.dir = bx >= a.x ? 1 : -1;
+          if (a.caste === "spitter") {
+            launchAcidShot(a.x + a.dir * 8, a.y - 3, bx, groundY - 22, a.dmg, null, baseTarget);
+            a.atkCd = 0.95;
+          } else {
+            S.baseHp[baseTarget] -= a.dmg; a.atkCd = 0.8;
+            if (S.baseHp[baseTarget] <= 0) {
+              S.baseHp[baseTarget] = 0; S.baseCaptured[baseTarget] = true;
+              S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+              pushLog(`🚩 Markas Semut ${FACTIONS[baseTarget].name} DIREBUT!`);
+              showToast(`🚩 Markas ${FACTIONS[baseTarget].name} Direbut! +180🍯 +40🧬`);
+              beep(900, 0.25, "triangle");
+            }
+          }
+          continue;
+        }
+
+        let targetX = null;
+        if (a.faction === "black") {
+          const pAtk = pheromones.find(p => p.type === "attack");
+          const pDef = pheromones.find(p => p.type === "defend");
+          const pFood = pheromones.find(p => p.type === "food");
+          if (a.caste === "guard") {
+            targetX = pDef ? pDef.x : nestX;
+          } else if (["soldier", "spitter", "alate"].includes(a.caste)) {
+            if (pAtk) targetX = pAtk.x;
+            else if (pDef) targetX = pDef.x;
+            else if (bosses.length > 0) targetX = bosses[0].x;
+            else {
+              const uncaptured = RIVAL_KEYS.find(rk => !S.baseCaptured[rk]);
+              if (uncaptured && Math.abs(nestX - a.x) > 220) targetX = WORLD_W * FACTIONS[uncaptured].baseX;
+            }
+          } else {
+            if (a.carrying > 0) {
+              targetX = nestX;
+              if (Math.abs(a.x - targetX) < 18) {
+                S.food += a.carrying; S.stats.foodCollected += a.carrying;
+                addFloat(a.x, a.y - 16, `+${a.carrying}🍯`, "#fde68a"); a.carrying = 0;
+              }
+            } else {
+              const nearestFood = foods.find(f => f.type === "cake") || foods.find(f => Math.abs(f.x - a.x) < 420) || foods[0];
+              if (pFood) targetX = pFood.x;
+              else if (nearestFood) targetX = nearestFood.x;
+              if (nearestFood && Math.abs(a.x - nearestFood.x) < 16) {
+                const cap = 8 + S.mutations.doubleCarry * 8;
+                const take = Math.min(cap, nearestFood.amount);
+                nearestFood.amount -= take; a.carrying = take;
+              }
+            }
+          }
+        } else {
+          const homeX = WORLD_W * FACTIONS[a.faction].baseX;
+          targetX = activeRaid && activeRaid.faction === a.faction ? nestX : (Math.random() < 0.45 ? nestX : homeX + (Math.random() - 0.5) * 260);
+          if (activeRaid && activeRaid.faction === a.faction && Math.abs(a.x - nestX) < 22 && a.y < groundY + 110) {
+            a.y += 28 * dt;
+            a.x += Math.sin(a.phase * 0.5) * 18 * dt;
+            continue;
+          }
+        }
+
+        if (targetX !== null) {
+          const dx = targetX - a.x;
+          if (Math.abs(dx) > 6) {
+            a.dir = dx > 0 ? 1 : -1;
+            a.x += a.dir * moveSpd * dt;
+            if (a.dustCd <= 0 && a.caste !== "alate") {
+              a.dustCd = 0.35;
+              spawnSoilDust(a.x, a.y + 2, 1);
+            }
+          }
+        } else {
+          if (Math.random() < dt * 0.8) a.dir = Math.random() < 0.5 ? -1 : 1;
+          a.x += a.dir * moveSpd * 0.65 * dt;
+        }
+        a.x = Math.max(24, Math.min(WORLD_W - 24, a.x));
+        a.y = a.caste === "alate" ? groundY - 26 + Math.sin(a.phase) * 4 : groundY - 3;
+      }
+
+      ants = ants.filter(a => {
+        if (a.hp <= 0) {
+          if (a.faction !== "black") { S.protein += 4; S.stats.enemiesKilled++; addFloat(a.x, a.y - 18, "+4🧬", "#93c5fd"); }
+          return false;
+        }
+        return true;
+      });
+      foods = foods.filter(f => f.amount > 0);
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      floatTexts.forEach(t => { t.y -= 24 * dt; t.life -= dt; });
+      floatTexts = floatTexts.filter(t => t.life > 0);
+
+      saveCd -= rawDt;
+      if (saveCd <= 0) { saveCd = 10; saveState(true); }
+      updateHUD();
+    }
+
+    function drawSky() {
+      const h = S.timeHours;
+      const isNight = h < 5.5 || h >= 19.5;
+      const isDusk = (h >= 17 && h < 19.5) || (h >= 5.5 && h < 7.5);
+      const grad = ctx.createLinearGradient(0, -140, 0, groundY);
+      if (isNight) { grad.addColorStop(0, "#020617"); grad.addColorStop(1, "#1e293b"); }
+      else if (isDusk) { grad.addColorStop(0, "#3b0764"); grad.addColorStop(0.5, "#c2410c"); grad.addColorStop(1, "#fde68a"); }
+      else { grad.addColorStop(0, SEASONS[S.seasonIndex].key === "drought" ? "#d97706" : "#0284c7"); grad.addColorStop(1, SEASONS[S.seasonIndex].key === "drought" ? "#fde68a" : "#bae6fd"); }
+      ctx.fillStyle = grad; ctx.fillRect(-200, -H, WORLD_W + 400, groundY + H);
+
+      const sunX = camX - W * 0.35 + ((h % 24) / 24) * W * 0.7;
+      const sunY = groundY * 0.28 + Math.sin((h / 24) * Math.PI * 2) * 18;
+      ctx.save(); ctx.fillStyle = isNight ? "#e2e8f0" : "#fde047";
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.arc(sunX, sunY, isNight ? 16 : 22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+      ctx.fillStyle = isNight ? "#0f172a" : (SEASONS[S.seasonIndex].key === "drought" ? "#a16207" : "#15803d");
+      ctx.beginPath(); ctx.moveTo(-200, groundY);
+      for (let x = -200; x <= WORLD_W + 200; x += 240) {
+        ctx.quadraticCurveTo(x + 60, groundY - 44, x + 120, groundY - 14);
+        ctx.quadraticCurveTo(x + 180, groundY - 54, x + 240, groundY - 10);
+      }
+      ctx.lineTo(WORLD_W + 200, groundY); ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ambientSpores.forEach(sp => {
+        ctx.fillStyle = isNight ? "rgba(125, 211, 252, 0.36)" : "rgba(254, 249, 195, 0.38)";
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawSurfaceProps() {
+      const h = S.timeHours;
+      const isNight = h < 5.5 || h >= 19.5;
+      const wind = Math.sin(worldClock * 1.9) * (S.isRaining ? 4.5 : 2.2);
+      surfaceProps.forEach(p => {
+        const sway = wind * Math.sin(worldClock * 2.1 + p.swayPhase);
+        ctx.save();
+        ctx.translate(p.x, groundY - 2);
+        ctx.scale(p.scale, p.scale);
+        ctx.lineCap = "round";
+        if (p.kind === "grass") {
+          ctx.strokeStyle = SEASONS[S.seasonIndex].key === "drought" ? "#ca8a04" : "#22c55e";
+          ctx.lineWidth = 1.8;
+          [-5, 0, 5].forEach((ox, idx) => {
+            ctx.beginPath();
+            ctx.moveTo(ox, 0);
+            ctx.quadraticCurveTo(ox + (idx - 1) * 3 + sway * 0.5, -7, ox + (idx - 1) * 5 + sway, -11);
+            ctx.stroke();
+          });
+        } else if (p.kind === "rock") {
+          ctx.fillStyle = "rgba(0,0,0,0.22)";
+          ctx.beginPath(); ctx.ellipse(0, 1, 9, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+          const rg = ctx.createRadialGradient(-2, -5, 1, 0, -2, 9);
+          rg.addColorStop(0, "#94a3b8"); rg.addColorStop(1, "#475569");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.ellipse(0, -2, 8, 5, 0, Math.PI, 0);
+          ctx.fill();
+        } else if (p.kind === "mushroom_wild") {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath(); ctx.roundRect(-1.6, -7, 3.2, 7.5, 1.5); ctx.fill();
+          ctx.fillStyle = isNight ? "#38bdf8" : "#f97316";
+          if (isNight) { ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 8; }
+          ctx.beginPath();
+          ctx.arc(sway * 0.25, -7, 5.2, Math.PI, 0);
+          ctx.quadraticCurveTo(sway * 0.25, -5.5, sway * 0.25 - 5.2, -7);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-7, -1); ctx.quadraticCurveTo(0, -4 + sway * 0.25, 8, -4 + sway * 0.35);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawUnderground() {
+      const sg = ctx.createLinearGradient(0, groundY, 0, H);
+      sg.addColorStop(0, "#3f2e21"); sg.addColorStop(0.35, "#2b1d14"); sg.addColorStop(1, "#17110d");
+      ctx.fillStyle = sg; ctx.fillRect(-200, groundY, WORLD_W + 400, H * 2);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      for (let sy = groundY + 18; sy < H; sy += 26) {
+        ctx.fillRect(-200, sy, WORLD_W + 400, 2);
+      }
+      soilStones.forEach(st => {
+        ctx.fillStyle = st.shade;
+        ctx.beginPath();
+        ctx.ellipse(st.x, st.y, st.rx, st.ry, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.strokeStyle = "rgba(104, 72, 44, 0.5)";
+      ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      for (let rx = 180; rx < WORLD_W - 120; rx += 360) {
+        ctx.beginPath();
+        ctx.moveTo(rx, groundY + 2);
+        ctx.bezierCurveTo(rx - 22, groundY + 28, rx + 20, groundY + 56, rx + 8, groundY + 88);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = SEASONS[S.seasonIndex].key === "drought" ? "#ca8a04" : "#16a34a";
+      ctx.fillRect(-200, groundY - 4, WORLD_W + 400, 9);
+
+      const cx = WORLD_W * FACTIONS.black.baseX;
+      ctx.strokeStyle = "#1a110b"; ctx.lineWidth = 22; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, groundY + 4); ctx.lineTo(cx, groundY + 110);
+      ctx.moveTo(cx, groundY + 80); ctx.quadraticCurveTo(cx - 75, groundY + 95, cx - 140, groundY + 120);
+      ctx.moveTo(cx, groundY + 80); ctx.quadraticCurveTo(cx + 75, groundY + 95, cx + 140, groundY + 120);
+      ctx.stroke();
+
+      const pumpLvl = S.buildings.drainPump || 0;
+      if (pumpLvl > 0) {
+        const now = performance.now();
+        const vib = S.flooded ? Math.sin(now * 0.045) * 1.1 : 0;
+        const px = cx - 78, py = groundY + 82;
+        const pipeTopX = cx - 94, pipeTopY = groundY - 8;
+
+        ctx.save();
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(px - 6, py); ctx.lineTo(pipeTopX, py); ctx.lineTo(pipeTopX, pipeTopY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - 6, py); ctx.lineTo(pipeTopX, py); ctx.lineTo(pipeTopX, pipeTopY);
+        ctx.stroke();
+
+        if (S.flooded) {
+          ctx.save();
+          ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 4;
+          ctx.setLineDash([7, 5]); ctx.lineDashOffset = (now * 0.045) % 24;
+          ctx.beginPath();
+          ctx.moveTo(px - 6, py); ctx.lineTo(pipeTopX, py); ctx.lineTo(pipeTopX, pipeTopY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = "rgba(147, 197, 253, 0.9)"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(pipeTopX, pipeTopY);
+          ctx.quadraticCurveTo(pipeTopX - 18, pipeTopY - 12 + Math.sin(now * 0.025) * 2, pipeTopX - 32, groundY + 1);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = S.flooded ? "#2563eb" : "#1e3a8a";
+        ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(px - 8 + vib, py - 6, 16, 12, 4); ctx.fill(); ctx.stroke();
+
+        const ledOn = S.flooded && Math.sin(now * 0.015) > 0;
+        ctx.fillStyle = ledOn ? "#bae6fd" : (S.flooded ? "#38bdf8" : "#22c55e");
+        ctx.beginPath(); ctx.arc(px + vib, py, 2.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 9px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(`🚰${pumpLvl}`, px, py - 10);
+        ctx.restore();
+      }
+
+      if (S.flooded) {
+        const t = performance.now() * 0.004;
+        const waterY = groundY + 76 + Math.sin(t) * 2.5;
+        ctx.save();
+        const wg = ctx.createLinearGradient(0, waterY, 0, groundY + 150);
+        wg.addColorStop(0, "rgba(59, 130, 246, 0.58)");
+        wg.addColorStop(1, "rgba(29, 78, 216, 0.78)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(cx - 175, groundY + 150);
+        for (let wx = cx - 175; wx <= cx + 175; wx += 18) {
+          ctx.lineTo(wx, waterY + Math.sin(wx * 0.05 + t * 2) * 2.5);
+        }
+        ctx.lineTo(cx + 175, groundY + 150);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.85)"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let wx = cx - 175; wx <= cx + 175; wx += 18) {
+          const wy = waterY + Math.sin(wx * 0.05 + t * 2) * 2.5;
+          if (wx === cx - 175) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(224, 242, 254, 0.75)";
+        floodBubbles.forEach(b => {
+          ctx.beginPath();
+          ctx.arc(b.x + Math.sin(b.phase) * 3, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      drawChamber(cx, groundY + 115, 62, 32, `👑 Ratu (${Math.max(0, Math.floor(S.queenHp))})`, "#713f12");
+      drawChamber(cx - 150, groundY + 128, 52, 26, S.buildings.mushroom > 0 ? `🍄 Jamur Lv.${S.buildings.mushroom}` : "🍯 Gudang", "#365314");
+      drawChamber(cx + 150, groundY + 128, 52, 26, S.buildings.barracks > 0 ? `🛡️ Barak Lv.${S.buildings.barracks}` : "🥚 Telur", "#1e3a8a");
+
+      const h = S.timeHours;
+      if (h < 6 || h >= 18) {
+        ctx.save();
+        const glow = ctx.createRadialGradient(cx, groundY + 115, 10, cx, groundY + 115, 190);
+        glow.addColorStop(0, "rgba(251, 191, 36, 0.18)");
+        glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(cx, groundY + 115, 190, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      const breathe = Math.sin(worldClock * 3.2) * 0.8;
+      ctx.save(); ctx.translate(cx, groundY + 116);
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath(); ctx.ellipse(0, 8, 22, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+      const qg = ctx.createRadialGradient(-12, -5, 2, -10, 0, 16);
+      qg.addColorStop(0, "#475569"); qg.addColorStop(1, "#090d16");
+      ctx.fillStyle = qg; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-10, 0, 15 + breathe * 0.4, 9.5 - breathe * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(8, 0, 7.5, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(17, -1, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawChamber(x, y, rx, ry, label, tint) {
+      ctx.save();
+      const cg = ctx.createRadialGradient(x, y - ry * 0.3, 6, x, y, rx);
+      cg.addColorStop(0, "#1c120b"); cg.addColorStop(1, "#0c0704");
+      ctx.fillStyle = cg; ctx.strokeStyle = tint; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(label, x, y - ry - 6); ctx.restore();
+    }
+
+    function drawMounds() {
+      Object.entries(FACTIONS).forEach(([key, f]) => {
+        const mx = WORLD_W * f.baseX;
+        const captured = key !== "black" && S.baseCaptured[key];
+        const maxBaseHp = (key === "blue" || key === "green") ? 420 : 400;
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath(); ctx.ellipse(mx, groundY + 2, 48, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+        const mg = ctx.createLinearGradient(0, groundY - 38, 0, groundY + 2);
+        mg.addColorStop(0, "#78553a"); mg.addColorStop(1, "#4a3220");
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.moveTo(mx - 42, groundY + 2);
+        ctx.bezierCurveTo(mx - 22, groundY - 34, mx + 22, groundY - 34, mx + 42, groundY + 2);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = captured ? "#1e293b" : f.color;
+        ctx.beginPath(); ctx.roundRect(mx - 1.5, groundY - 48, 3, 26, 1.5); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(mx + 1, groundY - 48);
+        ctx.quadraticCurveTo(mx + 18, groundY - 42, mx + 1, groundY - 36);
+        ctx.closePath(); ctx.fill();
+
+        if (key !== "black") {
+          ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center";
+          ctx.fillText(f.name, mx, groundY + 14);
+          if (captured) {
+            ctx.fillStyle = "#fde047"; ctx.font = "bold 10px system-ui";
+            ctx.fillText("DIREBUT", mx, groundY - 54);
+          } else {
+            ctx.fillStyle = "rgba(0,0,0,0.65)";
+            ctx.beginPath(); ctx.roundRect(mx - 22, groundY - 56, 44, 5, 2.5); ctx.fill();
+            ctx.fillStyle = f.color;
+            ctx.beginPath(); ctx.roundRect(mx - 22, groundY - 56, 44 * Math.max(0, (S.baseHp[key] || 0) / maxBaseHp), 5, 2.5); ctx.fill();
+          }
+        }
+      });
+    }
+
+    function drawFoods() {
+      foods.forEach(f => {
+        ctx.save(); ctx.translate(f.x, f.y);
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.beginPath(); ctx.ellipse(0, 2, 9, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        if (f.type === "cake") {
+          ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.roundRect(-10, -10, 20, 10, 4); ctx.fill();
+          ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.roundRect(-10, -13, 20, 4, 2); ctx.fill();
+        } else if (f.type === "sugar") {
+          const sg = ctx.createRadialGradient(-2, -6, 1, 0, -4, 7);
+          sg.addColorStop(0, "#fef9c3"); sg.addColorStop(1, "#eab308");
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, -4, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === "leaf") {
+          const lg = ctx.createLinearGradient(-8, -8, 8, 0);
+          lg.addColorStop(0, "#4ade80"); lg.addColorStop(1, "#15803d");
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(0, -4, 9, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const bg = ctx.createRadialGradient(-2, -6, 1, 0, -4, 8);
+          bg.addColorStop(0, "#c084fc"); bg.addColorStop(1, "#6b21a8");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, -4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(Math.ceil(f.amount), 0, f.type === "cake" ? -18 : -14); ctx.restore();
+      });
+    }
+
+    function drawAcidShots() {
+      acidShots.forEach(s => {
+        ctx.save();
+        ctx.fillStyle = "#4ade80"; ctx.shadowColor = "#22c55e"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(134, 239, 172, 0.75)"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawAnt(a) {
+      const f = FACTIONS[a.faction];
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath(); ctx.ellipse(a.x, groundY + 1, 7, 2, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.translate(a.x, a.y); ctx.scale(a.dir, 1);
+      const scale = a.caste === "guard" ? 1.35 : a.caste === "soldier" ? 1.25 : a.caste === "alate" ? 1.15 : a.caste === "spitter" ? 1.1 : 0.95;
+      ctx.scale(scale, scale);
+
+      if (a.caste === "alate") {
+        ctx.fillStyle = "rgba(226,248,255,0.58)";
+        ctx.beginPath(); ctx.ellipse(-2, -7 + Math.sin(a.phase * 1.6) * 2.2, 8.5, 3.2, -0.45, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = f.stroke; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+      for (let k = -1; k <= 1; k++) {
+        const swing = Math.sin(a.phase + k * 1.1) * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(k * 3, -1);
+        ctx.quadraticCurveTo(k * 3 + swing * 0.6, 2.2, k * 3 + swing, 5.2);
+        ctx.stroke();
+      }
+
+      const antWave = Math.sin(a.phase * 0.7) * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(6.5, -3.5); ctx.quadraticCurveTo(8.5, -6.5, 10, -7.5 + antWave);
+      ctx.moveTo(6.5, -2.5); ctx.quadraticCurveTo(8.8, -4.8, 10.5, -5.2 - antWave);
+      ctx.stroke();
+
+      const baseCol = a.caste === "spitter" ? "#16a34a" : f.color;
+      const hiCol = a.caste === "spitter" ? "#86efac" : (f.light || f.stroke);
+      const bodyGrad = ctx.createRadialGradient(-2, -5, 1, 0, -2, 10);
+      bodyGrad.addColorStop(0, hiCol);
+      bodyGrad.addColorStop(1, baseCol);
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = f.stroke; ctx.lineWidth = 0.75;
+      ctx.beginPath(); ctx.ellipse(-6.2, -2.2, 4.6, 3.2, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-0.2, -2.1, 3.1, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(5.1, -2.5, 2.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath(); ctx.ellipse(-7, -3.6, 2, 1.1, -0.2, 0, Math.PI * 2); ctx.fill();
+
+      if (a.caste === "spitter") {
+        ctx.fillStyle = "#86efac";
+        ctx.beginPath(); ctx.arc(8, -2.5, 2.1, 0, Math.PI * 2); ctx.fill();
+      }
+      if (a.caste === "guard") {
+        ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-9, -6, 17, 7, 3); ctx.stroke();
+      }
+      if (a.caste === "soldier") {
+        ctx.strokeStyle = (a.faction === "black" && S.mutations.acidBite > 0) ? "#4ade80" : "#fde68a";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(7.2, -3); ctx.quadraticCurveTo(9.5, -2.5, 11.2, -1); ctx.stroke();
+      }
+      if (a.carrying > 0) {
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(8, -5, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (a.hp < a.maxHp) {
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.beginPath(); ctx.roundRect(a.x - 8, a.y - 16, 16, 3, 1.5); ctx.fill();
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath(); ctx.roundRect(a.x - 8, a.y - 16, 16 * Math.max(0, a.hp / a.maxHp), 3, 1.5); ctx.fill();
+      }
+    }
+
+    function drawBosses() {
+      bosses.forEach(b => {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.dir, 1);
+        ctx.fillStyle = "rgba(0,0,0,0.32)";
+        ctx.beginPath(); ctx.ellipse(0, 8, 22, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+        const bg = ctx.createRadialGradient(-4, -8, 2, 0, -2, 20);
+        bg.addColorStop(0, b.name.includes("Kumbang") ? "#6366f1" : "#3f3f46");
+        bg.addColorStop(1, b.name.includes("Kumbang") ? "#1e1b4b" : "#09090b");
+        ctx.fillStyle = bg; ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, -2, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(16, -4); ctx.quadraticCurveTo(22, -8, 25, -10); ctx.stroke(); ctx.restore();
+
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.beginPath(); ctx.roundRect(b.x - 24, b.y - 26, 48, 5, 2.5); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.roundRect(b.x - 24, b.y - 26, 48 * Math.max(0, b.hp / b.maxHp), 5, 2.5); ctx.fill();
+      });
+    }
+
+    function drawPheromones() {
+      pheromones.forEach(p => {
+        const col = p.type === "attack" ? "#ef4444" : p.type === "defend" ? "#3b82f6" : "#f59e0b";
+        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = Math.max(0.15, p.life / p.maxLife);
+        ctx.lineWidth = 2; const r = 10 + Math.sin(Date.now() * 0.01) * 3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      });
+    }
+
+    function drawRain() {
+      if (!S.isRaining) return;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.45)"; ctx.lineWidth = 1.1; ctx.lineCap = "round"; ctx.beginPath();
+      rainDrops.forEach(d => {
+        d.y += d.sp * 0.016; d.x -= 2;
+        if (d.y > groundY) { d.y = -10; d.x = Math.random() * W; }
+        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + 10);
+      });
+      ctx.stroke();
+    }
+
+    function drawMinimap() {
+      const mw = mmCanvas.width, mh = mmCanvas.height;
+      mmCtx.clearRect(0, 0, mw, mh);
+      mmCtx.fillStyle = "#0f172a"; mmCtx.fillRect(0, 0, mw, mh * 0.45);
+      mmCtx.fillStyle = "#3f2e21"; mmCtx.fillRect(0, mh * 0.45, mw, mh * 0.55);
+
+      Object.entries(FACTIONS).forEach(([k, f]) => {
+        const bx = f.baseX * mw;
+        mmCtx.fillStyle = (k !== "black" && S.baseCaptured[k]) ? "#64748b" : f.color;
+        mmCtx.beginPath(); mmCtx.arc(bx, mh * 0.42, k === "black" ? 4 : 3.2, 0, Math.PI * 2); mmCtx.fill();
+      });
+
+      foods.forEach(f => { mmCtx.fillStyle = f.type === "cake" ? "#f472b6" : "#fde047"; mmCtx.beginPath(); mmCtx.arc((f.x / WORLD_W) * mw, mh * 0.42 + 1.5, 1.8, 0, Math.PI * 2); mmCtx.fill(); });
+      ants.forEach(a => { mmCtx.fillStyle = FACTIONS[a.faction]?.stroke || "#e2e8f0"; mmCtx.fillRect((a.x / WORLD_W) * mw, mh * 0.44 + (a.y > groundY ? 6 : -3), 2, 2); });
+      bosses.forEach(b => { mmCtx.fillStyle = "#f43f5e"; mmCtx.beginPath(); mmCtx.arc((b.x / WORLD_W) * mw, mh * 0.38, 2.8, 0, Math.PI * 2); mmCtx.fill(); });
+
+      const vw = Math.min(mw, ((W / camZoom) / WORLD_W) * mw);
+      const vx = Math.max(0, Math.min(mw - vw, (camX / WORLD_W) * mw - vw / 2));
+      const vy = camY < groundY ? 2 : mh * 0.46;
+      mmCtx.strokeStyle = "#fde047"; mmCtx.lineWidth = 1.4;
+      mmCtx.strokeRect(vx, vy, vw, mh * 0.46);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-camX, -camY);
+
+      drawSky(); drawSurfaceProps(); drawUnderground(); drawMounds(); drawPheromones(); drawFoods();
+      ants.forEach(drawAnt); drawAcidShots(); drawBosses(); drawRain();
+
+      particles.forEach(p => {
+        ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life * 3);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r || 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      floatTexts.forEach(t => {
+        ctx.fillStyle = t.color; ctx.globalAlpha = Math.max(0, t.life);
+        ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText(t.text, t.x, t.y);
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      drawMinimap();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      update(dt); render();
+      requestAnimationFrame(loop);
+    }
+    updateHUD();
+    requestAnimationFrame(loop);
+  });
+  </script>
+</body>
+</html>
