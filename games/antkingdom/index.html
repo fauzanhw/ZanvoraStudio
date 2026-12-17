@@ -332,6 +332,7 @@
   <script>
   document.addEventListener("DOMContentLoaded", () => {
     const SAVE_KEY = "ant_kingdom_zanvora_v1";
+    const PORTAL_GAME_FOLDER = "Games/AntKingdom";
     const WORLD_W = 2400;
     const RIVAL_KEYS = ["red", "yellow", "blue", "green"];
     const FACTIONS = {
@@ -519,6 +520,38 @@
         localStorage.setItem(SAVE_KEY, JSON.stringify(S));
         if (!silent) showToast("Progres tersimpan!");
       } catch (e) {}
+    }
+
+    function returnToZanvoraPortal() {
+      saveState(true);
+      const payload = {
+        type: "back_to_portal",
+        action: "back_to_portal",
+        gameId: "ant-kingdom",
+        folder: PORTAL_GAME_FOLDER
+      };
+      let notifiedHost = false;
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage("back_to_portal", "*");
+          window.parent.postMessage(payload, "*");
+          notifiedHost = true;
+        }
+      } catch (e) {}
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage("back_to_portal", "*");
+          window.opener.postMessage(payload, "*");
+          notifiedHost = true;
+        }
+      } catch (e) {}
+      if (!notifiedHost) {
+        try {
+          window.location.href = "../../index.html";
+          return;
+        } catch (e) {}
+      }
+      showToast("Kembali ke Portal Zanvora Studio...");
     }
 
     function formatGameClock() {
@@ -833,11 +866,7 @@
       saveState(true);
     });
 
-    document.getElementById("btnPortal").addEventListener("click", () => {
-      saveState(true);
-      try { window.parent.postMessage("back_to_portal", "*"); } catch (e) {}
-      showToast("Kembali ke Portal Zanvora Studio.");
-    });
+    document.getElementById("btnPortal").addEventListener("click", returnToZanvoraPortal);
 
     document.querySelectorAll("[data-cam]").forEach(btn => {
       btn.addEventListener("click", () => {
