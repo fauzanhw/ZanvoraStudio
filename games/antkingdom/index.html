@@ -260,6 +260,7 @@
       <button class="btn" id="btnSpawnSoldier">Prajurit (25🍯)</button>
       <button class="btn" id="btnSpawnGuard">Penjaga (35🍯)</button>
       <button class="btn" id="btnSpawnSpitter">Asam (40🍯 5🧬)</button>
+      <button class="btn" id="btnSpawnBreaker">Penghancur (50🍯 8🧬)</button>
       <button class="btn" id="btnSpawnAlate">Alate (60🍯 10🧬)</button>
     </div>
     <div class="bottom-group">
@@ -362,6 +363,23 @@
         osc.type = type; osc.frequency.value = freq; gain.gain.value = vol;
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playShockwaveSound() {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
       } catch (e) {}
     }
 
@@ -515,7 +533,7 @@
       if (!Array.isArray(ants) || ants.length === 0) return;
       S.colonyCounts = {
         worker: ants.filter(a => a.faction === "black" && a.caste === "worker").length,
-        soldier: ants.filter(a => a.faction === "black" && a.caste === "soldier").length,
+        soldier: ants.filter(a => a.faction === "black" && (a.caste === "soldier" || a.caste === "breaker")).length,
         guard: ants.filter(a => a.faction === "black" && a.caste === "guard").length,
         spitter: ants.filter(a => a.faction === "black" && a.caste === "spitter").length,
         alate: ants.filter(a => a.faction === "black" && a.caste === "alate").length
@@ -627,7 +645,7 @@
     }
 
     let paused = false, speed = 1, activeTool = "food", isGameOver = false;
-    let ants = [], foods = [], pheromones = [], bosses = [], acidShots = [], floodBubbles = [], particles = [], floatTexts = [], rainDrops = [], surfaceProps = [], soilStones = [], ambientSpores = [];
+    let ants = [], foods = [], pheromones = [], bosses = [], acidShots = [], shockwaves = [], floodBubbles = [], particles = [], floatTexts = [], rainDrops = [], surfaceProps = [], soilStones = [], ambientSpores = [];
     let raidTimer = 45, activeRaid = null, bossTimer = 38, feastTimer = 36, queenEggTimer = 10, mushroomTimer = 3, hungerTimer = 8, autoDrainTimer = 0, pumpPulseCd = 0;
 
     function screenToWorld(sx, sy) {
@@ -696,6 +714,53 @@
       }
     }
 
+    function triggerSeismicSlam(attacker, centerX, centerY, dmg) {
+      const radius = 64;
+      shockwaves.push({
+        x: centerX,
+        y: centerY,
+        r: 8,
+        maxR: radius,
+        life: 0.34,
+        maxLife: 0.34
+      });
+      spawnSoilDust(centerX, centerY + 2, 7);
+      playShockwaveSound();
+
+      for (let k = 0; k < ants.length; k++) {
+        const target = ants[k];
+        if (target === attacker || target.faction === attacker.faction) continue;
+        const dist = Math.hypot(target.x - centerX, target.y - centerY);
+        if (dist <= radius) {
+          const splashDmg = target === ants.find(x => x.faction !== attacker.faction && Math.hypot(x.x - centerX, x.y - centerY) <= radius)
+            ? dmg
+            : Math.max(4, Math.round(dmg * 0.65));
+          target.hp -= splashDmg;
+          addFloat(target.x, target.y - 18, `-${splashDmg} 💥`, "#fdba74");
+        }
+      }
+
+      if (bosses.length > 0 && Math.abs(bosses[0].x - centerX) <= radius + 16) {
+        bosses[0].hp -= dmg;
+        addFloat(bosses[0].x, bosses[0].y - 24, `-${dmg} 💥`, "#fb923c");
+      }
+
+      for (const fk of RIVAL_KEYS) {
+        if (!S.baseCaptured[fk] && Math.abs(WORLD_W * FACTIONS[fk].baseX - centerX) <= radius + 18) {
+          const siegeDmg = Math.round(dmg * 1.45);
+          S.baseHp[fk] -= siegeDmg;
+          addFloat(WORLD_W * FACTIONS[fk].baseX, groundY - 62, `-${siegeDmg} 💥`, "#fb923c");
+          if (S.baseHp[fk] <= 0) {
+            S.baseHp[fk] = 0; S.baseCaptured[fk] = true;
+            S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+            pushLog(`🚩 Markas Semut ${FACTIONS[fk].name} DIREBUT!`);
+            showToast(`🚩 Markas ${FACTIONS[fk].name} Direbut! +180🍯 +40🧬`);
+            beep(900, 0.25, "triangle");
+          }
+        }
+      }
+    }
+
     function launchAcidShot(fromX, fromY, toX, toY, dmg, targetRef, baseKey = null) {
       const dx = toX - fromX, dy = toY - fromY;
       const dist = Math.max(1, Math.hypot(dx, dy));
@@ -715,6 +780,7 @@
       if (caste === "soldier") { baseHp = 65; baseDmg = 12; }
       else if (caste === "guard") { baseHp = 115; baseDmg = 9; }
       else if (caste === "spitter") { baseHp = 42; baseDmg = 15; }
+      else if (caste === "breaker") { baseHp = 135; baseDmg = 18; }
       else if (caste === "alate") { baseHp = 50; baseDmg = 9; }
 
       const maxHp = isBlack
@@ -793,7 +859,7 @@
     }
 
     function initEntities() {
-      ants = []; foods = []; pheromones = []; bosses = []; acidShots = []; floodBubbles = []; particles = []; floatTexts = []; rainDrops = [];
+      ants = []; foods = []; pheromones = []; bosses = []; acidShots = []; shockwaves = []; floodBubbles = []; particles = []; floatTexts = []; rainDrops = [];
       initScenery();
       isGameOver = false;
       document.getElementById("gameOverOverlay").classList.remove("show");
@@ -965,6 +1031,7 @@
     document.getElementById("btnSpawnSoldier").addEventListener("click", () => buyUnit(25, 0, "soldier"));
     document.getElementById("btnSpawnGuard").addEventListener("click", () => buyUnit(35, 0, "guard"));
     document.getElementById("btnSpawnSpitter").addEventListener("click", () => buyUnit(40, 5, "spitter"));
+    document.getElementById("btnSpawnBreaker").addEventListener("click", () => buyUnit(50, 8, "breaker"));
     document.getElementById("btnSpawnAlate").addEventListener("click", () => buyUnit(60, 10, "alate", -28, true));
 
     document.getElementById("btnRevive").addEventListener("click", () => {
@@ -1158,7 +1225,9 @@
     const QUESTS = [
       { id: "q_food", title: "Kumpulkan 150 Makanan", prog: () => S.stats.foodCollected, goal: 150, reward: { food: 60, protein: 10 } },
       { id: "q_kill", title: "Kalahkan 6 Semut Rival", prog: () => S.stats.enemiesKilled, goal: 6, reward: { food: 50, protein: 15 } },
-      { id: "q_boss", title: "Kalahkan 1 Boss/Hama Liar", prog: () => S.stats.bossesKilled, goal: 1, reward: { food: 120, protein: 30 } }
+      { id: "q_boss", title: "Kalahkan 1 Boss/Hama Liar", prog: () => S.stats.bossesKilled, goal: 1, reward: { food: 120, protein: 30 } },
+      { id: "q_base", title: "Rebut 1 Markas Kerajaan Rival", prog: () => S.stats.basesCaptured, goal: 1, reward: { food: 140, protein: 25 } },
+      { id: "q_wave", title: "Bertahan hingga 3 Gelombang Serbuan", prog: () => S.waveCount, goal: 3, reward: { food: 95, protein: 20 } }
     ];
     function renderQuests() {
       const wrap = document.getElementById("questList");
@@ -1504,6 +1573,13 @@
       });
       acidShots = acidShots.filter(s => s.life > 0);
 
+      shockwaves.forEach(sw => {
+        sw.life -= dt;
+        const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+        sw.r = 8 + (sw.maxR - 8) * progress;
+      });
+      shockwaves = shockwaves.filter(sw => sw.life > 0);
+
       if (S.flooded) {
         floodBubbles.forEach(b => {
           b.phase += dt * 4;
@@ -1522,8 +1598,8 @@
         a.phase += dt * 10;
         a.atkCd = Math.max(0, a.atkCd - dt);
         a.dustCd = Math.max(0, (a.dustCd || 0) - dt);
-        const reach = a.caste === "spitter" ? 105 : 36;
-        const moveSpd = (a.caste === "alate" ? 76 : a.caste === "guard" ? 36 : a.caste === "soldier" ? 48 : 44)
+        const reach = a.caste === "spitter" ? 105 : a.caste === "breaker" ? 42 : 36;
+        const moveSpd = (a.caste === "alate" ? 76 : a.caste === "guard" ? 36 : a.caste === "breaker" ? 33 : a.caste === "soldier" ? 48 : 44)
           * (a.faction === "black" ? 1 + (S.upgrades.speed - 1) * 0.14 : 1)
           * season.speedMult * rainSlow * (a.y > groundY ? floodSlow : 1);
 
@@ -1538,9 +1614,9 @@
         if (a.faction === "black" && bosses.length > 0 && Math.abs(bosses[0].x - a.x) < reach + 8) bossTarget = bosses[0];
 
         let baseTarget = null;
-        if (a.faction === "black" && ["soldier", "guard", "spitter", "alate"].includes(a.caste)) {
+        if (a.faction === "black" && ["soldier", "guard", "spitter", "breaker", "alate"].includes(a.caste)) {
           for (const fk of RIVAL_KEYS) {
-            if (!S.baseCaptured[fk] && Math.abs(a.x - WORLD_W * FACTIONS[fk].baseX) < (a.caste === "spitter" ? 95 : 34)) {
+            if (!S.baseCaptured[fk] && Math.abs(a.x - WORLD_W * FACTIONS[fk].baseX) < (a.caste === "spitter" ? 95 : a.caste === "breaker" ? 42 : 34)) {
               baseTarget = fk;
               break;
             }
@@ -1560,6 +1636,9 @@
             launchAcidShot(a.x + a.dir * 8, a.y - 3, bossTarget.x, bossTarget.y - 8, a.dmg, bossTarget);
             a.atkCd = 0.95;
             beep(540, 0.05, "sawtooth", 0.025);
+          } else if (a.caste === "breaker") {
+            triggerSeismicSlam(a, a.x + a.dir * 12, a.y, a.dmg);
+            a.atkCd = 1.05;
           } else {
             bossTarget.hp -= a.dmg; a.atkCd = 0.65;
             addFloat(bossTarget.x, bossTarget.y - 24, `-${a.dmg}`, "#fbbf24");
@@ -1572,6 +1651,9 @@
             launchAcidShot(a.x + a.dir * 8, a.y - 3, enemy.x, enemy.y - 3, a.dmg, enemy);
             a.atkCd = 0.9;
             beep(560, 0.05, "sawtooth", 0.025);
+          } else if (a.caste === "breaker") {
+            triggerSeismicSlam(a, a.x + a.dir * 10, a.y, a.dmg);
+            a.atkCd = 1.0;
           } else {
             enemy.hp -= a.dmg; a.atkCd = 0.65;
             particles.push({ x: enemy.x, y: enemy.y - 6, vx: (Math.random()-0.5)*50, vy: -30, r: 2.2, life: 0.3, color: "#fca5a5" });
@@ -1584,6 +1666,9 @@
           if (a.caste === "spitter") {
             launchAcidShot(a.x + a.dir * 8, a.y - 3, bx, groundY - 22, a.dmg, null, baseTarget);
             a.atkCd = 0.95;
+          } else if (a.caste === "breaker") {
+            triggerSeismicSlam(a, bx, groundY - 3, a.dmg);
+            a.atkCd = 1.05;
           } else {
             S.baseHp[baseTarget] -= a.dmg; a.atkCd = 0.8;
             if (S.baseHp[baseTarget] <= 0) {
@@ -1604,7 +1689,7 @@
           const pFood = pheromones.find(p => p.type === "food");
           if (a.caste === "guard") {
             targetX = pDef ? pDef.x : nestX;
-          } else if (["soldier", "spitter", "alate"].includes(a.caste)) {
+          } else if (["soldier", "spitter", "breaker", "alate"].includes(a.caste)) {
             if (pAtk) targetX = pAtk.x;
             else if (pDef) targetX = pDef.x;
             else if (bosses.length > 0) targetX = bosses[0].x;
@@ -1647,7 +1732,7 @@
             a.x += a.dir * moveSpd * dt;
             if (a.dustCd <= 0 && a.caste !== "alate") {
               a.dustCd = 0.35;
-              spawnSoilDust(a.x, a.y + 2, 1);
+              spawnSoilDust(a.x, a.y + 2, a.caste === "breaker" ? 2 : 1);
             }
           }
         } else {
@@ -1989,6 +2074,19 @@
       });
     }
 
+    function drawShockwaves() {
+      shockwaves.forEach(sw => {
+        const alpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.save();
+        ctx.strokeStyle = `rgba(251, 146, 60, ${alpha * 0.9})`;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, Math.PI, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
     function drawAnt(a) {
       const f = FACTIONS[a.faction];
       ctx.save();
@@ -1996,7 +2094,7 @@
       ctx.beginPath(); ctx.ellipse(a.x, groundY + 1, 7, 2, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.translate(a.x, a.y); ctx.scale(a.dir, 1);
-      const scale = a.caste === "guard" ? 1.35 : a.caste === "soldier" ? 1.25 : a.caste === "alate" ? 1.15 : a.caste === "spitter" ? 1.1 : 0.95;
+      const scale = a.caste === "breaker" ? 1.45 : a.caste === "guard" ? 1.35 : a.caste === "soldier" ? 1.25 : a.caste === "alate" ? 1.15 : a.caste === "spitter" ? 1.1 : 0.95;
       ctx.scale(scale, scale);
 
       if (a.caste === "alate") {
@@ -2019,8 +2117,8 @@
       ctx.moveTo(6.5, -2.5); ctx.quadraticCurveTo(8.8, -4.8, 10.5, -5.2 - antWave);
       ctx.stroke();
 
-      const baseCol = a.caste === "spitter" ? "#16a34a" : f.color;
-      const hiCol = a.caste === "spitter" ? "#86efac" : (f.light || f.stroke);
+      const baseCol = a.caste === "spitter" ? "#16a34a" : a.caste === "breaker" ? "#9a3412" : f.color;
+      const hiCol = a.caste === "spitter" ? "#86efac" : a.caste === "breaker" ? "#fb923c" : (f.light || f.stroke);
       const bodyGrad = ctx.createRadialGradient(-2, -5, 1, 0, -2, 10);
       bodyGrad.addColorStop(0, hiCol);
       bodyGrad.addColorStop(1, baseCol);
@@ -2037,6 +2135,10 @@
       if (a.caste === "spitter") {
         ctx.fillStyle = "#86efac";
         ctx.beginPath(); ctx.arc(8, -2.5, 2.1, 0, Math.PI * 2); ctx.fill();
+      }
+      if (a.caste === "breaker") {
+        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(-9.5, -6.5, 18, 7.5, 3); ctx.stroke();
       }
       if (a.caste === "guard") {
         ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2;
@@ -2130,7 +2232,7 @@
       ctx.translate(-camX, -camY);
 
       drawSky(); drawSurfaceProps(); drawUnderground(); drawMounds(); drawPheromones(); drawFoods();
-      ants.forEach(drawAnt); drawAcidShots(); drawBosses(); drawRain();
+      ants.forEach(drawAnt); drawAcidShots(); drawShockwaves(); drawBosses(); drawRain();
 
       particles.forEach(p => {
         ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life * 3);
