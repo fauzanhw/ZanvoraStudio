@@ -166,7 +166,6 @@
     <section class="wrap" id="games">
       <div class="section-head">
         <div><div class="kicker">GAME COLLECTION</div><h2>Game Kami</h2></div>
-  
       </div>
       <div class="game-tools">
         <label class="search-box">
@@ -207,6 +206,21 @@
               <a class="btn btn-primary btn-play-now" data-play-now="laundryku" href="./games/laundryku/index.html" target="_blank" rel="noopener noreferrer">▶ MAIN</a>
               <button class="btn btn-ghost" type="button" data-detail="laundryku">DETAIL</button>
               <button class="btn btn-follow" type="button" data-follow="laundryku">☆ Ikuti</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game" data-id="antkingdom" data-status="available" data-name="ant kingdom antkingdom simulasi semut kerajaan perang koloni">
+          <div class="art"><div class="art-icon">🐜</div></div>
+          <div class="game-body">
+            <div class="game-top"><h3>Ant Kingdom</h3><span class="tag">AVAILABLE</span></div>
+            <div class="game-meta-line">Simulation • Colony Strategy</div>
+            <div class="game-recent-line" data-recent-for="antkingdom" hidden></div>
+            <p>Bangun koloni semut, gali terowongan bawah tanah, tangani banjir, dan pimpin perang melawan faksi lawan.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-play-now" data-play-now="antkingdom" href="./games/antkingdom/index.html" target="_blank" rel="noopener noreferrer">▶ MAIN</a>
+              <button class="btn btn-ghost" type="button" data-detail="antkingdom">DETAIL</button>
+              <button class="btn btn-follow" type="button" data-follow="antkingdom">☆ Ikuti</button>
             </div>
           </div>
         </article>
@@ -367,6 +381,22 @@
             "Riwayat transaksi masuk/keluar dan log aktivitas harian di HP Bos."
           ],
           playUrl: `${GAMES_DIR}/laundryku/index.html`
+        },
+        "antkingdom": {
+          title: "Ant Kingdom",
+          emoji: "🐜",
+          status: "available",
+          badge: "AVAILABLE",
+          meta: "Oleh Zanvora Studio • Colony Strategy",
+          desc: "Bangun kerajaan semut, kelola pengembangbiakan koloni, perluas terowongan bawah tanah, tangani genangan banjir dengan pompa drainase, dan pimpin peperangan melawan faksi lawan.",
+          ctrlDesktop: "Klik peta atau tombol kamera cepat untuk berpindah antar markas (Hitam, Merah, Kuning, Biru, Hijau) dan kelola menu koloni.",
+          ctrlMobile: "Ketuk menu responsif, peta interaktif, dan tombol aksi cepat di layar sentuh.",
+          notes: [
+            "Terowongan bawah tanah dengan animasi banjir, tombol penguras, dan upgrade pompa drainase otomatis.",
+            "Statistik perang dan riwayat gelombang invasi yang dapat difilter per faksi lawan.",
+            "Progres koloni tersimpan otomatis melalui localStorage."
+          ],
+          playUrl: `${GAMES_DIR}/antkingdom/index.html`
         },
         "coin-hunter-2d": {
           title: "Coin Hunter 2D",
