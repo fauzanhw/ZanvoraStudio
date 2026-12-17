@@ -699,55 +699,59 @@
       return false;
     }
 
-    function spawnAcidBurst(x, y, count = 8) {
-      for (let k = 0; k < count; k++) {
-        const ang = (Math.PI * 2 * k) / count + (Math.random() - 0.5) * 0.4;
-        const spd = 25 + Math.random() * 55;
+    function spawnAcidBurst(x, y, count = 8, radiusBoost = 0) {
+      const total = count + radiusBoost * 3;
+      for (let k = 0; k < total; k++) {
+        const ang = (Math.PI * 2 * k) / total + (Math.random() - 0.5) * 0.4;
+        const spd = 26 + Math.random() * (56 + radiusBoost * 12);
         particles.push({
           x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 15,
-          r: 2 + Math.random() * 1.8,
-          life: 0.35 + Math.random() * 0.15,
+          r: 2 + Math.random() * (1.8 + radiusBoost * 0.35),
+          life: 0.36 + Math.random() * 0.16,
           color: k % 2 === 0 ? "#4ade80" : "#bef264"
         });
       }
     }
 
     function triggerSeismicSlam(attacker, centerX, centerY, dmg) {
-      const radius = 64;
+      const seismicLv = S.mutations.doubleCarry || 0;
+      const radius = 64 + seismicLv * 12;
+      const splashMult = 0.65 + seismicLv * 0.12;
       shockwaves.push({
         x: centerX,
         y: centerY,
         r: 8,
         maxR: radius,
-        life: 0.34,
-        maxLife: 0.34
+        life: 0.36,
+        maxLife: 0.36
       });
-      spawnSoilDust(centerX, centerY + 2, 7);
+      spawnSoilDust(centerX, centerY + 2, 7 + seismicLv * 2);
       playShockwaveSound();
 
+      let hitPrimary = false;
       for (let k = 0; k < ants.length; k++) {
         const target = ants[k];
         if (target === attacker || target.faction === attacker.faction) continue;
         const dist = Math.hypot(target.x - centerX, target.y - centerY);
         if (dist <= radius) {
-          const splashDmg = target === ants.find(x => x.faction !== attacker.faction && Math.hypot(x.x - centerX, x.y - centerY) <= radius)
-            ? dmg
-            : Math.max(4, Math.round(dmg * 0.65));
-          target.hp -= splashDmg;
-          addFloat(target.x, target.y - 18, `-${splashDmg} 💥`, "#fdba74");
+          const hitDmg = !hitPrimary ? dmg : Math.max(5, Math.round(dmg * splashMult));
+          hitPrimary = true;
+          target.hp -= hitDmg;
+          addFloat(target.x, target.y - 18, `-${hitDmg} 💥`, "#fdba74");
         }
       }
 
       if (bosses.length > 0 && Math.abs(bosses[0].x - centerX) <= radius + 16) {
-        bosses[0].hp -= dmg;
-        addFloat(bosses[0].x, bosses[0].y - 24, `-${dmg} 💥`, "#fb923c");
+        const bossDmg = dmg + seismicLv * 5;
+        bosses[0].hp -= bossDmg;
+        addFloat(bosses[0].x, bosses[0].y - 24, `-${bossDmg} 💥`, "#fb923c");
       }
 
       for (const fk of RIVAL_KEYS) {
         if (!S.baseCaptured[fk] && Math.abs(WORLD_W * FACTIONS[fk].baseX - centerX) <= radius + 18) {
-          const siegeDmg = Math.round(dmg * 1.45);
+          const siegeDmg = Math.round(dmg * (1.45 + seismicLv * 0.15));
           S.baseHp[fk] -= siegeDmg;
           addFloat(WORLD_W * FACTIONS[fk].baseX, groundY - 62, `-${siegeDmg} 💥`, "#fb923c");
           if (S.baseHp[fk] <= 0) {
@@ -765,11 +769,12 @@
       const dx = toX - fromX, dy = toY - fromY;
       const dist = Math.max(1, Math.hypot(dx, dy));
       const spd = 220;
+      const acidLv = S.mutations.acidBite || 0;
       acidShots.push({
         x: fromX, y: fromY - 4,
         vx: (dx / dist) * spd, vy: (dy / dist) * spd,
         tx: toX, ty: toY - 4,
-        dmg, targetRef, baseKey,
+        dmg, targetRef, baseKey, acidLv,
         life: dist / spd + 0.15
       });
     }
@@ -1295,12 +1300,14 @@
       });
 
       const wrap = document.getElementById("upgradeList");
+      const seismicLv = S.mutations.doubleCarry || 0;
+      const acidLv = S.mutations.acidBite || 0;
       const items = [
         { type: "upg", key: "attack", name: "⚔️ Rahang Baja", sub: "Tingkatkan serangan pasukan tempur", cost: 40 * S.upgrades.attack, cur: "food" },
         { type: "upg", key: "speed", name: "💨 Kaki Cepat", sub: "Tingkatkan kecepatan gerak koloni", cost: 35 * S.upgrades.speed, cur: "food" },
         { type: "upg", key: "queenRate", name: "👑 Kesuburan Ratu", sub: "Percepat penetasan telur otomatis", cost: 50 * S.upgrades.queenRate, cur: "food" },
-        { type: "mut", key: "doubleCarry", name: "🐜 Mutasi: Pengangkut Ganda", sub: "Pekerja membawa +8 makanan per jalan", cost: 15 * (S.mutations.doubleCarry + 1), cur: "protein" },
-        { type: "mut", key: "acidBite", name: "☠️ Mutasi: Mandibula Asam", sub: "+6 ATK tambahan untuk pasukan tempur Hitam", cost: 20 * (S.mutations.acidBite + 1), cur: "protein" }
+        { type: "mut", key: "doubleCarry", name: "💥 Mutasi Penghancur: Kerak Seismik", sub: `Radius kejut ${64 + seismicLv * 12}px & area lebih kuat`, cost: 18 * (seismicLv + 1), cur: "protein" },
+        { type: "mut", key: "acidBite", name: "🧪 Mutasi Asam: Korosi Ganda", sub: `+6 ATK & percikan asam +${4 + acidLv * 4} di sekitar target`, cost: 20 * (acidLv + 1), cur: "protein" }
       ];
       wrap.innerHTML = items.map(it => {
         const lv = it.type === "upg" ? S.upgrades[it.key] : S.mutations[it.key];
@@ -1550,15 +1557,17 @@
         s.y += s.vy * dt;
         s.life -= dt;
         if (Math.random() < 0.65) {
-          particles.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20, r: 2, life: 0.18, color: "#86efac" });
+          particles.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20, r: 2 + (s.acidLv || 0) * 0.35, life: 0.18, color: "#86efac" });
         }
         if (Math.hypot(s.x - s.tx, s.y - s.ty) < 12 || s.life <= 0) {
+          const impactX = s.targetRef && s.targetRef.hp > 0 ? s.targetRef.x : s.tx;
+          const impactY = s.targetRef && s.targetRef.hp > 0 ? s.targetRef.y : s.ty;
           if (s.targetRef && s.targetRef.hp > 0) {
             s.targetRef.hp -= s.dmg;
-            addFloat(s.targetRef.x, s.targetRef.y - 18, `-${s.dmg}`, "#86efac");
+            addFloat(s.targetRef.x, s.targetRef.y - 18, `-${s.dmg} 🧪`, "#86efac");
           } else if (s.baseKey && !S.baseCaptured[s.baseKey]) {
             S.baseHp[s.baseKey] -= s.dmg;
-            addFloat(WORLD_W * FACTIONS[s.baseKey].baseX, groundY - 62, `-${s.dmg}`, "#86efac");
+            addFloat(WORLD_W * FACTIONS[s.baseKey].baseX, groundY - 62, `-${s.dmg} 🧪`, "#86efac");
             if (S.baseHp[s.baseKey] <= 0) {
               S.baseHp[s.baseKey] = 0; S.baseCaptured[s.baseKey] = true;
               S.food += 180; S.protein += 40; S.stats.basesCaptured++;
@@ -1567,7 +1576,17 @@
               beep(900, 0.25, "triangle");
             }
           }
-          spawnAcidBurst(s.x, s.y, 8);
+          if ((s.acidLv || 0) > 0) {
+            const splashDmg = s.acidLv * 4;
+            const splashR = 36 + s.acidLv * 8;
+            ants.forEach(other => {
+              if (other !== s.targetRef && other.faction !== "black" && Math.hypot(other.x - impactX, other.y - impactY) <= splashR) {
+                other.hp -= splashDmg;
+                addFloat(other.x, other.y - 16, `-${splashDmg} 🧪`, "#bef264");
+              }
+            });
+          }
+          spawnAcidBurst(impactX, impactY, 8, s.acidLv || 0);
           s.life = -1;
         }
       });
@@ -2065,10 +2084,11 @@
 
     function drawAcidShots() {
       acidShots.forEach(s => {
+        const rad = 4.2 + (s.acidLv || 0) * 0.7;
         ctx.save();
-        ctx.fillStyle = "#4ade80"; ctx.shadowColor = "#22c55e"; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(s.x, s.y, 4.2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(134, 239, 172, 0.75)"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+        ctx.fillStyle = "#4ade80"; ctx.shadowColor = "#22c55e"; ctx.shadowBlur = 10 + (s.acidLv || 0) * 3;
+        ctx.beginPath(); ctx.arc(s.x, s.y, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(134, 239, 172, 0.75)"; ctx.lineWidth = 2.5 + (s.acidLv || 0) * 0.4; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); ctx.stroke();
         ctx.restore();
       });
@@ -2079,7 +2099,7 @@
         const alpha = Math.max(0, sw.life / sw.maxLife);
         ctx.save();
         ctx.strokeStyle = `rgba(251, 146, 60, ${alpha * 0.9})`;
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.8 + ((S.mutations.doubleCarry || 0) * 0.5);
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.r, Math.PI, 0);
         ctx.stroke();
@@ -2134,10 +2154,11 @@
 
       if (a.caste === "spitter") {
         ctx.fillStyle = "#86efac";
-        ctx.beginPath(); ctx.arc(8, -2.5, 2.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, -2.5, 2.1 + (a.faction === "black" ? (S.mutations.acidBite || 0) * 0.25 : 0), 0, Math.PI * 2); ctx.fill();
       }
       if (a.caste === "breaker") {
-        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = (a.faction === "black" && (S.mutations.doubleCarry || 0) > 0) ? "#fde047" : "#fb923c";
+        ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.roundRect(-9.5, -6.5, 18, 7.5, 3); ctx.stroke();
       }
       if (a.caste === "guard") {
