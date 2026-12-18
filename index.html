@@ -597,7 +597,7 @@
           playLink.target = "_blank";
           // Ant Kingdom perlu mempertahankan window.opener agar skor dapat dikirim
           // kembali ke portal. Game lain tetap memakai perlindungan noopener.
-          playLink.rel = id === "antkingdom" ? "opener" : "noopener noreferrer";
+          playLink.rel = (id === "antkingdom" || id === "laundryku") ? "opener" : "noopener noreferrer";
           playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
@@ -1276,7 +1276,7 @@
           playLink.style.display = "inline-flex";
           playLink.href = info.playUrl;
           // Samakan perilaku tombol MAIN di kartu dan modal detail.
-          playLink.rel = gameId === "antkingdom" ? "opener" : "noopener noreferrer";
+          playLink.rel = (gameId === "antkingdom" || gameId === "laundryku") ? "opener" : "noopener noreferrer";
         } else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
