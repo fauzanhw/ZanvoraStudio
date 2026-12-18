@@ -267,8 +267,41 @@ body.is-playing .zanvora-back-btn{
   }
 
   function returnToStudio() {
+    // Simpan aktivitas langsung agar tetap terbaca portal meskipun game dibuka
+    // melalui tab baru dengan rel="noopener".
+    try {
+      var activityKey = "zanvora_recent_activity_v1";
+      var activityMap = {};
+      try {
+        activityMap = JSON.parse(localStorage.getItem(activityKey) || "{}") || {};
+      } catch (e) {
+        activityMap = {};
+      }
+
+      var portalScore = 0;
+      try {
+        portalScore = Number(computePortalScore()) || 0;
+      } catch (e) {}
+
+      var activityText = "Kembali ke studio";
+      if (portalScore > 0) {
+        activityText += " • Skor " + Math.round(portalScore).toLocaleString("id-ID");
+      }
+
+      activityMap[GAME_ID] = {
+        statusText: activityText,
+        updatedAt: new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      };
+      localStorage.setItem(activityKey, JSON.stringify(activityMap));
+    } catch (e) {}
+
+    // Tetap kirim bridge untuk mode iframe/opener yang mengizinkan komunikasi.
     notifyPortal("back_to_portal");
-    // Navigasi langsung ke portal agar tidak bergantung pada listener postMessage.
+
+    // Navigasi langsung ke portal.
     try {
       if (window.top) {
         window.top.location.href = PORTAL_URL;
