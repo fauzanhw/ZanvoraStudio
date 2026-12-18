@@ -363,8 +363,9 @@
 
   <script>
     (function () {
-      const FIREBASE_CONFIG = {
-        apiKey: "AIzaSyC43H1HHCdF7nNbMCKq0mRLgaXzrJq-Ack",
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+      const firebaseConfig = {
+        apiKey: "AIzaSyC43H1HHCDf7nNbMCKq0mRLgaXzrJq-Ack",
         authDomain: "zanvora-studio.firebaseapp.com",
         databaseURL: "https://zanvora-studio-default-rtdb.asia-southeast1.firebasedatabase.app",
         projectId: "zanvora-studio",
@@ -373,6 +374,8 @@
         appId: "1:128484477828:web:40ce5d260b4b5d816c2bd1",
         measurementId: "G-V64V13DT0Z"
       };
+      const FIREBASE_CONFIG = firebaseConfig;
+      window.firebaseConfig = firebaseConfig;
       window.ZANVORA_FIREBASE_CONFIG = FIREBASE_CONFIG;
 
       const GAMES_DIR = "./Games";
@@ -1026,7 +1029,18 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    const cfg = window.ZANVORA_FIREBASE_CONFIG || {};
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = window.firebaseConfig || window.ZANVORA_FIREBASE_CONFIG || {
+      apiKey: "AIzaSyC43H1HHCDf7nNbMCKq0mRLgaXzrJq-Ack",
+      authDomain: "zanvora-studio.firebaseapp.com",
+      databaseURL: "https://zanvora-studio-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "zanvora-studio",
+      storageBucket: "zanvora-studio.firebasestorage.app",
+      messagingSenderId: "128484477828",
+      appId: "1:128484477828:web:40ce5d260b4b5d816c2bd1",
+      measurementId: "G-V64V13DT0Z"
+    };
+    const cfg = firebaseConfig;
     const gameDetails = window.ZANVORA_GAME_DETAILS || {};
     const isConfigured = Boolean(
       cfg.apiKey &&
@@ -1053,7 +1067,13 @@
     ];
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&",
+        "<": "<",
+        ">": ">",
+        '"': """,
+        "'": "'"
+      }[c]));
     }
 
     function renderTabs() {
@@ -1106,7 +1126,7 @@
         return;
       }
       if (!isConfigured) {
-        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>FIREBASE_CONFIG</code> terlebih dahulu untuk mengaktifkan Login Google & Peringkat Realtime.</td></tr>';
+        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>firebaseConfig</code> terlebih dahulu untuk mengaktifkan Login Google & Peringkat Realtime.</td></tr>';
         return;
       }
       const rows = computeRows(activeTab).slice(0, 20);
