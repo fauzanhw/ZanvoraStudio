@@ -350,7 +350,7 @@
       <div class="modal-head">
         <div class="modal-visual" aria-hidden="true"><canvas id="mCanvas"></canvas></div>
         <div>
-          <h3 id="mTitle">Rolling Ball Ultimate</h3>
+          <h3 id="mTitle"> Rolling Ball Ultimate</h3>
           <div class="modal-sub" id="mSub">Oleh Zanvora Studio • 3D Arcade</div>
         </div>
       </div>
@@ -482,7 +482,7 @@
             "Toko skin menyediakan pilihan skin premium dan edisi terbatas.",
             "Login Google dikelola terpusat di portal Zanvora Studio."
           ],
-          playUrl: "https://fauzanhw.github.io/Rolling-Ball-Ultimate/?auth=portal&hideLogin=1"
+          playUrl: `${GAMES_DIR}/rollingballultimate/index.html`
         },
         "laundryku": {
           title: "LaundryKu",
@@ -597,7 +597,7 @@
           playLink.target = "_blank";
           // Ant Kingdom perlu mempertahankan window.opener agar skor dapat dikirim
           // kembali ke portal. Game lain tetap memakai perlindungan noopener.
-          playLink.rel = (id === "antkingdom" || id === "laundryku") ? "opener" : "noopener noreferrer";
+          playLink.rel = id === "antkingdom" ? "opener" : "noopener noreferrer";
           playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
@@ -1276,7 +1276,7 @@
           playLink.style.display = "inline-flex";
           playLink.href = info.playUrl;
           // Samakan perilaku tombol MAIN di kartu dan modal detail.
-          playLink.rel = (gameId === "antkingdom" || gameId === "laundryku") ? "opener" : "noopener noreferrer";
+          playLink.rel = gameId === "antkingdom" ? "opener" : "noopener noreferrer";
         } else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
