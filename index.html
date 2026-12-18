@@ -1144,7 +1144,8 @@
 
       const RECENT_KEY = "zanvora_recent_activity_v1";
       const FOLLOWED_KEY = "zanvora_followed_games_v1";
-      const ALLOWED_ORIGINS = new Set([window.location.origin, "https://fauzanhw.github.io", "null"]);
+      const PENDING_SCORE_KEY = "zanvora_pending_scores_v1";
+      const ALLOWED_ORIGINS = new Set([window.location.origin, "https://fauzanhw.github.io"]);
 
       document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -1171,6 +1172,27 @@
         map[key] = { statusText, updatedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) };
         writeJson(RECENT_KEY, map);
         renderRecentBadges();
+      }
+
+      function queuePendingScore(gameId, score) {
+        const key = String(gameId || "").toLowerCase();
+        const num = Number(score);
+        if (!key || !Number.isFinite(num) || num < 0) return;
+        const map = readJson(PENDING_SCORE_KEY, {});
+        const prev = Number(map[key] ?? 0);
+        map[key] = Math.max(prev, Math.round(num));
+        writeJson(PENDING_SCORE_KEY, map);
+      }
+      window.zanvoraQueuePendingScore = queuePendingScore;
+
+      function submitOrQueueScore(gameId, score) {
+        const key = String(gameId || "").toLowerCase();
+        const num = Number(score);
+        if (!key || !Number.isFinite(num) || num < 0) return;
+        queuePendingScore(key, num);
+        if (typeof window.zanvoraSubmitScore === "function") {
+          window.zanvoraSubmitScore(key, num);
+        }
       }
 
       function getFollowedSet() {
@@ -1290,14 +1312,26 @@
         const rawGameId = String(msg.gameId || msg.game || "laundryku");
         const gameId = rawGameId.toLowerCase();
         const payload = (msg.payload && typeof msg.payload === "object") ? msg.payload : msg;
+        const scoreVal = Number(payload.score ?? msg.score);
         if (gameId === "laundryku") {
           const day = Number(payload.day), money = Number(payload.money);
           const parts = ["Kembali ke studio"];
           if (!Number.isNaN(day) && day > 0) parts.push(`Hari ${day}`);
           if (!Number.isNaN(money)) parts.push(`Saldo Rp${Math.round(money).toLocaleString("id-ID")}`);
           setRecent(gameId, parts.join(" • "));
+        } else if (gameId === "antkingdom") {
+          const wave = Number(payload.wave ?? payload.waveCount);
+          const parts = ["Kembali ke studio"];
+          if (!Number.isNaN(wave) && wave > 0) parts.push(`Wave ${wave}`);
+          if (Number.isFinite(scoreVal) && scoreVal > 0) parts.push(`Skor ${Math.round(scoreVal).toLocaleString("id-ID")}`);
+          setRecent(gameId, parts.join(" • "));
+        } else if (Number.isFinite(scoreVal) && scoreVal > 0) {
+          setRecent(gameId, `Kembali ke studio • Skor ${Math.round(scoreVal).toLocaleString("id-ID")}`);
         } else {
           setRecent(gameId, "Kembali ke studio");
+        }
+        if (Number.isFinite(scoreVal) && scoreVal >= 0) {
+          submitOrQueueScore(gameId, scoreVal);
         }
         if (modal.classList.contains("open")) closeModal();
         document.getElementById("games")?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
@@ -1305,23 +1339,29 @@
       }
 
       window.addEventListener("message", (event) => {
+        const isLocalFile = window.location.protocol === "file:";
         if (event.origin && event.origin !== "null" && !ALLOWED_ORIGINS.has(event.origin)) return;
+        if (!isLocalFile && event.origin === "null") return;
         const msg = event.data;
         if (!msg || typeof msg !== "object") return;
         const isStudioGameMessage = msg.source === "ZANVORA_GAME";
+        const isScoreEvent = msg.type === "leaderboard_score" || msg.action === "score_update" || msg.type === "submit_score";
         const isDirectBackMessage = msg.type === "back_to_portal" && (msg.game || msg.gameId);
-        if (!isStudioGameMessage && !isDirectBackMessage) return;
+        if (!isStudioGameMessage && !isScoreEvent && !isDirectBackMessage) return;
         const gameId = String(msg.gameId || msg.game || "").toLowerCase();
         if (!gameId) return;
 
         if (msg.type === "game_loaded") setRecent(gameId, "Baru dibuka");
         else if (msg.type === "level_complete") {
-          setRecent(gameId, `Level ${msg.payload?.level ?? "-"} • Skor ${msg.payload?.score ?? 0}`);
-          if (typeof window.zanvoraSubmitScore === "function" && typeof msg.payload?.score === "number") {
-            window.zanvoraSubmitScore(gameId, msg.payload.score);
+          const scoreVal = Number(msg.payload?.score);
+          setRecent(gameId, `Level ${msg.payload?.level ?? "-"} • Skor ${Number.isFinite(scoreVal) ? scoreVal : 0}`);
+          if (Number.isFinite(scoreVal)) submitOrQueueScore(gameId, scoreVal);
+        } else if (isScoreEvent) {
+          const scoreVal = Number(msg.score ?? msg.payload?.score);
+          if (Number.isFinite(scoreVal) && scoreVal >= 0) {
+            setRecent(gameId, `Skor ${Math.round(scoreVal).toLocaleString("id-ID")}`);
+            submitOrQueueScore(gameId, scoreVal);
           }
-        } else if (msg.type === "submit_score" && typeof msg.score === "number") {
-          if (typeof window.zanvoraSubmitScore === "function") window.zanvoraSubmitScore(gameId, msg.score);
         } else if (msg.type === "back_to_portal") handleBackToPortalMessage(msg);
       });
 
@@ -1659,7 +1699,6 @@
             updatedAt: Date.now()
           });
 
-          // Ikut sinkron ke entri leaderboard game yang sudah ada milik pemain ini
           const updates = {};
           Object.keys(leaderboardCache || {}).forEach((gId) => {
             if (leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]) {
@@ -1864,6 +1903,7 @@
     window.zanvoraSubmitScore = async function (gameId, score) {
       const normalizedId = String(gameId || "").toLowerCase();
       if (!currentUser) {
+        window.zanvoraQueuePendingScore?.(normalizedId, score);
         window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
         return { ok: false, reason: "guest" };
       }
@@ -1883,12 +1923,13 @@
         const oldValue = snap.exists() ? snap.val() : null;
         const prevScore = Number(oldValue?.score ?? oldValue ?? 0);
         const bestScore = Math.max(0, Number.isFinite(prevScore) ? prevScore : 0, Math.round(numericScore));
+        const safePhotoURL = (typeof currentUser.photoURL === "string" && /^https?:\/\//i.test(currentUser.photoURL)) ? currentUser.photoURL : "";
 
         await set(scoreRef, {
           name: p.displayName,
           username: p.username,
           badge: p.badge,
-          photoURL: typeof currentUser.photoURL === "string" ? currentUser.photoURL : "",
+          photoURL: safePhotoURL,
           score: bestScore,
           updatedAt: Date.now()
         });
@@ -1945,10 +1986,25 @@
             }
           });
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
           currentUser = user || null;
-          loadAndSyncProfile(currentUser);
+          await loadAndSyncProfile(currentUser);
           window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+          if (currentUser) {
+            try {
+              const pending = JSON.parse(localStorage.getItem("zanvora_pending_scores_v1") || "{}");
+              for (const [gId, val] of Object.entries(pending || {})) {
+                const num = Number(val);
+                if (gameDetails[gId] && Number.isFinite(num) && num >= 0) {
+                  const res = await window.zanvoraSubmitScore(gId, num);
+                  if (res?.ok) {
+                    delete pending[gId];
+                    localStorage.setItem("zanvora_pending_scores_v1", JSON.stringify(pending));
+                  }
+                }
+              }
+            } catch {}
+          }
         });
 
         onValue(
