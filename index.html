@@ -995,12 +995,25 @@
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
-      const earlyLoginHandler = () => {
-        if (typeof window.zanvoraLoginGoogle === "function") window.zanvoraLoginGoogle();
-        else showToast("Memuat modul Firebase Auth...");
-      };
-      document.getElementById("googleLoginBtn")?.addEventListener("click", earlyLoginHandler);
-      document.getElementById("lbLoginBtn")?.addEventListener("click", earlyLoginHandler);
+      window.addEventListener("error", (ev) => {
+        const msg = ev?.message || "JS Error";
+        window.zanvoraShowToast?.(`Error: ${msg}`);
+      });
+      window.addEventListener("unhandledrejection", (ev) => {
+        const reason = ev?.reason?.code || ev?.reason?.message || String(ev?.reason || "Promise Error");
+        window.zanvoraShowToast?.(`Auth/Async Error: ${reason}`);
+      });
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("#googleLoginBtn, #lbLoginBtn");
+        if (!btn) return;
+        e.preventDefault();
+        if (typeof window.zanvoraLoginGoogle === "function") {
+          window.zanvoraLoginGoogle();
+        } else {
+          showToast("Memuat modul Firebase Auth...");
+        }
+      });
 
       renderFollowButtons();
       renderRecentBadges();
@@ -1068,14 +1081,13 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': """,
-        "'": "'"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
       }[c]));
     }
-
     function renderTabs() {
       lbTabs.innerHTML = "";
       TAB_ITEMS.forEach((t) => {
@@ -1209,8 +1221,7 @@
         lbBtn.onclick = loginGoogle;
       }
     }
-
-    window.zanvoraSubmitScore = async function (gameId, score) {
+window.zanvoraSubmitScore = async function (gameId, score) {
       if (!currentUser) {
         window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
         return { ok: false, reason: "guest" };
@@ -1219,21 +1230,31 @@
         return { ok: false, reason: "unconfigured" };
       }
       const numericScore = Number(score);
-      if (!Number.isFinite(numericScore) || numericScore < 0) return { ok: false, reason: "invalid_score" };
+      if (!Number.isFinite(numericScore) || numericScore < 0) {
+        return { ok: false, reason: "invalid_score" };
+      }
 
+      const safeName = String(currentUser.displayName || "Pemain Google").trim() || "Pemain Google";
       const scoreRef = ref(db, `leaderboards/${gameId}/${currentUser.uid}`);
-      const snap = await get(scoreRef);
-      const prevScore = snap.exists() ? Number(snap.val()?.score || 0) : 0;
-      const bestScore = Math.max(prevScore, Math.round(numericScore));
 
-      await set(scoreRef, {
-        name: currentUser.displayName || "Pemain Google",
-        photoURL: currentUser.photoURL || "",
-        score: bestScore,
-        updatedAt: Date.now()
-      });
-      window.zanvoraShowToast?.(`Skor ${gameDetails[gameId].title} tersimpan ke peringkat.`);
-      return { ok: true, score: bestScore };
+      try {
+        const snap = await get(scoreRef);
+        const prevScore = snap.exists() ? Number(snap.val()?.score || 0) : 0;
+        const bestScore = Math.max(0, prevScore, Math.round(numericScore));
+
+        await set(scoreRef, {
+          name: safeName,
+          photoURL: typeof currentUser.photoURL === "string" ? currentUser.photoURL : "",
+          score: bestScore,
+          updatedAt: Date.now()
+        });
+        window.zanvoraShowToast?.(`Skor ${gameDetails[gameId].title} tersimpan ke peringkat.`);
+        return { ok: true, score: bestScore };
+      } catch (err) {
+        const msg = err?.code || err?.message || "permission_denied";
+        window.zanvoraShowToast?.(`Gagal simpan skor: ${msg}`);
+        return { ok: false, reason: msg };
+      }
     };
 
     window.zanvoraGetAuthUser = function () {
