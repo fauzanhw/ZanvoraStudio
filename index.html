@@ -1177,37 +1177,31 @@
       isLoggingIn = true;
       provider.setCustomParameters({ prompt: "select_account" });
 
-      // Popup sering diblokir oleh browser Android / in-app browser.
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-        || window.matchMedia("(max-width: 700px)").matches;
-
       try {
-        if (isMobile) {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
+        // Coba popup lebih dahulu. Redirect pada browser Android tertentu
+        // dapat kembali ke GitHub Pages tanpa memulihkan sesi Firebase.
         await signInWithPopup(auth, provider);
+        window.zanvoraShowToast?.("Login Google berhasil.");
       } catch (err) {
         const code = err?.code || "unknown";
         console.error("Google Sign-In Error:", err);
 
         if (
           code === "auth/popup-blocked" ||
-          code === "auth/operation-not-supported-in-this-environment" ||
-          code === "auth/cancelled-popup-request"
+          code === "auth/operation-not-supported-in-this-environment"
         ) {
           try {
-            window.zanvoraShowToast?.("Melanjutkan login Google...");
+            window.zanvoraShowToast?.("Popup diblokir. Mencoba login melalui redirect...");
             await signInWithRedirect(auth, provider);
             return;
           } catch (redirectErr) {
             console.error("Google Redirect Error:", redirectErr);
-            window.zanvoraShowToast?.(`Login gagal [${redirectErr?.code || "redirect"}]: ${redirectErr?.message || "Coba buka melalui Chrome."}`);
+            window.zanvoraShowToast?.(`Login redirect gagal [${redirectErr?.code || "redirect"}]: ${redirectErr?.message || "Coba Chrome terbaru."}`);
           }
         } else if (code === "auth/unauthorized-domain") {
-          window.zanvoraShowToast?.("Domain website belum ditambahkan ke Firebase Authentication > Settings > Authorized domains.");
+          window.zanvoraShowToast?.("Tambahkan fauzanhw.github.io ke Firebase Authentication > Settings > Authorized domains.");
         } else if (code === "auth/popup-closed-by-user") {
-          window.zanvoraShowToast?.("Login Google dibatalkan.");
+          window.zanvoraShowToast?.("Jendela login Google ditutup sebelum selesai.");
         } else {
           window.zanvoraShowToast?.(`Login gagal [${code}]: ${err?.message || "Periksa pengaturan Firebase."}`);
         }
