@@ -1,4 +1,4 @@
-const CACHE_VERSION = "rbu-zanvora-v5";
+const CACHE_VERSION = "rbu-zanvora-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
