@@ -95,7 +95,6 @@
     .btn-follow { flex:0 0 auto !important; background:#ffffff08; color:var(--muted); font-size:12px !important; padding:11px 13px !important; }
     .btn-follow.active { color:#9fe5ff; border-color:#47bfff88; background:#0c2340b8; }
 
-    /* Leaderboard */
     .lb-card { border:1px solid var(--line); border-radius:20px; padding:22px; background:linear-gradient(145deg,#111c33,#0a1122); }
     .lb-banner { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border-radius:12px; border:1px solid #4bbfff33; background:#0c1e36aa; margin-bottom:16px; font-size:13px; color:#d7e5ff; }
     .lb-banner.guest { border-color:#ffd04255; background:#2b210988; color:#ffe7a3; }
@@ -364,19 +363,19 @@
 
   <script>
     (function () {
-      // Ganti dengan konfigurasi proyek Firebase Anda (pastikan tidak ada awalan ISI_)
       const FIREBASE_CONFIG = {
-        apiKey: "ISI_API_KEY_FIREBASE",
-        authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-        databaseURL: "https://ISI_PROJECT_ID-default-rtdb.firebaseio.com",
-        projectId: "ISI_PROJECT_ID",
-        storageBucket: "ISI_PROJECT_ID.appspot.com",
-        messagingSenderId: "ISI_SENDER_ID",
-        appId: "ISI_APP_ID"
+        apiKey: "AIzaSyC43H1HHCdF7nNbMCKq0mRLgaXzrJq-Ack",
+        authDomain: "zanvora-studio.firebaseapp.com",
+        databaseURL: "https://zanvora-studio-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "zanvora-studio",
+        storageBucket: "zanvora-studio.firebasestorage.app",
+        messagingSenderId: "128484477828",
+        appId: "1:128484477828:web:40ce5d260b4b5d816c2bd1",
+        measurementId: "G-V64V13DT0Z"
       };
       window.ZANVORA_FIREBASE_CONFIG = FIREBASE_CONFIG;
 
-      const GAMES_DIR = "./games";
+      const GAMES_DIR = "./Games";
 
       const STAR_OUTLINE_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
       const STAR_FILLED_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
@@ -417,7 +416,7 @@
             "Efek partikel gelembung sabun dan uap 3D pada mesin aktif.",
             "Riwayat transaksi masuk/keluar dan log aktivitas harian di HP Bos."
           ],
-          playUrl: `${GAMES_DIR}/laundryku/index.html`
+          playUrl: `${GAMES_DIR}/LaundryKu/index.html`
         },
         "antkingdom": {
           title: "Ant Kingdom",
@@ -490,7 +489,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add("open");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 3800);
+        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 4200);
       }
       window.zanvoraShowToast = showToast;
 
@@ -590,7 +589,6 @@
 
       renderGameCards();
 
-      /* --- PROCEDURAL SCENE RENDERER --- */
       const reducedMotionQuery = typeof window.matchMedia === "function"
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
@@ -994,7 +992,6 @@
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
-      // Fallback klik sebelum modul Firebase siap
       const earlyLoginHandler = () => {
         if (typeof window.zanvoraLoginGoogle === "function") window.zanvoraLoginGoogle();
         else showToast("Memuat modul Firebase Auth...");
@@ -1012,8 +1009,22 @@
   <!-- Firebase Google Auth + Multi-Game Leaderboard (Guest Blocked from Ranking) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const cfg = window.ZANVORA_FIREBASE_CONFIG || {};
     const gameDetails = window.ZANVORA_GAME_DETAILS || {};
@@ -1021,7 +1032,8 @@
       cfg.apiKey &&
       cfg.databaseURL &&
       !String(cfg.apiKey).startsWith("ISI_") &&
-      !String(cfg.projectId || "").startsWith("ISI_")
+      !String(cfg.projectId || "").startsWith("ISI_") &&
+      !String(cfg.databaseURL).includes("ISI_")
     );
 
     const authBox = document.getElementById("authBox");
@@ -1033,6 +1045,7 @@
     let currentUser = null;
     let activeTab = "global";
     let leaderboardCache = {};
+    let auth = null, db = null, provider = null;
 
     const TAB_ITEMS = [
       { id: "global", label: "Global (Semua Game)" },
@@ -1087,7 +1100,11 @@
         .sort((a, b) => b.score - a.score);
     }
 
-    function renderLeaderboardTable() {
+    function renderLeaderboardTable(errorMsg) {
+      if (errorMsg) {
+        lbBody.innerHTML = `<tr><td colspan="3" class="lb-empty">${escapeHtml(errorMsg)}</td></tr>`;
+        return;
+      }
       if (!isConfigured) {
         lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>FIREBASE_CONFIG</code> terlebih dahulu untuk mengaktifkan Login Google & Peringkat Realtime.</td></tr>';
         return;
@@ -1110,11 +1127,9 @@
       }).join("");
     }
 
-    let auth = null, db = null, provider = null;
-
     async function loginGoogle() {
       if (!isConfigured || !auth || !provider) {
-        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi di FIREBASE_CONFIG.");
+        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi atau gagal inisialisasi.");
         return;
       }
       try {
@@ -1122,12 +1137,15 @@
         window.zanvoraShowToast?.("Berhasil login dengan Google.");
       } catch (err) {
         const code = err?.code || "";
-        if (code === "auth/unauthorized-domain") {
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          window.zanvoraShowToast?.("Mengalihkan ke halaman Login Google...");
+          await signInWithRedirect(auth, provider);
+        } else if (code === "auth/unauthorized-domain") {
           window.zanvoraShowToast?.("Domain belum terdaftar di Firebase Authorized domains.");
-        } else if (code === "auth/popup-blocked") {
-          window.zanvoraShowToast?.("Popup diblokir browser. Izinkan popup lalu coba lagi.");
+        } else if (code === "auth/popup-closed-by-user") {
+          window.zanvoraShowToast?.("Login Google dibatalkan.");
         } else {
-          window.zanvoraShowToast?.("Login Google dibatalkan atau gagal.");
+          window.zanvoraShowToast?.(`Login gagal: ${code || err?.message || "unknown"}`);
         }
       }
     }
@@ -1198,21 +1216,37 @@
     renderLeaderboardTable();
 
     if (isConfigured) {
-      const app = initializeApp(cfg);
-      auth = getAuth(app);
-      db = getDatabase(app);
-      provider = new GoogleAuthProvider();
+      try {
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getDatabase(app);
+        provider = new GoogleAuthProvider();
 
-      onAuthStateChanged(auth, (user) => {
-        currentUser = user || null;
-        updateAuthUI();
-        window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
-      });
+        getRedirectResult(auth).catch((err) => {
+          if (err?.code) window.zanvoraShowToast?.(`Error redirect login: ${err.code}`);
+        });
 
-      onValue(ref(db, "leaderboards"), (snap) => {
-        leaderboardCache = snap.exists() ? snap.val() : {};
-        renderLeaderboardTable();
-      });
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user || null;
+          updateAuthUI();
+          window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+        });
+
+        onValue(
+          ref(db, "leaderboards"),
+          (snap) => {
+            leaderboardCache = snap.exists() ? snap.val() : {};
+            renderLeaderboardTable();
+          },
+          (err) => {
+            renderLeaderboardTable(`Gagal memuat peringkat: ${err?.code || err?.message}`);
+          }
+        );
+      } catch (err) {
+        const msg = `Error init Firebase: ${err?.code || err?.message || "unknown"}`;
+        renderLeaderboardTable(msg);
+        window.zanvoraShowToast?.(msg);
+      }
     }
   </script>
 
