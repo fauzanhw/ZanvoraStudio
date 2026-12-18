@@ -200,6 +200,7 @@
       <div class="pill">👑 HP <span id="uiQueenHp">300</span></div>
       <div class="pill">🐜 <span id="uiPop">0</span></div>
       <div class="pill">👑 Lv.<span id="uiLv">1</span></div>
+      <div class="pill" title="Skor Leaderboard Terbaik">🏅 <span id="uiScore">0</span></div>
       <div class="pill" id="uiSeason">🌱 Subur</div>
       <div class="pill" id="uiTime">☀️ 08:00</div>
       <button class="btn water" id="btnDrainFlood" style="display:none;" title="Kuras genangan banjir di terowongan">💧 Kuras Banjir (10🍯)</button>
@@ -349,6 +350,7 @@
   <script>
   document.addEventListener("DOMContentLoaded", () => {
     const SAVE_KEY = "ant_kingdom_zanvora_v1";
+    const LB_LOCAL_KEY = "zanvora_lb_antkingdom";
     const PORTAL_GAME_ID = "antkingdom";
     const PORTAL_GAME_FOLDER = "games/antkingdom";
     const PORTAL_URL = "../../index.html";
@@ -570,6 +572,97 @@
     let traps = [];
     let outpostIncomeTimer = 8;
     let quakeTimer = 28;
+    let lastSyncedScore = 0;
+
+    function computeAntKingdomScore() {
+      const st = S.stats || {};
+      const waves = Math.max(0, Number(S.waveCount || 0));
+      const bases = Math.max(0, Number(st.basesCaptured || 0));
+      const bosses = Math.max(0, Number(st.bossesKilled || 0));
+      const kills = Math.max(0, Number(st.enemiesKilled || 0));
+      const food = Math.max(0, Number(st.foodCollected || 0));
+      const lv = Math.max(1, Number(S.level || 1));
+      const diffBonus = S.difficulty === "brutal" ? 1.25 : (S.difficulty === "chill" ? 0.85 : 1);
+      return Math.round((waves * 220 + bases * 1000 + bosses * 500 + kills * 25 + food * 0.5 + (lv - 1) * 150) * diffBonus);
+    }
+
+    function getBestLeaderboardScore() {
+      try {
+        const raw = localStorage.getItem(LB_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Math.max(0, Number(parsed?.score || 0));
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function syncAntKingdomLeaderboard(forceSend = false) {
+      const score = computeAntKingdomScore();
+      const prevBest = getBestLeaderboardScore();
+      const bestScore = Math.max(prevBest, score);
+      try {
+        localStorage.setItem(LB_LOCAL_KEY, JSON.stringify({
+          gameId: PORTAL_GAME_ID,
+          score: bestScore,
+          level: S.level,
+          waveCount: S.waveCount,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+
+      if (!forceSend && bestScore <= lastSyncedScore) return bestScore;
+      lastSyncedScore = Math.max(lastSyncedScore, bestScore);
+
+      const msgPayload = {
+        source: "ZANVORA_GAME",
+        type: "leaderboard_score",
+        action: "score_update",
+        gameId: PORTAL_GAME_ID,
+        game: PORTAL_GAME_ID,
+        folder: PORTAL_GAME_FOLDER,
+        score: bestScore,
+        payload: {
+          gameId: PORTAL_GAME_ID,
+          score: bestScore,
+          level: S.level,
+          waveCount: S.waveCount,
+          basesCaptured: S.stats.basesCaptured || 0,
+          enemiesKilled: S.stats.enemiesKilled || 0
+        }
+      };
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(msgPayload, "*");
+        }
+      } catch (e) {}
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(msgPayload, "*");
+        }
+      } catch (e) {}
+
+      // Opsional: jika Firebase SDK / bridge tersedia langsung di konteks ini
+      try {
+        const db = window.zanvoraDb || window.db || null;
+        const auth = window.zanvoraAuth || window.auth || null;
+        const user = auth?.currentUser;
+        if (db && user && typeof db.ref === "function") {
+          const ref = db.ref(`leaderboards/${PORTAL_GAME_ID}/${user.uid}`);
+          ref.get().then((snap) => {
+            const remoteScore = Number(snap?.val()?.score || 0);
+            if (bestScore > remoteScore) {
+              ref.set({
+                name: String(user.displayName || "Player").slice(0, 40),
+                score: bestScore
+              }).catch(() => {});
+            }
+          }).catch(() => {});
+        }
+      } catch (e) {}
+
+      return bestScore;
+    }
 
     function syncColonyCountsSnapshot() {
       if (!Array.isArray(ants) || ants.length === 0) return;
@@ -586,7 +679,8 @@
       try {
         syncColonyCountsSnapshot();
         localStorage.setItem(SAVE_KEY, JSON.stringify(S));
-        if (!silent) showToast("Progres tersimpan!");
+        syncAntKingdomLeaderboard(!silent);
+        if (!silent) showToast("Progres & skor leaderboard tersimpan!");
       } catch (e) {}
     }
 
@@ -609,6 +703,7 @@
 
     function returnToZanvoraPortal() {
       saveState(true);
+      const bestScore = syncAntKingdomLeaderboard(true);
       const payload = {
         source: "ZANVORA_GAME",
         type: "back_to_portal",
@@ -616,10 +711,12 @@
         gameId: PORTAL_GAME_ID,
         game: PORTAL_GAME_ID,
         folder: PORTAL_GAME_FOLDER,
+        score: bestScore,
         payload: {
           level: S.level,
           food: Math.floor(S.food),
-          waveCount: S.waveCount
+          waveCount: S.waveCount,
+          score: bestScore
         }
       };
 
@@ -792,6 +889,7 @@
           if (S.baseHp[fk] <= 0) {
             S.baseHp[fk] = 0; S.baseCaptured[fk] = true;
             S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+            syncAntKingdomLeaderboard(true);
             pushLog(`🚩 Markas Semut ${FACTIONS[fk].name} DIREBUT!`);
             showToast(`🚩 Markas ${FACTIONS[fk].name} Direbut! +180🍯 +40🧬`);
             beep(900, 0.25, "triangle");
@@ -928,6 +1026,7 @@
       for (let i = 0; i < 20; i++) floodBubbles.push({ x: nestX + (Math.random() - 0.5) * 320, y: groundY + 75 + Math.random() * 75, r: 1.5 + Math.random() * 2.5, phase: Math.random() * Math.PI * 2 });
     }
     initEntities();
+    syncAntKingdomLeaderboard(true);
     pushLog(`👑 Koloni siap • 4 Kerajaan Rival (${S.difficulty.toUpperCase()})`);
 
     function syncBaseNavUI() {
@@ -1236,6 +1335,7 @@
         ? allHistory
         : allHistory.filter(item => item.faction === raidHistoryFilter);
       const capturedTotal = RIVAL_KEYS.filter(k => !!S.baseCaptured[k]).length;
+      const bestScore = syncAntKingdomLeaderboard(false);
 
       const filterButtonsHtml = RIVAL_FILTERS.map(f => {
         const activeCls = raidHistoryFilter === f.key ? "active" : "";
@@ -1265,6 +1365,10 @@
       wrap.innerHTML = `
         <div class="stat-grid">
           <div class="stat-box">
+            <div class="stat-val">${bestScore}</div>
+            <div class="stat-lbl">🏅 Skor Leaderboard Terbaik</div>
+          </div>
+          <div class="stat-box">
             <div class="stat-val">${S.stats.enemiesKilled || 0}</div>
             <div class="stat-lbl">⚔️ Musuh Rival Dikalahkan</div>
           </div>
@@ -1283,10 +1387,6 @@
           <div class="stat-box">
             <div class="stat-val">${S.stats.foodCollected || 0}🍯</div>
             <div class="stat-lbl">🍯 Pangan Terkumpul</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val">${S.stats.feasts || 0}🍰</div>
-            <div class="stat-lbl">🍰 Pesta Manisan Diraih</div>
           </div>
         </div>
         <div class="section-tag">
@@ -1499,6 +1599,7 @@
       document.getElementById("uiQueenHp").textContent = Math.max(0, Math.floor(S.queenHp));
       document.getElementById("uiPop").textContent = ants.filter(a => a.faction === "black").length;
       document.getElementById("uiLv").textContent = S.level;
+      document.getElementById("uiScore").textContent = Math.max(getBestLeaderboardScore(), computeAntKingdomScore());
       document.getElementById("uiSeason").textContent = `${SEASONS[S.seasonIndex].label}${S.flooded ? " 🌊" : ""}${tremorTimer > 0 ? " 🌍" : ""}`;
       document.getElementById("btnDrainFlood").style.display = S.flooded ? "inline-flex" : "none";
       const h = Math.floor(S.timeHours) % 24;
@@ -1725,6 +1826,7 @@
       bosses = bosses.filter(b => {
         if (b.hp <= 0) {
           S.food += 80; S.protein += 25; S.stats.bossesKilled++;
+          syncAntKingdomLeaderboard(true);
           addFloat(b.x, b.y - 20, "+80🍯 +25🧬!", "#fde047");
           pushLog(`🏆 ${b.name} dikalahkan!`);
           spawnFood(b.x, 60); beep(800, 0.16, "triangle");
@@ -1772,6 +1874,7 @@
             if (S.baseHp[s.baseKey] <= 0) {
               S.baseHp[s.baseKey] = 0; S.baseCaptured[s.baseKey] = true;
               S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+              syncAntKingdomLeaderboard(true);
               pushLog(`🚩 Markas Semut ${FACTIONS[s.baseKey].name} DIREBUT!`);
               showToast(`🚩 Markas ${FACTIONS[s.baseKey].name} Direbut! +180🍯 +40🧬`);
               beep(900, 0.25, "triangle");
@@ -1847,7 +1950,12 @@
         if (a.faction !== "black" && a.y > groundY + 40 && Math.hypot(a.x - nestX, a.y - (groundY + 116)) < 45 && a.atkCd <= 0) {
           S.queenHp -= a.dmg; a.atkCd = 0.8;
           addFloat(nestX, groundY + 95, `👑 -${a.dmg}`, "#f87171");
-          if (S.queenHp <= 0) { isGameOver = true; document.getElementById("gameOverOverlay").classList.add("show"); return; }
+          if (S.queenHp <= 0) {
+            isGameOver = true;
+            syncAntKingdomLeaderboard(true);
+            document.getElementById("gameOverOverlay").classList.add("show");
+            return;
+          }
           continue;
         }
 
@@ -1895,6 +2003,7 @@
             if (S.baseHp[baseTarget] <= 0) {
               S.baseHp[baseTarget] = 0; S.baseCaptured[baseTarget] = true;
               S.food += 180; S.protein += 40; S.stats.basesCaptured++;
+              syncAntKingdomLeaderboard(true);
               pushLog(`🚩 Markas Semut ${FACTIONS[baseTarget].name} DIREBUT!`);
               showToast(`🚩 Markas ${FACTIONS[baseTarget].name} Direbut! +180🍯 +40🧬`);
               beep(900, 0.25, "triangle");
