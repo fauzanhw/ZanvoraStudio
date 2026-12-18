@@ -1036,6 +1036,8 @@
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      setPersistence,
+      browserLocalPersistence,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -1086,11 +1088,11 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': """,
-        "'": "'"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
       }[c]));
     }
 
@@ -1168,27 +1170,46 @@
     async function loginGoogle() {
       if (isLoggingIn) return;
       if (!isConfigured || !auth || !provider) {
-        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi atau gagal inisialisasi.");
+        window.zanvoraShowToast?.("Firebase belum siap. Periksa konfigurasi dan koneksi internet.");
         return;
       }
+
       isLoggingIn = true;
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      // Popup sering diblokir oleh browser Android / in-app browser.
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || window.matchMedia("(max-width: 700px)").matches;
+
       try {
-        provider.setCustomParameters({ prompt: "select_account" });
-        const result = await signInWithPopup(auth, provider);
-        window.zanvoraShowToast?.(`Login berhasil: ${result.user.displayName || "Pemain Google"}`);
+        if (isMobile) {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        await signInWithPopup(auth, provider);
       } catch (err) {
         const code = err?.code || "unknown";
-        const msg = err?.message || "";
-        console.error("Google Popup Error:", err);
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          window.zanvoraShowToast?.(`Popup diblokir [${code}], mengalihkan ke redirect...`);
-          await signInWithRedirect(auth, provider);
+        console.error("Google Sign-In Error:", err);
+
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/cancelled-popup-request"
+        ) {
+          try {
+            window.zanvoraShowToast?.("Melanjutkan login Google...");
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Google Redirect Error:", redirectErr);
+            window.zanvoraShowToast?.(`Login gagal [${redirectErr?.code || "redirect"}]: ${redirectErr?.message || "Coba buka melalui Chrome."}`);
+          }
         } else if (code === "auth/unauthorized-domain") {
-          window.zanvoraShowToast?.("Domain belum terdaftar di Firebase Authorized domains.");
+          window.zanvoraShowToast?.("Domain website belum ditambahkan ke Firebase Authentication > Settings > Authorized domains.");
         } else if (code === "auth/popup-closed-by-user") {
           window.zanvoraShowToast?.("Login Google dibatalkan.");
         } else {
-          window.zanvoraShowToast?.(`Login gagal [${code}]: ${msg}`);
+          window.zanvoraShowToast?.(`Login gagal [${code}]: ${err?.message || "Periksa pengaturan Firebase."}`);
         }
       } finally {
         isLoggingIn = false;
@@ -1245,8 +1266,9 @@
 
       try {
         const snap = await get(scoreRef);
-        const prevScore = snap.exists() ? Number(snap.val()?.score || 0) : 0;
-        const bestScore = Math.max(0, prevScore, Math.round(numericScore));
+        const oldValue = snap.exists() ? snap.val() : null;
+        const prevScore = Number(oldValue?.score ?? oldValue ?? 0);
+        const bestScore = Math.max(0, Number.isFinite(prevScore) ? prevScore : 0, Math.round(numericScore));
 
         await set(scoreRef, {
           name: safeName,
@@ -1272,11 +1294,19 @@
     renderLeaderboardTable();
 
     if (isConfigured) {
+      (async () => {
       try {
         const app = initializeApp(cfg);
         auth = getAuth(app);
         db = getDatabase(app);
         provider = new GoogleAuthProvider();
+
+        // Simpan sesi login di browser agar pengguna tidak perlu login berulang.
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (persistenceError) {
+          console.warn("Firebase persistence fallback:", persistenceError);
+        }
 
         getRedirectResult(auth)
           .then((res) => {
@@ -1312,6 +1342,7 @@
         renderLeaderboardTable(msg);
         window.zanvoraShowToast?.(msg);
       }
+      })();
     }
   </script>
 
