@@ -363,7 +363,6 @@
 
   <script>
     (function () {
-      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
       const firebaseConfig = {
         apiKey: "AIzaSyC43H1HHCDf7nNbMCKq0mRLgaXzrJq-Ack",
         authDomain: "zanvora-studio.firebaseapp.com",
@@ -378,7 +377,7 @@
       window.firebaseConfig = firebaseConfig;
       window.ZANVORA_FIREBASE_CONFIG = FIREBASE_CONFIG;
 
-      const GAMES_DIR = "./Games";
+      const GAMES_DIR = "./games";
 
       const STAR_OUTLINE_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
       const STAR_FILLED_SVG = '<svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3.5z"/></svg>';
@@ -419,7 +418,7 @@
             "Efek partikel gelembung sabun dan uap 3D pada mesin aktif.",
             "Riwayat transaksi masuk/keluar dan log aktivitas harian di HP Bos."
           ],
-          playUrl: `${GAMES_DIR}/LaundryKu/index.html`
+          playUrl: `${GAMES_DIR}/laundryku/index.html`
         },
         "antkingdom": {
           title: "Ant Kingdom",
@@ -492,7 +491,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add("open");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 4200);
+        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 4500);
       }
       window.zanvoraShowToast = showToast;
 
@@ -690,9 +689,9 @@
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w * (0.26 + arcT * 0.48), h * (0.52 - Math.sin(arcT * Math.PI) * 0.22), 5, 0, Math.PI * 2); ctx.fill();
       }
 
-      function drawKitchenScene(ctx, w, h) {
+      function drawKitchenScene(ctx, w, h, t) {
         ctx.fillStyle = "#361e14"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.arc(w * 0.52, h * 0.56, Math.min(w, h) * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.arc(w * 0.52 + Math.sin(t) * 4, h * 0.56, Math.min(w, h) * 0.16, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawRealisticScene(ctx, w, h, t, info) {
@@ -821,8 +820,9 @@
 
       function getRecentMap() { return readJson(RECENT_KEY, {}); }
       function setRecent(gameId, statusText) {
+        const key = String(gameId || "").toLowerCase();
         const map = getRecentMap();
-        map[gameId] = { statusText, updatedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) };
+        map[key] = { statusText, updatedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) };
         writeJson(RECENT_KEY, map);
         renderRecentBadges();
       }
@@ -856,7 +856,8 @@
       function renderRecentBadges() {
         const map = getRecentMap();
         document.querySelectorAll("[data-recent-for]").forEach((el) => {
-          const item = map[el.getAttribute("data-recent-for")];
+          const key = el.getAttribute("data-recent-for");
+          const item = map[key] || map[key.toLowerCase()];
           if (item && item.statusText) {
             el.hidden = false;
             el.textContent = `Aktivitas: ${item.statusText} (${item.updatedAt})`;
@@ -926,10 +927,13 @@
           if (!res.ok) return;
           const data = await res.json();
           if (!data || typeof data !== "object") return;
-          Object.keys(data).forEach((id) => {
-            if (!GAME_DETAILS[id] || typeof data[id] !== "object") return;
-            if (typeof data[id].playUrl === "string" && data[id].playUrl.trim()) GAME_DETAILS[id].playUrl = data[id].playUrl.trim();
-            if (data[id].status === "available") {
+          Object.keys(data).forEach((rawId) => {
+            const id = String(rawId).toLowerCase();
+            if (!GAME_DETAILS[id] || typeof data[rawId] !== "object") return;
+            if (typeof data[rawId].playUrl === "string" && data[rawId].playUrl.trim()) {
+              GAME_DETAILS[id].playUrl = data[rawId].playUrl.trim().replace(/\/Games\//i, "/games/");
+            }
+            if (data[rawId].status === "available") {
               GAME_DETAILS[id].status = "available";
               GAME_DETAILS[id].badge = "AVAILABLE";
               const card = document.querySelector(`.game[data-id="${id}"]`);
@@ -941,9 +945,10 @@
       }
 
       function handleBackToPortalMessage(msg) {
-        const gameId = msg.gameId || msg.game || "LaundryKu";
+        const rawGameId = String(msg.gameId || msg.game || "laundryku");
+        const gameId = rawGameId.toLowerCase();
         const payload = (msg.payload && typeof msg.payload === "object") ? msg.payload : msg;
-        if (gameId === "LaundryKu") {
+        if (gameId === "laundryku") {
           const day = Number(payload.day), money = Number(payload.money);
           const parts = ["Kembali ke studio"];
           if (!Number.isNaN(day) && day > 0) parts.push(`Hari ${day}`);
@@ -964,7 +969,7 @@
         const isStudioGameMessage = msg.source === "ZANVORA_GAME";
         const isDirectBackMessage = msg.type === "back_to_portal" && (msg.game || msg.gameId);
         if (!isStudioGameMessage && !isDirectBackMessage) return;
-        const gameId = msg.gameId || msg.game;
+        const gameId = String(msg.gameId || msg.game || "").toLowerCase();
         if (!gameId) return;
 
         if (msg.type === "game_loaded") setRecent(gameId, "Baru dibuka");
@@ -997,11 +1002,12 @@
 
       window.addEventListener("error", (ev) => {
         const msg = ev?.message || "JS Error";
-        window.zanvoraShowToast?.(`Error: ${msg}`);
+        if (msg.includes("ResizeObserver")) return;
+        console.error("Global error:", ev?.error || msg);
       });
       window.addEventListener("unhandledrejection", (ev) => {
         const reason = ev?.reason?.code || ev?.reason?.message || String(ev?.reason || "Promise Error");
-        window.zanvoraShowToast?.(`Auth/Async Error: ${reason}`);
+        console.error("Unhandled rejection:", ev?.reason || reason);
       });
 
       document.addEventListener("click", (e) => {
@@ -1022,7 +1028,6 @@
     })();
   </script>
 
-  <!-- Firebase Google Auth + Multi-Game Leaderboard (Guest Blocked from Ranking) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -1042,7 +1047,6 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = window.firebaseConfig || window.ZANVORA_FIREBASE_CONFIG || {
       apiKey: "AIzaSyC43H1HHCDf7nNbMCKq0mRLgaXzrJq-Ack",
       authDomain: "zanvora-studio.firebaseapp.com",
@@ -1073,6 +1077,7 @@
     let activeTab = "global";
     let leaderboardCache = {};
     let auth = null, db = null, provider = null;
+    let isLoggingIn = false;
 
     const TAB_ITEMS = [
       { id: "global", label: "Global (Semua Game)" },
@@ -1081,13 +1086,14 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&",
+        "<": "<",
+        ">": ">",
+        '"': """,
+        "'": "'"
       }[c]));
     }
+
     function renderTabs() {
       lbTabs.innerHTML = "";
       TAB_ITEMS.forEach((t) => {
@@ -1159,30 +1165,33 @@
       }).join("");
     }
 
-    const isMobileDevice = () =>
-      (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) ||
-      (navigator.maxTouchPoints || 0) > 0;
-
     async function loginGoogle() {
+      if (isLoggingIn) return;
       if (!isConfigured || !auth || !provider) {
         window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi atau gagal inisialisasi.");
         return;
       }
+      isLoggingIn = true;
       try {
-        await signInWithPopup(auth, provider);
-        window.zanvoraShowToast?.("Berhasil login dengan Google.");
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await signInWithPopup(auth, provider);
+        window.zanvoraShowToast?.(`Login berhasil: ${result.user.displayName || "Pemain Google"}`);
       } catch (err) {
-        const code = err?.code || "";
+        const code = err?.code || "unknown";
+        const msg = err?.message || "";
+        console.error("Google Popup Error:", err);
         if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          window.zanvoraShowToast?.("Popup diblokir, mengalihkan ke halaman Login Google...");
+          window.zanvoraShowToast?.(`Popup diblokir [${code}], mengalihkan ke redirect...`);
           await signInWithRedirect(auth, provider);
         } else if (code === "auth/unauthorized-domain") {
           window.zanvoraShowToast?.("Domain belum terdaftar di Firebase Authorized domains.");
         } else if (code === "auth/popup-closed-by-user") {
           window.zanvoraShowToast?.("Login Google dibatalkan.");
         } else {
-          window.zanvoraShowToast?.(`Login gagal: ${code || err?.message || "unknown"}`);
+          window.zanvoraShowToast?.(`Login gagal [${code}]: ${msg}`);
         }
+      } finally {
+        isLoggingIn = false;
       }
     }
     window.zanvoraLoginGoogle = loginGoogle;
@@ -1216,12 +1225,14 @@
         lbBtn.onclick = loginGoogle;
       }
     }
-window.zanvoraSubmitScore = async function (gameId, score) {
+
+    window.zanvoraSubmitScore = async function (gameId, score) {
+      const normalizedId = String(gameId || "").toLowerCase();
       if (!currentUser) {
         window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
         return { ok: false, reason: "guest" };
       }
-      if (!isConfigured || !db || !gameDetails[gameId]) {
+      if (!isConfigured || !db || !gameDetails[normalizedId]) {
         return { ok: false, reason: "unconfigured" };
       }
       const numericScore = Number(score);
@@ -1230,7 +1241,7 @@ window.zanvoraSubmitScore = async function (gameId, score) {
       }
 
       const safeName = String(currentUser.displayName || "Pemain Google").trim() || "Pemain Google";
-      const scoreRef = ref(db, `leaderboards/${gameId}/${currentUser.uid}`);
+      const scoreRef = ref(db, `leaderboards/${normalizedId}/${currentUser.uid}`);
 
       try {
         const snap = await get(scoreRef);
@@ -1243,7 +1254,7 @@ window.zanvoraSubmitScore = async function (gameId, score) {
           score: bestScore,
           updatedAt: Date.now()
         });
-        window.zanvoraShowToast?.(`Skor ${gameDetails[gameId].title} tersimpan ke peringkat.`);
+        window.zanvoraShowToast?.(`Skor ${gameDetails[normalizedId].title} tersimpan ke peringkat.`);
         return { ok: true, score: bestScore };
       } catch (err) {
         const msg = err?.code || err?.message || "permission_denied";
@@ -1267,9 +1278,18 @@ window.zanvoraSubmitScore = async function (gameId, score) {
         db = getDatabase(app);
         provider = new GoogleAuthProvider();
 
-        getRedirectResult(auth).catch((err) => {
-          if (err?.code) window.zanvoraShowToast?.(`Error redirect login: ${err.code}`);
-        });
+        getRedirectResult(auth)
+          .then((res) => {
+            if (res?.user) {
+              window.zanvoraShowToast?.(`Redirect sukses: ${res.user.displayName || "Pemain Google"}`);
+            }
+          })
+          .catch((err) => {
+            if (err?.code) {
+              console.error("Google Redirect Error:", err);
+              window.zanvoraShowToast?.(`Redirect gagal [${err.code}]: ${err.message || ""}`);
+            }
+          });
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
@@ -1295,7 +1315,6 @@ window.zanvoraSubmitScore = async function (gameId, score) {
     }
   </script>
 
-  <!-- Crisp Live Chat Widget -->
   <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="ce661b66-bfce-4784-b83b-656712481fae";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </body>
 </html>
