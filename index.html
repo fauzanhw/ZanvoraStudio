@@ -33,11 +33,25 @@
     .nav-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
     nav { display: flex; gap: 20px; color: var(--muted); font-size: 14px; }
     nav a:hover { color: white; }
-    .auth-box { display: flex; align-items: center; gap: 10px; }
-    .auth-user { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #ffffff0c; font-size: 12px; color: var(--text); }
-    .auth-user img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
-    .btn-auth { padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #4bbfff66; background: linear-gradient(100deg,#65e0ff,#5997ff); color: #051120; font-family: inherit; }
+    .auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .auth-user { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: #ffffff0c; font-size: 12px; color: var(--text); }
+    .auth-user img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
+    .auth-user-meta { display: flex; flex-direction: column; line-height: 1.15; }
+    .auth-user-name-row { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .auth-user-handle { font-size: 10px; color: #8edfff; font-weight: 600; }
+    .btn-auth { padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #4bbfff66; background: linear-gradient(100deg,#65e0ff,#5997ff); color: #051120; font-family: inherit; transition: .18s; }
+    .btn-auth:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-auth.secondary { background: #ffffff0a; color: var(--text); border-color: var(--line); }
+
+    /* Badges */
+    .z-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 850; letter-spacing: .04em; border: 1px solid #4bbfff55; background: #0d2744; color: #9fe5ff; white-space: nowrap; vertical-align: middle; }
+    .z-badge-mark { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 4px; font-size: 8.5px; font-weight: 1000; font-style: italic; color: #051120; background: linear-gradient(135deg,#71dcff,#9b5cff); }
+    .z-badge.b-og { background: linear-gradient(135deg, rgba(56,200,255,.22), rgba(155,92,255,.26)); border-color: #67d4ff88; color: #e4f7ff; }
+    .z-badge.b-pro { background: rgba(255,208,66,.16); border-color: #ffd04288; color: #ffe284; }
+    .z-badge.b-champ { background: linear-gradient(135deg, rgba(255,208,66,.28), rgba(255,130,66,.24)); border-color: #ffb84d99; color: #fff0b8; }
+    .z-badge.b-laundry { background: rgba(80,230,177,.16); border-color: #50e6b188; color: #8cf5cf; }
+    .z-badge.b-ant { background: rgba(255,115,96,.18); border-color: #ff736088; color: #ffb4a8; }
+    .z-badge.b-speed { background: rgba(113,150,255,.2); border-color: #7196ff88; color: #cad8ff; }
 
     .hero { padding: 88px 0 70px; text-align: center; position: relative; overflow: hidden; }
     .eyebrow { display: inline-flex; gap: 9px; align-items: center; padding: 8px 13px; border: 1px solid #47bfff55; border-radius: 99px; color: #9fe5ff; background: #0c2340a8; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
@@ -101,8 +115,11 @@
     table.lb-table { width:100%; border-collapse:collapse; font-size:13.5px; }
     table.lb-table th, table.lb-table td { padding:11px 12px; text-align:left; border-bottom:1px solid var(--line); }
     table.lb-table th { color:var(--cyan); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
-    .lb-player { display:flex; align-items:center; gap:10px; font-weight:700; }
-    .lb-avatar { width:26px; height:26px; border-radius:50%; object-fit:cover; background:#1c3760; }
+    .lb-player { display:flex; align-items:center; gap:10px; }
+    .lb-player-info { display:flex; flex-direction:column; gap:2px; }
+    .lb-player-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; }
+    .lb-handle { font-size:11px; color:#8edfff; font-weight:600; }
+    .lb-avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; background:#1c3760; flex:none; }
     .lb-score { font-weight:900; color:#7cf2be; text-align:right; }
     .lb-empty { text-align:center; color:var(--muted); padding:24px 12px; }
 
@@ -122,6 +139,7 @@
     .modal-backdrop { position:fixed; inset:0; z-index:50; background:rgba(4,8,19,.8); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; }
     .modal-backdrop.open { display:flex; }
     .modal-panel { width:min(620px,100%); max-height:90vh; overflow-y:auto; border:1px solid #4bbfff55; border-radius:20px; background:linear-gradient(145deg,#121d35,#0a1122); padding:24px; position:relative; box-shadow:0 24px 60px rgba(0,0,0,.65); }
+    .modal-panel.profile-panel { width:min(480px,100%); }
     .modal-close { position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:#ffffff0d; color:var(--text); cursor:pointer; display:grid; place-items:center; }
     .modal-head { display:flex; align-items:center; gap:14px; padding-right:40px; margin-top:10px; }
     .modal-visual { width:112px; height:68px; flex:none; border-radius:14px; border:1px solid #4bbfff55; background:#070d1a; overflow:hidden; position:relative; }
@@ -139,6 +157,20 @@
     .modal-foot { margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
     .modal-foot .btn { flex:1 1 auto; padding:11px 16px; font-size:13px; }
 
+    /* Profile Form */
+    .profile-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .profile-field label { font-size:12px; font-weight:700; color:#d7e2f8; }
+    .profile-field input { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#081020; color:var(--text); font:inherit; font-size:13.5px; outline:none; }
+    .profile-field input:focus { border-color:var(--cyan); }
+    .profile-field small { font-size:11px; color:var(--muted); }
+    .badge-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .badge-opt { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:11px; border:1px solid var(--line); background:#0b1326cc; color:var(--text); cursor:pointer; text-align:left; font:inherit; transition:.15s; }
+    .badge-opt:hover { border-color:#4bbfff66; }
+    .badge-opt.active { border-color:var(--cyan); background:#102b4d; box-shadow:0 0 0 1px rgba(56,200,255,.35) inset; }
+    .badge-opt-desc { font-size:10.5px; color:var(--muted); display:block; margin-top:2px; }
+    .profile-preview { display:flex; align-items:center; gap:10px; padding:12px; border-radius:12px; border:1px dashed #4bbfff44; background:#091427; margin-top:6px; }
+    .profile-preview img { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#1c3760; }
+
     .toast { position:fixed; right:18px; bottom:18px; z-index:80; max-width:340px; padding:12px 15px; border-radius:12px; border:1px solid #4bbfff66; background:#0d1a30f2; color:#eef5ff; font-size:13px; box-shadow:0 14px 36px rgba(0,0,0,.5); display:none; }
     .toast.open { display:block; }
 
@@ -154,7 +186,7 @@
     @media(max-width:520px) {
       .game-tools { align-items:stretch; }
       .search-box { width:100%; }
-      .ctrl-grid { grid-template-columns:1fr; }
+      .ctrl-grid, .badge-grid { grid-template-columns:1fr; }
     }
     @media(max-width:700px) {
       .wrap { width:min(100% - 28px,1120px); }
@@ -232,11 +264,11 @@
     <section class="wrap" id="leaderboard">
       <div class="section-head">
         <div><div class="kicker">GOOGLE VERIFIED RANKING</div><h2>Peringkat Semua Game</h2></div>
-        <p>Hanya pemain yang login Google yang masuk peringkat.</p>
+        <p>Hanya pemain yang login Google yang masuk peringkat & dapat mengatur profil.</p>
       </div>
       <div class="lb-card">
         <div class="lb-banner guest" id="lbAuthBanner">
-          <span id="lbBannerText">Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.</span>
+          <span id="lbBannerText">Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi tidak dapat mengatur username/badge maupun masuk peringkat. Login Google untuk membuka Profil & Papan Peringkat.</span>
           <button class="btn-auth" type="button" id="lbLoginBtn">Login Google</button>
         </div>
         <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="Kategori peringkat"></div>
@@ -296,6 +328,7 @@
     </div>
   </footer>
 
+  <!-- Modal Detail Game -->
   <div class="modal-backdrop" id="gameModal" aria-hidden="true">
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
       <button class="modal-close" type="button" id="mClose" aria-label="Tutup">
@@ -348,6 +381,50 @@
         <button class="btn btn-ghost" type="button" id="mFollowBtn"></button>
         <button class="btn btn-ghost" type="button" id="mBackBtn">Kembali</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Profil (Khusus Login Google) -->
+  <div class="modal-backdrop" id="profileModal" aria-hidden="true">
+    <div class="modal-panel profile-panel" role="dialog" aria-modal="true" aria-labelledby="pModalTitle">
+      <button class="modal-close" type="button" id="pClose" aria-label="Tutup">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="tag">PROFIL ZANVORA</span>
+      <h3 id="pModalTitle" style="margin:10px 0 4px;">Edit Profil Pemain</h3>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:12.5px;">Tampil di pojok kanan atas & papan peringkat semua game.</p>
+
+      <form id="profileForm">
+        <div class="profile-field">
+          <label for="pDisplayName">Nama Pemain</label>
+          <input id="pDisplayName" type="text" maxlength="28" placeholder="Contoh: Fauzan Pratama" required>
+        </div>
+        <div class="profile-field">
+          <label for="pUsername">Username (@)</label>
+          <input id="pUsername" type="text" maxlength="20" placeholder="contoh: fauzan_zv" autocomplete="off" required>
+          <small>Huruf kecil, angka, garis bawah (_) atau titik (.). 3–20 karakter.</small>
+        </div>
+        <div class="profile-field">
+          <label>Pilih Badge</label>
+          <div class="badge-grid" id="pBadgeGrid"></div>
+        </div>
+
+        <div class="profile-preview">
+          <img id="pPreviewAvatar" src="" alt="" referrerpolicy="no-referrer">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong id="pPreviewName" style="font-size:13.5px;">Pemain</strong>
+              <span id="pPreviewBadge"></span>
+            </div>
+            <div id="pPreviewHandle" style="font-size:11px;color:#8edfff;">@player</div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button class="btn btn-primary" type="submit" id="pSaveBtn">SIMPAN PROFIL</button>
+          <button class="btn btn-ghost" type="button" id="pCancelBtn">Batal</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -573,7 +650,6 @@
       }
 
       function drawTrackScene(ctx, w, h, t) {
-        // Sky atmosphere
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
         sky.addColorStop(0, "#0b1a36");
         sky.addColorStop(0.38, "#1b4378");
@@ -582,7 +658,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // Soft glowing sun & lens flare
         const sx = w * 0.76, sy = h * 0.2;
         const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, h * 0.45);
         halo.addColorStop(0, "rgba(255,250,220,0.95)");
@@ -592,7 +667,6 @@
         ctx.fillStyle = halo;
         ctx.fillRect(0, 0, w, h);
 
-        // Distant layered clouds
         ctx.fillStyle = "rgba(255,255,255,0.16)";
         for (let i = 0; i < 4; i++) {
           const cx = ((i * w * 0.34 + t * (6 + i * 2)) % (w + 140)) - 70;
@@ -603,7 +677,6 @@
           ctx.fill();
         }
 
-        // Far mountain silhouette & mist
         ctx.fillStyle = "#1a3350";
         ctx.beginPath();
         ctx.moveTo(0, h * 0.62);
@@ -622,12 +695,10 @@
         ctx.fillStyle = mist;
         ctx.fillRect(0, h * 0.48, w, h * 0.24);
 
-        // Elevated metallic sky-track with perspective rails
         const sway = Math.sin(t * 0.65) * w * 0.018;
         const txL = w * 0.39 + sway, txR = w * 0.61 + sway, ty = h * 0.47;
         const bxL = w * 0.05, bxR = w * 0.95;
 
-        // Track underside shadow
         ctx.fillStyle = "rgba(4,9,18,0.45)";
         ctx.beginPath();
         ctx.moveTo(txL - 4, ty + 8); ctx.lineTo(txR + 4, ty + 8);
@@ -644,7 +715,6 @@
         ctx.lineTo(bxR, h); ctx.lineTo(bxL, h);
         ctx.closePath(); ctx.fill();
 
-        // Moving perspective segments (gives real speed feel)
         const segCount = 9;
         for (let i = 0; i < segCount; i++) {
           const p = ((i + (t * 1.65) % 1) / segCount);
@@ -657,7 +727,6 @@
           ctx.moveTo(lX, py); ctx.lineTo(rX, py);
           ctx.stroke();
 
-          // Cyan LED guide strips on edges
           ctx.strokeStyle = `rgba(56,200,255,${0.35 + p * 0.5})`;
           ctx.lineWidth = 1.2 + p * 1.8;
           ctx.beginPath();
@@ -666,7 +735,6 @@
           ctx.stroke();
         }
 
-        // Steel side guardrails
         ctx.strokeStyle = "#b8cde6";
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -674,19 +742,16 @@
         ctx.moveTo(txR, ty); ctx.lineTo(bxR, h);
         ctx.stroke();
 
-        // Hero metallic sphere with contact shadow & sky reflection
         const ballX = w * 0.5 + Math.sin(t * 1.15) * (w * 0.085);
         const ballBounce = Math.abs(Math.sin(t * 2.3)) * 5;
         const ballY = h * 0.72 - ballBounce;
         const ballR = Math.min(w, h) * 0.145;
 
-        // Ground shadow
         ctx.fillStyle = "rgba(0,0,0,0.52)";
         ctx.beginPath();
         ctx.ellipse(ballX, h * 0.72 + ballR * 0.88, ballR * (1.05 - ballBounce * 0.03), ballR * 0.28, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sphere clipping & chrome reflection
         ctx.save();
         ctx.beginPath();
         ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
@@ -700,7 +765,6 @@
         ctx.fillStyle = chrome;
         ctx.fillRect(ballX - ballR, ballY - ballR, ballR * 2, ballR * 2);
 
-        // Rotating meridian stripe for realistic rolling
         const stripeX = ballX + Math.sin(t * 2.4) * ballR * 0.7;
         ctx.strokeStyle = "rgba(80,220,255,0.45)";
         ctx.lineWidth = ballR * 0.16;
@@ -708,18 +772,15 @@
         ctx.ellipse(stripeX, ballY, ballR * 0.28, ballR * 1.15, 0.2, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Horizon reflection band inside metal
         ctx.fillStyle = "rgba(255,245,215,0.22)";
         ctx.fillRect(ballX - ballR, ballY - 2, ballR * 2, 5);
 
-        // Crisp specular highlight
         ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.beginPath();
         ctx.ellipse(ballX - ballR * 0.36, ballY - ballR * 0.38, ballR * 0.3, ballR * 0.14, -0.58, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Subtle rim glow around chrome ball
         ctx.strokeStyle = "rgba(130,220,255,0.55)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -728,14 +789,12 @@
       }
 
       function drawLaundryScene(ctx, w, h, t) {
-        // Warm realistic laundromat wall & glossy tiled floor
         const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
         wallGrad.addColorStop(0, "#1c2a3f");
         wallGrad.addColorStop(1, "#2f435e");
         ctx.fillStyle = wallGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle ceramic wall tile lines
         ctx.strokeStyle = "rgba(255,255,255,0.05)";
         ctx.lineWidth = 1;
         for (let x = 0; x < w; x += 28) {
@@ -745,7 +804,6 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
 
-        // Ceiling pendant warm light cone
         const lx = w * 0.5, ly = h * 0.03;
         const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly + h * 0.15, h * 0.75);
         glow.addColorStop(0, "rgba(255,244,214,0.34)");
@@ -754,7 +812,6 @@
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, w, h);
 
-        // Tiled reflective floor
         const floorY = h * 0.72;
         const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
         floorGrad.addColorStop(0, "#1e2938");
@@ -762,7 +819,6 @@
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, floorY, w, h - floorY);
 
-        // Perspective floor lines
         ctx.strokeStyle = "rgba(160,200,240,0.09)";
         for (let i = -3; i <= 5; i++) {
           ctx.beginPath();
@@ -771,7 +827,6 @@
           ctx.stroke();
         }
 
-        // Row of 3 photorealistic stainless front-load washers
         const cols = 3, gap = Math.max(8, w * 0.028);
         const totalW = w * 0.76, startX = (w - totalW) * 0.5;
         const unitW = (totalW - gap * (cols - 1)) / cols;
@@ -779,12 +834,9 @@
 
         for (let i = 0; i < cols; i++) {
           const x = startX + i * (unitW + gap);
-
-          // Machine floor reflection
           ctx.fillStyle = "rgba(90,170,255,0.08)";
           ctx.fillRect(x + 2, floorY, unitW - 4, h * 0.14);
 
-          // Stainless steel body gradient
           const bodyGrad = ctx.createLinearGradient(x, startY, x + unitW, startY + unitH);
           bodyGrad.addColorStop(0, "#d8e4f2");
           bodyGrad.addColorStop(0.45, "#9bb0c9");
@@ -796,12 +848,10 @@
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Top control panel fascia
           drawRoundedRect(ctx, x + 3, startY + 3, unitW - 6, unitH * 0.18, 4);
           ctx.fillStyle = "#162235";
           ctx.fill();
 
-          // Digital LED status dot & glowing bar
           ctx.fillStyle = i === 1 ? "#50e6b1" : "#38c8ff";
           ctx.fillRect(x + 8, startY + 8, unitW * 0.32, 4);
           ctx.beginPath();
@@ -809,7 +859,6 @@
           ctx.fillStyle = "#ffd042";
           ctx.fill();
 
-          // Chrome door ring & glass drum
           const cx = x + unitW * 0.5, cy = startY + unitH * 0.61;
           const dr = Math.min(unitW, unitH) * 0.31;
 
@@ -823,7 +872,6 @@
           ctx.save();
           ctx.beginPath(); ctx.arc(cx, cy, dr * 0.8, 0, Math.PI * 2); ctx.clip();
 
-          // Deep water background
           const water = ctx.createLinearGradient(cx, cy - dr, cx, cy + dr);
           water.addColorStop(0, "#0b2442");
           water.addColorStop(0.5, "#15578f");
@@ -831,7 +879,6 @@
           ctx.fillStyle = water;
           ctx.fillRect(cx - dr, cy - dr, dr * 2, dr * 2);
 
-          // Spinning colorful laundry & foam bubbles
           const speed = (i === 1 ? 3.2 : 2.1) * (i % 2 === 0 ? 1 : -1);
           const angle = t * speed + i * 1.9;
           const fabricColors = ["#ff7a9e", "#ffd45e", "#76f2c7"];
@@ -849,7 +896,6 @@
             ctx.fill();
           }
 
-          // Curved glass glare
           ctx.fillStyle = "rgba(255,255,255,0.34)";
           ctx.beginPath();
           ctx.ellipse(cx - dr * 0.26, cy - dr * 0.28, dr * 0.42, dr * 0.15, -0.55, 0, Math.PI * 2);
@@ -857,7 +903,6 @@
           ctx.restore();
         }
 
-        // Rising ambient soap steam particles
         for (let s = 0; s < 6; s++) {
           const prog = (t * 0.45 + s * 0.17) % 1;
           const sx = w * (0.22 + (s % 3) * 0.28) + Math.sin(t * 1.5 + s) * 8;
@@ -870,7 +915,6 @@
       }
 
       function drawColonyScene(ctx, w, h, t) {
-        // Organic cross-section earth strata (sky/grass top + rich layered soil)
         const grassH = h * 0.2;
         const skyGrad = ctx.createLinearGradient(0, 0, 0, grassH);
         skyGrad.addColorStop(0, "#1d3d35");
@@ -878,7 +922,6 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, grassH);
 
-        // Soil gradient strata
         const soilGrad = ctx.createLinearGradient(0, grassH, 0, h);
         soilGrad.addColorStop(0, "#5c3b22");
         soilGrad.addColorStop(0.45, "#3d2514");
@@ -886,7 +929,6 @@
         ctx.fillStyle = soilGrad;
         ctx.fillRect(0, grassH, w, h - grassH);
 
-        // Grass rim & blades
         ctx.fillStyle = "#5ea84f";
         ctx.fillRect(0, grassH - 3, w, 7);
         for (let gx = 4; gx < w; gx += 12) {
@@ -899,7 +941,6 @@
           ctx.stroke();
         }
 
-        // Pebbles & soil grain texture
         ctx.fillStyle = "rgba(255,220,180,0.08)";
         for (let i = 0; i < 22; i++) {
           const px = (i * 53) % w;
@@ -909,7 +950,6 @@
           ctx.fill();
         }
 
-        // Organic carved underground tunnel network
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         const drawTunnelPath = (width, color) => {
@@ -929,13 +969,11 @@
         drawTunnelPath(Math.max(24, h * 0.19), "#1f120a");
         drawTunnelPath(Math.max(18, h * 0.14), "#0d0704");
 
-        // Underground chamber with glowing water seepage & amber fungus/eggs
         ctx.fillStyle = "#0e0805";
         ctx.beginPath();
         ctx.ellipse(w * 0.52, h * 0.55, w * 0.12, h * 0.11, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eggs cluster
         for (let e = 0; e < 5; e++) {
           ctx.fillStyle = "#f2e7cb";
           ctx.beginPath();
@@ -943,7 +981,6 @@
           ctx.fill();
         }
 
-        // Animated water level inside lower chamber
         const floodY = h * (0.8 - Math.sin(t * 1.1) * 0.02);
         ctx.fillStyle = "rgba(56,184,255,0.42)";
         ctx.beginPath();
@@ -955,13 +992,11 @@
         ctx.ellipse(w * 0.45, floodY, w * 0.13, h * 0.032, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Detailed articulated moving ants carrying leaf fragments
         const drawAnt = (ax, ay, dir, bodyColor, carryLeaf) => {
           ctx.save();
           ctx.translate(ax, ay);
           ctx.scale(dir, 1);
 
-          // Tiny legs animated by t
           const legSwing = Math.sin(t * 14 + ax * 0.1) * 2.2;
           ctx.strokeStyle = bodyColor;
           ctx.lineWidth = 1.1;
@@ -972,13 +1007,11 @@
             ctx.stroke();
           }
 
-          // Abdomen, thorax, head
           ctx.fillStyle = bodyColor;
           ctx.beginPath(); ctx.ellipse(-6, 0, 4.6, 3.2, -0.1, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.ellipse(0, 0.2, 2.8, 2.1, 0, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.ellipse(5, -0.4, 2.8, 2.4, 0.1, 0, Math.PI * 2); ctx.fill();
 
-          // Specular dot on chitin
           ctx.fillStyle = "rgba(255,255,255,0.4)";
           ctx.beginPath(); ctx.arc(-6.5, -1, 1, 0, Math.PI * 2); ctx.fill();
 
@@ -1335,6 +1368,7 @@
       ref,
       set,
       get,
+      update,
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -1358,13 +1392,38 @@
       !String(cfg.databaseURL).includes("ISI_")
     );
 
+    const PROFILE_LOCAL_KEY = "zanvora_profile_cache_v1";
+
+    const BADGES = {
+      zanvora_og: { id: "zanvora_og", label: "Zanvora OG", desc: "Lencana logo resmi Z", cls: "b-og", zMark: true },
+      pro_player: { id: "pro_player", label: "Pro Player", desc: "Pemain kompetitif", cls: "b-pro", zMark: false },
+      champion:   { id: "champion",   label: "Champion",   desc: "Pemburu puncak skor", cls: "b-champ", zMark: false },
+      speedrun:   { id: "speedrun",   label: "Speedrunner",desc: "Cepat di Rolling Ball", cls: "b-speed", zMark: false },
+      laundry:    { id: "laundry",    label: "Laundry Boss",desc: "Juragan LaundryKu", cls: "b-laundry", zMark: false },
+      ant_cmd:    { id: "ant_cmd",    label: "Ant Cmdr",   desc: "Panglima Ant Kingdom", cls: "b-ant", zMark: false }
+    };
+
     const authBox = document.getElementById("authBox");
     const lbBanner = document.getElementById("lbAuthBanner");
     const lbBannerText = document.getElementById("lbBannerText");
     const lbTabs = document.getElementById("lbTabs");
     const lbBody = document.getElementById("lbBody");
 
+    const profileModal = document.getElementById("profileModal");
+    const pClose = document.getElementById("pClose");
+    const pCancelBtn = document.getElementById("pCancelBtn");
+    const profileForm = document.getElementById("profileForm");
+    const pDisplayName = document.getElementById("pDisplayName");
+    const pUsername = document.getElementById("pUsername");
+    const pBadgeGrid = document.getElementById("pBadgeGrid");
+    const pPreviewAvatar = document.getElementById("pPreviewAvatar");
+    const pPreviewName = document.getElementById("pPreviewName");
+    const pPreviewBadge = document.getElementById("pPreviewBadge");
+    const pPreviewHandle = document.getElementById("pPreviewHandle");
+
     let currentUser = null;
+    let currentProfile = null;
+    let selectedBadgeDraft = "zanvora_og";
     let activeTab = "global";
     let leaderboardCache = {};
     let auth = null, db = null, provider = null;
@@ -1384,6 +1443,207 @@
         "'": "&#39;"
       }[c]));
     }
+
+    function sanitizeUsername(raw) {
+      return String(raw || "")
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9._]/g, "")
+        .slice(0, 20);
+    }
+
+    function defaultUsernameFromUser(user) {
+      const base = (user?.email?.split("@")[0] || user?.displayName || "player");
+      const clean = sanitizeUsername(base);
+      return clean.length >= 3 ? clean : `player_${String(user?.uid || "zv").slice(0, 5).toLowerCase()}`;
+    }
+
+    function renderBadgeHtml(badgeId) {
+      const b = BADGES[badgeId] || BADGES.zanvora_og;
+      const mark = b.zMark ? `<span class="z-badge-mark" aria-hidden="true">Z</span>` : "";
+      return `<span class="z-badge ${b.cls}">${mark}<span>${escapeHtml(b.label)}</span></span>`;
+    }
+
+    function readProfileCache(uid) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}");
+        return uid && all[uid] ? all[uid] : null;
+      } catch { return null; }
+    }
+    function writeProfileCache(uid, profile) {
+      if (!uid || !profile) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}");
+        all[uid] = profile;
+        localStorage.setItem(PROFILE_LOCAL_KEY, JSON.stringify(all));
+      } catch {}
+    }
+
+    function getActiveProfile() {
+      if (!currentUser) return null;
+      return currentProfile || {
+        displayName: currentUser.displayName || "Pemain Google",
+        username: defaultUsernameFromUser(currentUser),
+        badge: "zanvora_og",
+        photoURL: currentUser.photoURL || ""
+      };
+    }
+
+    async function loadAndSyncProfile(user) {
+      if (!user) { currentProfile = null; updateAuthUI(); return; }
+      const cached = readProfileCache(user.uid);
+      currentProfile = {
+        displayName: cached?.displayName || user.displayName || "Pemain Google",
+        username: cached?.username || defaultUsernameFromUser(user),
+        badge: BADGES[cached?.badge] ? cached.badge : "zanvora_og",
+        photoURL: user.photoURL || ""
+      };
+      updateAuthUI();
+
+      if (!db) return;
+      try {
+        const userRef = ref(db, `users/${user.uid}`);
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          const remote = snap.val();
+          currentProfile = {
+            displayName: String(remote.displayName || user.displayName || "Pemain Google").slice(0, 28),
+            username: sanitizeUsername(remote.username || defaultUsernameFromUser(user)) || defaultUsernameFromUser(user),
+            badge: BADGES[remote.badge] ? remote.badge : "zanvora_og",
+            photoURL: user.photoURL || remote.photoURL || ""
+          };
+          writeProfileCache(user.uid, currentProfile);
+        } else {
+          await set(userRef, {
+            displayName: currentProfile.displayName,
+            username: currentProfile.username,
+            badge: currentProfile.badge,
+            photoURL: currentProfile.photoURL,
+            updatedAt: Date.now()
+          });
+          writeProfileCache(user.uid, currentProfile);
+        }
+        updateAuthUI();
+        renderLeaderboardTable();
+      } catch (err) {
+        console.warn("Profile sync skipped (check database.rules.json for /users):", err?.code || err?.message);
+      }
+    }
+
+    function updateProfilePreview() {
+      const name = (pDisplayName.value || "").trim() || currentUser?.displayName || "Pemain Google";
+      const uname = sanitizeUsername(pUsername.value) || "player";
+      pPreviewName.textContent = name;
+      pPreviewHandle.textContent = `@${uname}`;
+      pPreviewBadge.innerHTML = renderBadgeHtml(selectedBadgeDraft);
+      if (currentUser?.photoURL) {
+        pPreviewAvatar.src = currentUser.photoURL;
+        pPreviewAvatar.style.display = "block";
+      } else {
+        pPreviewAvatar.style.display = "none";
+      }
+    }
+
+    function renderBadgePicker() {
+      pBadgeGrid.innerHTML = "";
+      Object.values(BADGES).forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `badge-opt${selectedBadgeDraft === b.id ? " active" : ""}`;
+        btn.innerHTML = `<div>${renderBadgeHtml(b.id)}<span class="badge-opt-desc">${escapeHtml(b.desc)}</span></div>`;
+        btn.addEventListener("click", () => {
+          selectedBadgeDraft = b.id;
+          renderBadgePicker();
+          updateProfilePreview();
+        });
+        pBadgeGrid.appendChild(btn);
+      });
+    }
+
+    function openProfileModal() {
+      if (!currentUser) {
+        window.zanvoraShowToast?.("Login Google terlebih dahulu untuk mengatur username & badge.");
+        return;
+      }
+      const p = getActiveProfile();
+      pDisplayName.value = p.displayName;
+      pUsername.value = p.username;
+      selectedBadgeDraft = BADGES[p.badge] ? p.badge : "zanvora_og";
+      renderBadgePicker();
+      updateProfilePreview();
+      profileModal.classList.add("open");
+      profileModal.setAttribute("aria-hidden", "false");
+      pDisplayName.focus();
+    }
+
+    function closeProfileModal() {
+      profileModal.classList.remove("open");
+      profileModal.setAttribute("aria-hidden", "true");
+    }
+
+    pDisplayName.addEventListener("input", updateProfilePreview);
+    pUsername.addEventListener("input", () => {
+      const cleaned = sanitizeUsername(pUsername.value);
+      if (pUsername.value !== cleaned) pUsername.value = cleaned;
+      updateProfilePreview();
+    });
+    pClose.addEventListener("click", closeProfileModal);
+    pCancelBtn.addEventListener("click", closeProfileModal);
+    profileModal.addEventListener("click", (e) => { if (e.target === profileModal) closeProfileModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && profileModal.classList.contains("open")) closeProfileModal(); });
+
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const displayName = pDisplayName.value.trim().slice(0, 28);
+      const username = sanitizeUsername(pUsername.value);
+      const badge = BADGES[selectedBadgeDraft] ? selectedBadgeDraft : "zanvora_og";
+
+      if (displayName.length < 2) {
+        window.zanvoraShowToast?.("Nama pemain minimal 2 karakter.");
+        return;
+      }
+      if (username.length < 3) {
+        window.zanvoraShowToast?.("Username minimal 3 karakter (huruf kecil/angka/_/.).");
+        return;
+      }
+
+      currentProfile = { displayName, username, badge, photoURL: currentUser.photoURL || "" };
+      writeProfileCache(currentUser.uid, currentProfile);
+      updateAuthUI();
+      renderLeaderboardTable();
+
+      if (db) {
+        try {
+          await set(ref(db, `users/${currentUser.uid}`), {
+            displayName,
+            username,
+            badge,
+            photoURL: currentUser.photoURL || "",
+            updatedAt: Date.now()
+          });
+
+          // Ikut sinkron ke entri leaderboard game yang sudah ada milik pemain ini
+          const updates = {};
+          Object.keys(leaderboardCache || {}).forEach((gId) => {
+            if (leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]) {
+              updates[`leaderboards/${gId}/${currentUser.uid}/name`] = displayName;
+              updates[`leaderboards/${gId}/${currentUser.uid}/username`] = username;
+              updates[`leaderboards/${gId}/${currentUser.uid}/badge`] = badge;
+              updates[`leaderboards/${gId}/${currentUser.uid}/photoURL`] = currentUser.photoURL || "";
+            }
+          });
+          if (Object.keys(updates).length) {
+            await update(ref(db), updates);
+          }
+          window.zanvoraShowToast?.("Profil & badge tersimpan & tersinkron!");
+        } catch (err) {
+          console.warn("Save profile error:", err);
+          window.zanvoraShowToast?.(`Tersimpan lokal. Perbarui database.rules.json untuk sinkron server [${err?.code || "permission_denied"}].`);
+        }
+      }
+      closeProfileModal();
+    });
 
     function renderTabs() {
       lbTabs.innerHTML = "";
@@ -1409,9 +1669,18 @@
           if (!perGame || typeof perGame !== "object") return;
           Object.entries(perGame).forEach(([uid, entry]) => {
             if (!entry || typeof entry.score !== "number") return;
-            const prev = totals.get(uid) || { uid, name: entry.name || "Pemain Google", photoURL: entry.photoURL || "", score: 0 };
+            const prev = totals.get(uid) || {
+              uid,
+              name: entry.name || "Pemain Google",
+              username: entry.username || "",
+              badge: entry.badge || "zanvora_og",
+              photoURL: entry.photoURL || "",
+              score: 0
+            };
             prev.score += entry.score;
             if (entry.name) prev.name = entry.name;
+            if (entry.username) prev.username = entry.username;
+            if (entry.badge) prev.badge = entry.badge;
             if (entry.photoURL) prev.photoURL = entry.photoURL;
             totals.set(uid, prev);
           });
@@ -1423,6 +1692,8 @@
         .map(([uid, entry]) => ({
           uid,
           name: entry?.name || "Pemain Google",
+          username: entry?.username || "",
+          badge: entry?.badge || "zanvora_og",
           photoURL: entry?.photoURL || "",
           score: Number(entry?.score || 0)
         }))
@@ -1444,13 +1715,29 @@
         return;
       }
       lbBody.innerHTML = rows.map((row, idx) => {
-        const safeName = escapeHtml(row.name);
+        const isMe = currentUser && row.uid === currentUser.uid && currentProfile;
+        const displayName = isMe ? currentProfile.displayName : row.name;
+        const username = isMe ? currentProfile.username : row.username;
+        const badgeId = isMe ? currentProfile.badge : (row.badge || "zanvora_og");
+
+        const safeName = escapeHtml(displayName);
+        const safeHandle = username ? `<span class="lb-handle">@${escapeHtml(username)}</span>` : "";
+        const badgeHtml = renderBadgeHtml(badgeId);
         const avatar = row.photoURL
           ? `<img class="lb-avatar" src="${escapeHtml(row.photoURL)}" alt="" referrerpolicy="no-referrer">`
           : `<span class="lb-avatar" aria-hidden="true"></span>`;
+
         return `<tr>
           <td>#${idx + 1}</td>
-          <td><div class="lb-player">${avatar}<span>${safeName}</span></div></td>
+          <td>
+            <div class="lb-player">
+              ${avatar}
+              <div class="lb-player-info">
+                <div class="lb-player-top"><span>${safeName}</span>${badgeHtml}</div>
+                ${safeHandle}
+              </div>
+            </div>
+          </td>
           <td class="lb-score">${Math.round(row.score).toLocaleString("id-ID")}</td>
         </tr>`;
       }).join("");
@@ -1468,7 +1755,7 @@
 
       try {
         await signInWithPopup(auth, provider);
-        window.zanvoraShowToast?.("Login Google berhasil.");
+        window.zanvoraShowToast?.("Login Google berhasil. Profil & peringkat aktif!");
       } catch (err) {
         const code = err?.code || "unknown";
         console.error("Google Sign-In Error:", err);
@@ -1500,21 +1787,31 @@
 
     function updateAuthUI() {
       if (currentUser) {
-        const safeName = escapeHtml(currentUser.displayName || "Pemain Google");
+        const p = getActiveProfile();
+        const safeName = escapeHtml(p.displayName);
+        const safeHandle = escapeHtml(p.username);
         const avatar = currentUser.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">` : "";
         authBox.innerHTML = `
-          <span class="auth-user">${avatar}<span>${safeName}</span></span>
+          <span class="auth-user">
+            ${avatar}
+            <span class="auth-user-meta">
+              <span class="auth-user-name-row"><span>${safeName}</span>${renderBadgeHtml(p.badge)}</span>
+              <span class="auth-user-handle">@${safeHandle}</span>
+            </span>
+          </span>
+          <button class="btn-auth secondary" type="button" id="editProfileBtn">Edit Profil</button>
           <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
         `;
+        document.getElementById("editProfileBtn")?.addEventListener("click", openProfileModal);
         document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
         lbBanner.classList.remove("guest");
-        lbBannerText.textContent = `Login Google aktif (${currentUser.displayName || "Pemain Google"}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
+        lbBannerText.textContent = `Login Google aktif (${p.displayName} • @${p.username}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
         lbBanner.querySelector("#lbLoginBtn")?.remove();
       } else {
         authBox.innerHTML = `<button class="btn-auth" type="button" id="googleLoginBtn">Login Google</button>`;
         document.getElementById("googleLoginBtn")?.addEventListener("click", loginGoogle);
         lbBanner.classList.add("guest");
-        lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.";
+        lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi tidak dapat mengatur username/badge maupun masuk peringkat. Login Google untuk membuka Profil & Papan Peringkat.";
         let lbBtn = document.getElementById("lbLoginBtn");
         if (!lbBtn) {
           lbBtn = document.createElement("button");
@@ -1542,7 +1839,7 @@
         return { ok: false, reason: "invalid_score" };
       }
 
-      const safeName = String(currentUser.displayName || "Pemain Google").trim() || "Pemain Google";
+      const p = getActiveProfile();
       const scoreRef = ref(db, `leaderboards/${normalizedId}/${currentUser.uid}`);
 
       try {
@@ -1552,7 +1849,9 @@
         const bestScore = Math.max(0, Number.isFinite(prevScore) ? prevScore : 0, Math.round(numericScore));
 
         await set(scoreRef, {
-          name: safeName,
+          name: p.displayName,
+          username: p.username,
+          badge: p.badge,
           photoURL: typeof currentUser.photoURL === "string" ? currentUser.photoURL : "",
           score: bestScore,
           updatedAt: Date.now()
@@ -1567,7 +1866,15 @@
     };
 
     window.zanvoraGetAuthUser = function () {
-      return currentUser ? { uid: currentUser.uid, displayName: currentUser.displayName, photoURL: currentUser.photoURL } : null;
+      if (!currentUser) return null;
+      const p = getActiveProfile();
+      return {
+        uid: currentUser.uid,
+        displayName: p.displayName,
+        username: p.username,
+        badge: p.badge,
+        photoURL: currentUser.photoURL
+      };
     };
 
     renderTabs();
@@ -1603,7 +1910,7 @@
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
-          updateAuthUI();
+          loadAndSyncProfile(currentUser);
           window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
         });
 
