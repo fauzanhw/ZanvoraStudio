@@ -1147,12 +1147,21 @@
       }).join("");
     }
 
+    const isMobileDevice = () =>
+      (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) ||
+      (navigator.maxTouchPoints || 0) > 0;
+
     async function loginGoogle() {
       if (!isConfigured || !auth || !provider) {
         window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi atau gagal inisialisasi.");
         return;
       }
       try {
+        if (isMobileDevice()) {
+          window.zanvoraShowToast?.("Mengalihkan ke halaman Login Google...");
+          await signInWithRedirect(auth, provider);
+          return;
+        }
         await signInWithPopup(auth, provider);
         window.zanvoraShowToast?.("Berhasil login dengan Google.");
       } catch (err) {
