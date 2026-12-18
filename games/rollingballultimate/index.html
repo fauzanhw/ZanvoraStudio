@@ -235,20 +235,24 @@ body.is-playing .zanvora-back-btn{
 
 <div id="toast"></div><div id="joy"><div id="knob"></div></div><div id="btnJmp">LOMPAT</div>
 
-<a class="zanvora-back-btn" id="zanvoraBackBtn" href="https://fauzanhw.github.io/Zanvora-Studio/">
+<a class="zanvora-back-btn" id="zanvoraBackBtn" href="https://fauzanhw.github.io/zanvora-studio/">
   ← Zanvora Studio
 </a>
 
 <script>
 (function () {
-  var PORTAL_URL = "https://fauzanhw.github.io/Zanvora-Studio/";
+  // URL portal dan folder game memakai huruf kecil sesuai struktur GitHub Pages.
+  var PORTAL_URL = "https://fauzanhw.github.io/zanvora-studio/";
   var PORTAL_ORIGIN = "https://fauzanhw.github.io";
+  var GAME_PATH = "/zanvora-studio/gamea/rollingballultimate/";
+  // ID leaderboard sengaja dipertahankan agar data dan progres online lama tidak berubah.
   var GAME_ID = "rolling-ball-ultimate";
 
   function notifyPortal(type, payload) {
     var msg = {
       source: "ZANVORA_GAME",
       gameId: GAME_ID,
+      gamePath: GAME_PATH,
       type: type,
       payload: payload || {}
     };
@@ -262,6 +266,18 @@ body.is-playing .zanvora-back-btn{
     } catch (e) {}
   }
 
+  function returnToStudio() {
+    notifyPortal("back_to_portal");
+    // Navigasi langsung ke portal agar tidak bergantung pada listener postMessage.
+    try {
+      if (window.top) {
+        window.top.location.href = PORTAL_URL;
+        return;
+      }
+    } catch (e) {}
+    window.location.href = PORTAL_URL;
+  }
+
   window.ZanvoraBridge = {
     notifyLoaded: function () {
       notifyPortal("game_loaded");
@@ -269,15 +285,7 @@ body.is-playing .zanvora-back-btn{
     notifyLevelComplete: function (level, score) {
       notifyPortal("level_complete", { level: level, score: score });
     },
-    returnToStudio: function () {
-      notifyPortal("back_to_portal");
-      try {
-        if (window.parent && window.parent !== window) {
-          return;
-        }
-      } catch (e) {}
-      window.location.href = PORTAL_URL;
-    }
+    returnToStudio: returnToStudio
   };
 
   window.addEventListener("load", function () {
