@@ -1169,17 +1169,12 @@
         return;
       }
       try {
-        if (isMobileDevice()) {
-          window.zanvoraShowToast?.("Mengalihkan ke halaman Login Google...");
-          await signInWithRedirect(auth, provider);
-          return;
-        }
         await signInWithPopup(auth, provider);
         window.zanvoraShowToast?.("Berhasil login dengan Google.");
       } catch (err) {
         const code = err?.code || "";
         if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          window.zanvoraShowToast?.("Mengalihkan ke halaman Login Google...");
+          window.zanvoraShowToast?.("Popup diblokir, mengalihkan ke halaman Login Google...");
           await signInWithRedirect(auth, provider);
         } else if (code === "auth/unauthorized-domain") {
           window.zanvoraShowToast?.("Domain belum terdaftar di Firebase Authorized domains.");
