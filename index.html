@@ -11,8 +11,9 @@
       --bg: #070b18; --panel: #10182d; --panel2: #121f3a;
       --cyan: #38c8ff; --blue: #397cff; --purple: #9b5cff;
       --text: #f4f7ff; --muted: #a7b4d0; --line: rgba(135,170,255,.17);
+      --ok: #50e6b1; --warn: #ffd042;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0; color: var(--text); background:
@@ -23,13 +24,19 @@
     }
     a { color: inherit; text-decoration: none; }
     .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
-    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px); background: rgba(7,11,24,.78); border-bottom: 1px solid var(--line); }
-    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px); background: rgba(7,11,24,.82); border-bottom: 1px solid var(--line); }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: .08em; }
     .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; font-size: 25px; font-weight: 1000; color: white; background: linear-gradient(140deg,var(--cyan),var(--blue) 55%,var(--purple)); box-shadow: 0 0 24px #258dff55; transform: skew(-5deg); }
     .brand small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .34em; margin-top: 2px; }
-    nav { display: flex; gap: 26px; color: var(--muted); font-size: 14px; }
+    .nav-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    nav { display: flex; gap: 20px; color: var(--muted); font-size: 14px; }
     nav a:hover { color: white; }
+    .auth-box { display: flex; align-items: center; gap: 10px; }
+    .auth-user { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: #ffffff0c; font-size: 12px; color: var(--text); }
+    .auth-user img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+    .btn-auth { padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #4bbfff66; background: linear-gradient(100deg,#65e0ff,#5997ff); color: #051120; font-family: inherit; }
+    .btn-auth.secondary { background: #ffffff0a; color: var(--text); border-color: var(--line); }
 
     .hero { padding: 88px 0 70px; text-align: center; position: relative; overflow: hidden; }
     .eyebrow { display: inline-flex; gap: 9px; align-items: center; padding: 8px 13px; border: 1px solid #47bfff55; border-radius: 99px; color: #9fe5ff; background: #0c2340a8; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
@@ -52,7 +59,7 @@
     .orbital-logo { position: relative; z-index: 1; width: 100px; height: 100px; display:grid; place-items:center; font-size: 65px; font-weight: 1000; font-style: italic; border-radius: 28px; background: linear-gradient(145deg,#f8fdff,#49caff 45%,#536dff 75%,#a35cff); color: #071326; box-shadow: 0 0 55px #268fff80; transform: rotate(-8deg); }
 
     section { padding: 48px 0; }
-    .section-head { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:22px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:22px; flex-wrap:wrap; }
     .kicker { color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .2em; }
     h2 { margin: 8px 0 0; font-size: clamp(26px,4vw,38px); letter-spacing: -.035em; }
     .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
@@ -87,6 +94,22 @@
     .btn-follow { flex:0 0 auto !important; background:#ffffff08; color:var(--muted); font-size:12px !important; padding:11px 13px !important; }
     .btn-follow.active { color:#9fe5ff; border-color:#47bfff88; background:#0c2340b8; }
 
+    /* Leaderboard */
+    .lb-card { border:1px solid var(--line); border-radius:20px; padding:22px; background:linear-gradient(145deg,#111c33,#0a1122); }
+    .lb-banner { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border-radius:12px; border:1px solid #4bbfff33; background:#0c1e36aa; margin-bottom:16px; font-size:13px; color:#d7e5ff; }
+    .lb-banner.guest { border-color:#ffd04255; background:#2b210988; color:#ffe7a3; }
+    .lb-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .lb-tab { padding:8px 13px; border-radius:10px; border:1px solid var(--line); background:#ffffff08; color:var(--muted); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .lb-tab.active { color:#051120; border-color:transparent; background:linear-gradient(100deg,#65e0ff,#5997ff); }
+    .lb-table-wrap { overflow-x:auto; }
+    table.lb-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    table.lb-table th, table.lb-table td { padding:11px 12px; text-align:left; border-bottom:1px solid var(--line); }
+    table.lb-table th { color:var(--cyan); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    .lb-player { display:flex; align-items:center; gap:10px; font-weight:700; }
+    .lb-avatar { width:26px; height:26px; border-radius:50%; object-fit:cover; background:#1c3760; }
+    .lb-score { font-weight:900; color:#7cf2be; text-align:right; }
+    .lb-empty { text-align:center; color:var(--muted); padding:24px 12px; }
+
     .about { display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:stretch; }
     .about-card,.values { border:1px solid var(--line); border-radius:20px; padding:26px; background:#10182dba; }
     .about-card p { color:var(--muted); line-height:1.8; font-size:14px; }
@@ -119,6 +142,9 @@
     .notes-list { margin:0; padding-left:18px; display:grid; gap:6px; color:#d7e2f8; font-size:13px; }
     .modal-foot { margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
     .modal-foot .btn { flex:1 1 auto; padding:11px 16px; font-size:13px; }
+
+    .toast { position:fixed; right:18px; bottom:18px; z-index:80; max-width:340px; padding:12px 15px; border-radius:12px; border:1px solid #4bbfff66; background:#0d1a30f2; color:#eef5ff; font-size:13px; box-shadow:0 14px 36px rgba(0,0,0,.5); display:none; }
+    .toast.open { display:block; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -154,11 +180,17 @@
         <span class="brand-mark">Z</span>
         <span>ZANVORA<small>STUDIO</small></span>
       </a>
-      <nav aria-label="Navigasi utama">
-        <a href="#home">Home</a>
-        <a href="#games">Games</a>
-        <a href="#about">About</a>
-      </nav>
+      <div class="nav-right">
+        <nav aria-label="Navigasi utama">
+          <a href="#home">Home</a>
+          <a href="#games">Games</a>
+          <a href="#leaderboard">Peringkat</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="auth-box" id="authBox">
+          <button class="btn-auth" type="button" id="googleLoginBtn">Login Google</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -177,6 +209,7 @@
           </svg>
           <span>LIHAT GAME</span>
         </a>
+        <a class="btn btn-ghost" href="#leaderboard">LIHAT PERINGKAT</a>
         <a class="btn btn-ghost" href="#about">TENTANG KAMI</a>
       </div>
       <div class="orbital" aria-hidden="true"><div class="orbital-logo">Z</div></div>
@@ -202,6 +235,34 @@
       </div>
       <p class="no-results" id="noResults" hidden>Game tidak ditemukan.</p>
       <div class="games" id="gamesList"></div>
+    </section>
+
+    <section class="wrap" id="leaderboard">
+      <div class="section-head">
+        <div><div class="kicker">GOOGLE VERIFIED RANKING</div><h2>Peringkat Semua Game</h2></div>
+        <p>Hanya pemain yang login Google yang masuk peringkat.</p>
+      </div>
+      <div class="lb-card">
+        <div class="lb-banner guest" id="lbAuthBanner">
+          <span id="lbBannerText">Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.</span>
+          <button class="btn-auth" type="button" id="lbLoginBtn">Login Google</button>
+        </div>
+        <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="Kategori peringkat"></div>
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pemain (Google)</th>
+                <th style="text-align:right">Skor</th>
+              </tr>
+            </thead>
+            <tbody id="lbBody">
+              <tr><td colspan="3" class="lb-empty">Memuat peringkat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section class="wrap" id="about">
@@ -298,12 +359,21 @@
     </div>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
+      // Placeholder Firebase Config — ganti dengan konfigurasi proyek Firebase Anda
       const FIREBASE_CONFIG = {
-        apiKey: "",
-        databaseURL: ""
+        apiKey: "ISI_API_KEY_FIREBASE",
+        authDomain: "ISI_PROJECT_ID.firebaseapp.com",
+        databaseURL: "https://ISI_PROJECT_ID-default-rtdb.firebaseio.com",
+        projectId: "ISI_PROJECT_ID",
+        storageBucket: "ISI_PROJECT_ID.appspot.com",
+        messagingSenderId: "ISI_SENDER_ID",
+        appId: "ISI_APP_ID"
       };
+      window.ZANVORA_FIREBASE_CONFIG = FIREBASE_CONFIG;
 
       const GAMES_DIR = "./games";
 
@@ -409,8 +479,19 @@
           playUrl: `${GAMES_DIR}/rumah-makan-nusantara/index.html`
         }
       };
+      window.ZANVORA_GAME_DETAILS = GAME_DETAILS;
 
       const gamesListEl = document.getElementById("gamesList");
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("open");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 3600);
+      }
+      window.zanvoraShowToast = showToast;
 
       function renderGameCards() {
         const frag = document.createDocumentFragment();
@@ -542,7 +623,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // Soft drifting clouds
         ctx.fillStyle = "rgba(255,255,255,0.12)";
         ctx.beginPath();
         ctx.ellipse(w * 0.24, h * 0.22, w * 0.14, h * 0.045, 0, 0, Math.PI * 2);
@@ -587,7 +667,6 @@
       }
 
       function drawChromeBall(ctx, cx, cy, r, t) {
-        // Soft ground contact shadow + bounce shadow
         const sh = ctx.createRadialGradient(cx + r * 0.12, cy + r * 0.96, r * 0.08, cx + r * 0.12, cy + r * 0.96, r * 1.35);
         sh.addColorStop(0, "rgba(2, 6, 14, 0.72)");
         sh.addColorStop(0.55, "rgba(2, 6, 14, 0.32)");
@@ -602,7 +681,6 @@
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.clip();
 
-        // Metallic sky-to-ground environment reflection band
         const env = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
         env.addColorStop(0, "#cfe9ff");
         env.addColorStop(0.32, "#4a84c7");
@@ -613,7 +691,6 @@
         ctx.fillStyle = env;
         ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-        // Tech panel seams curving across sphere
         const seamShift = Math.sin(t * 1.1) * r * 0.2;
         ctx.strokeStyle = "rgba(8, 18, 36, 0.52)";
         ctx.lineWidth = Math.max(1.2, r * 0.055);
@@ -621,20 +698,17 @@
         ctx.ellipse(cx + seamShift, cy, r * 0.52, r * 1.05, 0.18, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Glowing accent line inside seam
         ctx.strokeStyle = "rgba(110, 232, 255, 0.72)";
         ctx.lineWidth = Math.max(0.8, r * 0.024);
         ctx.beginPath();
         ctx.arc(cx, cy, r * 0.96, -0.5, 0.9);
         ctx.stroke();
 
-        // Sharp sun specular highlight
         ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.beginPath();
         ctx.ellipse(cx - r * 0.34, cy - r * 0.36, r * 0.32, r * 0.15, -0.58, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle rim glow from bottom-right sky bounce
         const rim = ctx.createRadialGradient(cx + r * 0.45, cy + r * 0.55, 1, cx, cy, r * 1.02);
         rim.addColorStop(0.72, "rgba(101, 224, 255, 0)");
         rim.addColorStop(1, "rgba(180, 240, 255, 0.55)");
@@ -652,10 +726,7 @@
       function drawTrackScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#142d59", "#24528f", "#7ab3e3", "#1e3a54", "#15293e", "#fff7d1", 0.74, 0.22);
         const shift = Math.sin(t * 0.8) * (w * 0.015);
-
-        // Concrete support columns with side shading
-        const pillarPositions = [0.24, 0.76];
-        pillarPositions.forEach((px) => {
+        [0.24, 0.76].forEach((px) => {
           const x = w * px;
           const pg = ctx.createLinearGradient(x - 6, 0, x + 6, 0);
           pg.addColorStop(0, "#1c2838");
@@ -664,8 +735,6 @@
           ctx.fillStyle = pg;
           ctx.fillRect(x - 5, h * 0.62, 10, h * 0.22);
         });
-
-        // Elevated metallic deck
         const deckGrad = ctx.createLinearGradient(0, h * 0.52, 0, h);
         deckGrad.addColorStop(0, "#5e728f");
         deckGrad.addColorStop(0.45, "#344359");
@@ -679,7 +748,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Recessed guide strips & horizontal panel plates
         for (let i = 1; i <= 7; i++) {
           const k = i / 8;
           const y = h * 0.54 + (h * 0.46) * (k * k);
@@ -691,16 +759,12 @@
           ctx.moveTo(leftX, y);
           ctx.lineTo(rightX, y);
           ctx.stroke();
-
-          // Edge glow rivets
           ctx.fillStyle = "rgba(110, 232, 255, 0.7)";
           ctx.beginPath();
           ctx.arc(leftX + 10 * k, y - 2, 1.5 + k * 1.2, 0, Math.PI * 2);
           ctx.arc(rightX - 10 * k, y - 2, 1.5 + k * 1.2, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // Guard rails with metallic highlight
         ctx.strokeStyle = "#b7cee8";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -709,7 +773,6 @@
         ctx.moveTo(w * 0.61 + shift, h * 0.51);
         ctx.lineTo(w * 0.96, h * 0.91);
         ctx.stroke();
-
         const ballR = Math.min(w, h) * 0.14;
         const ballX = w * 0.51 + Math.sin(t * 1.1) * (w * 0.055);
         const ballY = h * 0.72 + Math.cos(t * 1.1) * (h * 0.015);
@@ -717,14 +780,11 @@
       }
 
       function drawLaundryScene(ctx, w, h, t) {
-        // Wall + ceiling light strip
         const wall = ctx.createLinearGradient(0, 0, 0, h * 0.72);
         wall.addColorStop(0, "#33435c");
         wall.addColorStop(1, "#192436");
         ctx.fillStyle = wall;
         ctx.fillRect(0, 0, w, h * 0.72);
-
-        // Recessed warm ceiling LED lights
         [0.24, 0.52, 0.78].forEach((lx) => {
           const glow = ctx.createRadialGradient(w * lx, h * 0.06, 2, w * lx, h * 0.06, w * 0.14);
           glow.addColorStop(0, "rgba(255,248,225,0.65)");
@@ -734,509 +794,92 @@
           ctx.fillStyle = "#fff9eb";
           ctx.fillRect(w * lx - 14, h * 0.04, 28, 4);
         });
-
-        // Reflective terrazzo floor with perspective tile lines
         const floor = ctx.createLinearGradient(0, h * 0.72, 0, h);
         floor.addColorStop(0, "#4a5970");
         floor.addColorStop(1, "#171f2b");
         ctx.fillStyle = floor;
         ctx.fillRect(0, h * 0.72, w, h * 0.28);
-
-        ctx.strokeStyle = "rgba(255,255,255,0.08)";
-        ctx.lineWidth = 1;
-        for (let tx = 0; tx <= 6; tx++) {
-          const topX = w * (0.1 + tx * 0.14);
-          const botX = w * (-0.1 + tx * 0.22);
-          ctx.beginPath();
-          ctx.moveTo(topX, h * 0.72);
-          ctx.lineTo(botX, h);
-          ctx.stroke();
-        }
-
-        // Row of detailed stainless steel front-load washers
-        const cols = 3;
-        const gap = Math.max(8, w * 0.022);
-        const totalW = w * 0.58;
-        const startX = w * 0.07;
-        const unitW = (totalW - gap * (cols - 1)) / cols;
-        const unitH = h * 0.53;
-        const startY = h * 0.19;
-
+        const cols = 3, gap = Math.max(8, w * 0.022), totalW = w * 0.58, startX = w * 0.07;
+        const unitW = (totalW - gap * (cols - 1)) / cols, unitH = h * 0.53, startY = h * 0.19;
         for (let i = 0; i < cols; i++) {
           const x = startX + i * (unitW + gap);
           const metal = ctx.createLinearGradient(x, startY, x + unitW, startY);
-          metal.addColorStop(0, "#7588a3");
-          metal.addColorStop(0.28, "#d4e2f2");
-          metal.addColorStop(0.62, "#7e91ab");
-          metal.addColorStop(1, "#3b485c");
+          metal.addColorStop(0, "#7588a3"); metal.addColorStop(0.28, "#d4e2f2"); metal.addColorStop(0.62, "#7e91ab"); metal.addColorStop(1, "#3b485c");
           ctx.fillStyle = metal;
           ctx.fillRect(x, startY, unitW, unitH);
-          ctx.strokeStyle = "rgba(255,255,255,0.38)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x, startY, unitW, unitH);
-
-          // Floor reflection beneath washer
-          ctx.fillStyle = "rgba(180,210,245,0.09)";
-          ctx.fillRect(x, startY + unitH + 2, unitW, h * 0.11);
-
-          // Top control strip + LED indicator + soap drawer
           ctx.fillStyle = "#121c2c";
           ctx.fillRect(x + 4, startY + 5, unitW - 8, Math.max(9, unitH * 0.14));
-          ctx.fillStyle = i === 1 ? "#50e6b1" : "#65e0ff";
-          ctx.fillRect(x + unitW - 16, startY + 8, 8, 4);
-          ctx.fillStyle = "#485970";
-          ctx.fillRect(x + 6, startY + 7, unitW * 0.34, 6);
-
-          // Beveled chrome door & curved glass drum
-          const cx = x + unitW * 0.5;
-          const cy = startY + unitH * 0.59;
-          const dr = Math.min(unitW, unitH) * 0.28;
-
-          const bezel = ctx.createRadialGradient(cx, cy, dr * 0.8, cx, cy, dr * 1.24);
-          bezel.addColorStop(0, "#0b1424");
-          bezel.addColorStop(0.6, "#dbe7f5");
-          bezel.addColorStop(1, "#3b495e");
-          ctx.fillStyle = bezel;
-          ctx.beginPath();
-          ctx.arc(cx, cy, dr * 1.22, 0, Math.PI * 2);
-          ctx.fill();
-
+          const cx = x + unitW * 0.5, cy = startY + unitH * 0.59, dr = Math.min(unitW, unitH) * 0.28;
           ctx.fillStyle = "#10243d";
-          ctx.beginPath();
-          ctx.arc(cx, cy, dr * 0.88, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Swirling water + foam inside drum
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, dr * 0.86, 0, Math.PI * 2);
-          ctx.clip();
+          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.88, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.58)"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.72, -2.5, -1.2); ctx.stroke();
           const ang = t * (2.2 + i * 0.4);
-          ctx.fillStyle = i === 2 ? "#4299c7" : "#56bde8";
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(ang) * dr * 0.2, cy + dr * 0.28, dr * 0.9, 0, Math.PI * 2);
-          ctx.fill();
           ctx.fillStyle = "rgba(255,255,255,0.72)";
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(ang) * dr * 0.32, cy + Math.sin(ang) * dr * 0.32, dr * 0.28, 0, Math.PI * 2);
-          ctx.arc(cx - Math.cos(ang) * dr * 0.25, cy + Math.sin(ang) * dr * 0.2, dr * 0.18, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // Glass specular arc
-          ctx.strokeStyle = "rgba(255,255,255,0.58)";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(cx, cy, dr * 0.72, -2.5, -1.2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dr * 0.25, cy + Math.sin(ang) * dr * 0.25, dr * 0.24, 0, Math.PI * 2); ctx.fill();
         }
-
-        // Wooden folding table + folded towels with shadow creases
-        const tableX = w * 0.69;
-        const tableY = h * 0.63;
-        ctx.fillStyle = "#8a5c3a";
-        ctx.fillRect(tableX, tableY, w * 0.24, 6);
-        ctx.fillStyle = "#4d311d";
-        ctx.fillRect(tableX, tableY + 5, w * 0.24, 2);
-        ctx.fillStyle = "#263142";
-        ctx.fillRect(tableX + 6, tableY + 7, 4, h * 0.18);
-        ctx.fillRect(tableX + w * 0.24 - 10, tableY + 7, 4, h * 0.18);
-
-        const stackX = w * 0.72;
-        const stackY = h * 0.42;
-        const towelColors = ["#f4f8fc", "#d5e4f5", "#9ad1eb", "#f7f9fc"];
-        towelColors.forEach((col, s) => {
-          const y = stackY + s * 8;
-          ctx.fillStyle = col;
-          ctx.fillRect(stackX, y, w * 0.18, 7);
-          ctx.fillStyle = "rgba(20,30,45,0.18)";
-          ctx.fillRect(stackX, y + 5, w * 0.18, 2);
+        const tableX = w * 0.69, tableY = h * 0.63;
+        ctx.fillStyle = "#8a5c3a"; ctx.fillRect(tableX, tableY, w * 0.24, 6);
+        ["#f4f8fc", "#d5e4f5", "#9ad1eb", "#f7f9fc"].forEach((col, s) => {
+          ctx.fillStyle = col; ctx.fillRect(w * 0.72, h * 0.42 + s * 8, w * 0.18, 7);
         });
-
-        // Soft drifting steam plume
-        const steamDrift = (t * 14) % 28;
-        const sg = ctx.createRadialGradient(stackX + w * 0.1, stackY - 14 - steamDrift * 0.6, 2, stackX + w * 0.1, stackY - 14 - steamDrift * 0.6, 26);
-        sg.addColorStop(0, "rgba(235, 248, 255, 0.34)");
-        sg.addColorStop(1, "rgba(235, 248, 255, 0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(stackX + w * 0.1, stackY - 14 - steamDrift * 0.6, 26, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       function drawAnt(ctx, x, y, scale, carryingLeaf) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-
-        // Legs (3 pairs)
-        ctx.strokeStyle = "#120905";
-        ctx.lineWidth = 1.2;
-        [-3, 0, 3].forEach((lx) => {
-          ctx.beginPath();
-          ctx.moveTo(lx, 0);
-          ctx.lineTo(lx - 2, -5.5);
-          ctx.moveTo(lx, 0);
-          ctx.lineTo(lx + 1, 5.5);
-          ctx.stroke();
-        });
-
-        // Abdomen, thorax, head
-        ctx.fillStyle = "#2b160d";
-        ctx.beginPath();
-        ctx.ellipse(-6.5, 0, 4.2, 2.7, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#4d2716";
-        ctx.beginPath();
-        ctx.ellipse(-0.5, 0, 2.8, 1.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#24120a";
-        ctx.beginPath();
-        ctx.ellipse(4.2, -0.4, 2.4, 2.0, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Specular highlight on exoskeleton
-        ctx.fillStyle = "rgba(255,210,165,0.4)";
-        ctx.beginPath();
-        ctx.ellipse(-7, -1, 1.8, 0.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Antennae
-        ctx.strokeStyle = "#3d2013";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(5.8, -1.2);
-        ctx.lineTo(9.2, -3.8);
-        ctx.moveTo(5.8, 0.4);
-        ctx.lineTo(9.2, 2.4);
-        ctx.stroke();
-
-        if (carryingLeaf) {
-          ctx.fillStyle = "#62b54c";
-          ctx.beginPath();
-          ctx.ellipse(7.5, -2.5, 4.2, 2.2, -0.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.strokeStyle = "#120905"; ctx.lineWidth = 1.2;
+        [-3, 0, 3].forEach((lx) => { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx - 2, -5.5); ctx.moveTo(lx, 0); ctx.lineTo(lx + 1, 5.5); ctx.stroke(); });
+        ctx.fillStyle = "#2b160d"; ctx.beginPath(); ctx.ellipse(-6.5, 0, 4.2, 2.7, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4d2716"; ctx.beginPath(); ctx.ellipse(-0.5, 0, 2.8, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#24120a"; ctx.beginPath(); ctx.ellipse(4.2, -0.4, 2.4, 2.0, 0.15, 0, Math.PI * 2); ctx.fill();
+        if (carryingLeaf) { ctx.fillStyle = "#62b54c"; ctx.beginPath(); ctx.ellipse(7.5, -2.5, 4.2, 2.2, -0.4, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
 
       function drawColonyScene(ctx, w, h, t) {
-        // Layered soil cross-section
         const soil = ctx.createLinearGradient(0, 0, 0, h);
-        soil.addColorStop(0, "#5c3f29");
-        soil.addColorStop(0.35, "#3f291a");
-        soil.addColorStop(0.75, "#2b1b11");
-        soil.addColorStop(1, "#180f09");
-        ctx.fillStyle = soil;
-        ctx.fillRect(0, 0, w, h);
-
-        // Soil mineral pebbles & grains
-        for (let i = 0; i < 60; i++) {
-          const gx = ((i * 73 + 11) % 97) * 0.01 * w;
-          const gy = ((i * 41 + 19) % 89) * 0.01 * h;
-          const gr = 1.3 + (i % 4) * 0.85;
-          ctx.fillStyle = i % 5 === 0 ? "rgba(182,144,104,0.45)" : "rgba(15,9,5,0.48)";
-          ctx.beginPath();
-          ctx.ellipse(gx, gy, gr, gr * 0.72, i, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Branching organic roots
-        ctx.strokeStyle = "rgba(198, 152, 102, 0.38)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.18, 0);
-        ctx.quadraticCurveTo(w * 0.23, h * 0.16, w * 0.15, h * 0.36);
-        ctx.moveTo(w * 0.22, h * 0.14);
-        ctx.quadraticCurveTo(w * 0.29, h * 0.22, w * 0.33, h * 0.30);
-        ctx.moveTo(w * 0.82, 0);
-        ctx.quadraticCurveTo(w * 0.76, h * 0.22, w * 0.85, h * 0.44);
-        ctx.stroke();
-
-        // Outer beveled rim for tunnel cavity
-        ctx.strokeStyle = "rgba(235, 185, 125, 0.28)";
-        ctx.lineWidth = Math.max(20, h * 0.155);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.10, h * 0.29);
-        ctx.lineTo(w * 0.48, h * 0.35);
-        ctx.lineTo(w * 0.80, h * 0.26);
-        ctx.moveTo(w * 0.48, h * 0.35);
-        ctx.lineTo(w * 0.44, h * 0.73);
-        ctx.lineTo(w * 0.82, h * 0.75);
-        ctx.stroke();
-
-        // Inner deep shadow tunnel
-        ctx.strokeStyle = "#100905";
-        ctx.lineWidth = Math.max(15, h * 0.12);
-        ctx.stroke();
-
-        // Subterranean shimmering water drainage pool
-        const poolX = w * 0.74;
-        const poolY = h * 0.77;
-        const ripple = 1 + Math.sin(t * 2.4) * 0.06;
-        const poolGrad = ctx.createRadialGradient(poolX, poolY - 3, 2, poolX, poolY, w * 0.14);
-        poolGrad.addColorStop(0, "#46b8e0");
-        poolGrad.addColorStop(0.65, "#195c7a");
-        poolGrad.addColorStop(1, "#0b2c3d");
-        ctx.fillStyle = poolGrad;
-        ctx.beginPath();
-        ctx.ellipse(poolX, poolY, w * 0.135 * ripple, h * 0.065 * ripple, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(195, 245, 255, 0.75)";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        // Segmented worker ants moving along tunnel
+        soil.addColorStop(0, "#5c3f29"); soil.addColorStop(0.5, "#3f291a"); soil.addColorStop(1, "#180f09");
+        ctx.fillStyle = soil; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#100905"; ctx.lineWidth = Math.max(15, h * 0.12);
+        ctx.beginPath(); ctx.moveTo(w * 0.10, h * 0.29); ctx.lineTo(w * 0.48, h * 0.35); ctx.lineTo(w * 0.80, h * 0.26);
+        ctx.moveTo(w * 0.48, h * 0.35); ctx.lineTo(w * 0.44, h * 0.73); ctx.lineTo(w * 0.82, h * 0.75); ctx.stroke();
         for (let a = 0; a < 4; a++) {
           const prog = ((t * 0.14 + a * 0.25) % 1);
-          const ax = w * (0.14 + prog * 0.62);
-          const ay = h * (0.29 + Math.sin(prog * Math.PI * 2) * 0.045);
-          drawAnt(ctx, ax, ay, Math.min(w, h) / 210, a % 2 === 0);
+          drawAnt(ctx, w * (0.14 + prog * 0.62), h * (0.29 + Math.sin(prog * Math.PI * 2) * 0.045), Math.min(w, h) / 210, a % 2 === 0);
         }
       }
 
       function draw3DCoin(ctx, cx, cy, r, phase) {
         const squeeze = Math.max(0.28, Math.abs(Math.cos(phase)));
-        const thickness = r * 0.24 * (1 - squeeze * 0.5);
-
-        // Ground shadow
-        ctx.fillStyle = "rgba(5,10,20,0.34)";
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + r * 1.4, r * squeeze * 0.9, r * 0.18, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Coin edge thickness
-        ctx.fillStyle = "#b0720c";
-        ctx.beginPath();
-        ctx.ellipse(cx + thickness, cy, r * squeeze, r, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Front gold face
         const fg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-        fg.addColorStop(0, "#fff2a8");
-        fg.addColorStop(0.45, "#ffd042");
-        fg.addColorStop(1, "#c7800c");
-        ctx.fillStyle = fg;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r * squeeze, r, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Inner bevel ring
-        ctx.strokeStyle = "rgba(130, 74, 4, 0.52)";
-        ctx.lineWidth = Math.max(1, r * 0.08);
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r * squeeze * 0.72, r * 0.72, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Bright specular streak
-        ctx.strokeStyle = "rgba(255,255,255,0.85)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.ellipse(cx - r * 0.12 * squeeze, cy, r * squeeze * 0.88, r * 0.88, 0, -2.1, -0.7);
-        ctx.stroke();
+        fg.addColorStop(0, "#fff2a8"); fg.addColorStop(0.45, "#ffd042"); fg.addColorStop(1, "#c7800c");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(cx, cy, r * squeeze, r, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawCoinsScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#163057", "#295f99", "#87c2e8", "#2a5c4b", "#183b2f", "#ffe694", 0.26, 0.25);
-
-        // Mossy stone platform with bevel & cracks
-        const px = w * 0.14;
-        const py = h * 0.64;
-        const pw = w * 0.72;
-        const ph = h * 0.13;
-        const stone = ctx.createLinearGradient(0, py, 0, py + ph);
-        stone.addColorStop(0, "#5c6d82");
-        stone.addColorStop(1, "#2b3545");
-        ctx.fillStyle = stone;
-        ctx.fillRect(px, py, pw, ph);
-
-        // Lush moss overhang
-        ctx.fillStyle = "#3f874a";
-        ctx.fillRect(px, py, pw, 6);
-        ctx.fillStyle = "#62b56c";
-        ctx.fillRect(px, py, pw, 2.5);
-
-        // Crack lines
-        ctx.strokeStyle = "rgba(15, 22, 34, 0.52)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(px + pw * 0.28, py + 6);
-        ctx.lineTo(px + pw * 0.25, py + ph * 0.65);
-        ctx.moveTo(px + pw * 0.72, py + 6);
-        ctx.lineTo(px + pw * 0.76, py + ph * 0.7);
-        ctx.stroke();
-
-        const coins = [
-          { x: 0.34, y: 0.44, r: 0.09 },
-          { x: 0.52, y: 0.36, r: 0.11 },
-          { x: 0.69, y: 0.46, r: 0.085 }
-        ];
-        coins.forEach((c, idx) => {
-          const bob = Math.sin(t * 2.2 + idx * 1.1) * (h * 0.024);
-          draw3DCoin(ctx, w * c.x, h * c.y + bob, Math.min(w, h) * c.r, t * 1.6 + idx * 0.9);
+        ctx.fillStyle = "#3f874a"; ctx.fillRect(w * 0.14, h * 0.64, w * 0.72, 6);
+        [{ x: 0.34, y: 0.44, r: 0.09 }, { x: 0.52, y: 0.36, r: 0.11 }, { x: 0.69, y: 0.46, r: 0.085 }].forEach((c, idx) => {
+          draw3DCoin(ctx, w * c.x, h * c.y + Math.sin(t * 2.2 + idx * 1.1) * (h * 0.024), Math.min(w, h) * c.r, t * 1.6 + idx * 0.9);
         });
       }
 
       function drawCourtScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#112745", "#1c426e", "#467bb0", "#16344d", "#0e2236", "#9ef5cf", 0.76, 0.22);
-
-        // Court surface with subtle acrylic reflection
-        const cg = ctx.createLinearGradient(0, h * 0.56, 0, h);
-        cg.addColorStop(0, "#1c6b5c");
-        cg.addColorStop(1, "#114239");
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.22, h * 0.56);
-        ctx.lineTo(w * 0.78, h * 0.56);
-        ctx.lineTo(w * 0.95, h);
-        ctx.lineTo(w * 0.05, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(255,255,255,0.86)";
-        ctx.lineWidth = 2.2;
-        ctx.strokeRect(w * 0.14, h * 0.66, w * 0.72, h * 0.24);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.5, h * 0.66);
-        ctx.lineTo(w * 0.5, h * 0.90);
-        ctx.stroke();
-
-        // Net mesh + crisp top tape + post
-        const netX = w * 0.5;
-        const netTop = h * 0.36;
-        const netBot = h * 0.58;
-        ctx.strokeStyle = "rgba(255,255,255,0.28)";
-        ctx.lineWidth = 1;
-        for (let ny = netTop + 4; ny <= netBot; ny += 6) {
-          ctx.beginPath();
-          ctx.moveTo(netX - 2, ny);
-          ctx.lineTo(netX + 2, ny);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = "#f4f8ff";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(netX, netTop);
-        ctx.lineTo(netX, h * 0.88);
-        ctx.stroke();
-
-        // Realistic shuttlecock (cork base + fanned feather cone)
+        ctx.strokeStyle = "#f4f8ff"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.36); ctx.lineTo(w * 0.5, h * 0.88); ctx.stroke();
         const arcT = (t * 0.45) % 1;
-        const sx = w * (0.26 + arcT * 0.48);
-        const sy = h * (0.52 - Math.sin(arcT * Math.PI) * 0.22);
-        const angle = -0.3 + arcT * 0.65;
-
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(angle);
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-12, -5.5);
-        ctx.lineTo(-12, 5.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#e8e2d5";
-        ctx.beginPath();
-        ctx.arc(1.5, 0, 3.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#b5362f";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, -3);
-        ctx.lineTo(0, 3);
-        ctx.stroke();
-        ctx.restore();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w * (0.26 + arcT * 0.48), h * (0.52 - Math.sin(arcT * Math.PI) * 0.22), 5, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawKitchenScene(ctx, w, h, t) {
         const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#47291b");
-        bg.addColorStop(0.65, "#24130d");
-        bg.addColorStop(1, "#120a07");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        // Warm pendant lamp light cone
-        const lamp = ctx.createRadialGradient(w * 0.52, h * 0.08, 4, w * 0.52, h * 0.52, w * 0.36);
-        lamp.addColorStop(0, "rgba(255, 224, 155, 0.38)");
-        lamp.addColorStop(1, "rgba(255, 224, 155, 0)");
-        ctx.fillStyle = lamp;
-        ctx.fillRect(0, 0, w, h);
-
-        // Rich wooden table with edge bevel & grain
-        ctx.fillStyle = "#704224";
-        ctx.fillRect(0, h * 0.65, w, h * 0.35);
-        ctx.fillStyle = "#b07146";
-        ctx.fillRect(0, h * 0.65, w, 5.5);
-        ctx.strokeStyle = "rgba(38, 18, 8, 0.42)";
-        ctx.lineWidth = 1.2;
-        for (let g = 1; g <= 5; g++) {
-          const gy = h * 0.65 + g * (h * 0.062);
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.quadraticCurveTo(w * 0.5, gy + (g % 2 === 0 ? 4 : -4), w, gy);
-          ctx.stroke();
-        }
-
-        // Ceramic plate + realistic shadow
-        const px = w * 0.52;
-        const py = h * 0.62;
-        const pr = Math.min(w, h) * 0.18;
-        ctx.fillStyle = "rgba(0,0,0,0.52)";
-        ctx.beginPath();
-        ctx.ellipse(px, py + pr * 0.44, pr * 1.32, pr * 0.34, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const plateGrad = ctx.createLinearGradient(px - pr, py, px + pr, py);
-        plateGrad.addColorStop(0, "#cfd9e6");
-        plateGrad.addColorStop(0.5, "#ffffff");
-        plateGrad.addColorStop(1, "#b8c7d9");
-        ctx.fillStyle = plateGrad;
-        ctx.beginPath();
-        ctx.ellipse(px, py, pr * 1.26, pr * 0.46, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Banana leaf liner
-        ctx.fillStyle = "#3f7d38";
-        ctx.beginPath();
-        ctx.ellipse(px, py - 2, pr * 0.96, pr * 0.34, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Nasi kuning cone + garnish dots
-        const riceGrad = ctx.createLinearGradient(px - pr * 0.4, py, px + pr * 0.4, py);
-        riceGrad.addColorStop(0, "#e3a11e");
-        riceGrad.addColorStop(0.45, "#ffd24d");
-        riceGrad.addColorStop(1, "#b8740b");
-        ctx.fillStyle = riceGrad;
-        ctx.beginPath();
-        ctx.moveTo(px - pr * 0.46, py - 1);
-        ctx.lineTo(px, py - pr * 0.92);
-        ctx.lineTo(px + pr * 0.46, py - 1);
-        ctx.closePath();
-        ctx.fill();
-
-        // Chili & herb garnish details
-        ctx.fillStyle = "#d93b2b";
-        ctx.beginPath();
-        ctx.arc(px + pr * 0.25, py - 6, 3.2, 0, Math.PI * 2);
-        ctx.arc(px + pr * 0.35, py - 3, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#52b346";
-        ctx.beginPath();
-        ctx.ellipse(px - pr * 0.28, py - 4, 4.5, 2.2, -0.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Curling soft steam plumes
-        const steamY = py - pr * 0.95 - ((t * 12) % 20);
-        ctx.strokeStyle = "rgba(255, 244, 224, 0.42)";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(px - pr * 0.18, steamY);
-        ctx.quadraticCurveTo(px - pr * 0.36, steamY - 10, px - pr * 0.16, steamY - 22);
-        ctx.moveTo(px + pr * 0.16, steamY + 3);
-        ctx.quadraticCurveTo(px + pr * 0.34, steamY - 8, px + pr * 0.14, steamY - 19);
-        ctx.stroke();
+        bg.addColorStop(0, "#47291b"); bg.addColorStop(1, "#120a07");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#704224"; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+        const px = w * 0.52, py = h * 0.62, pr = Math.min(w, h) * 0.18;
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(px, py, pr * 1.26, pr * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.moveTo(px - pr * 0.46, py - 1); ctx.lineTo(px, py - pr * 0.92); ctx.lineTo(px + pr * 0.46, py - 1); ctx.closePath(); ctx.fill();
       }
 
       function drawRealisticScene(ctx, w, h, t, info) {
@@ -1279,6 +922,9 @@
         ctx.restore();
       }
 
+      let activeModalId = null;
+      const modal = document.getElementById("gameModal");
+
       function renderActiveCanvasesNow() {
         visibleCanvases.forEach((canvas) => {
           const article = canvas.closest(".game");
@@ -1307,10 +953,7 @@
         canvasMeta.forEach((_, c) => io.observe(c));
       }
 
-      let lastFrameTime = 0;
-      let lastRealNow = null;
-      let simTimeSec = 0;
-      let rafId = null;
+      let lastFrameTime = 0, lastRealNow = null, simTimeSec = 0, rafId = null;
       const CARD_FRAME_INTERVAL = 1000 / 30;
 
       function tickArtLoop(now) {
@@ -1318,12 +961,7 @@
         if (lastRealNow === null) lastRealNow = now;
         const rawDt = Math.max(0, Math.min((now - lastRealNow) * 0.001, 0.05));
         lastRealNow = now;
-
-        if (prefersReducedMotion) {
-          renderActiveCanvasesNow();
-          return;
-        }
-
+        if (prefersReducedMotion) { renderActiveCanvasesNow(); return; }
         if (!document.hidden) {
           simTimeSec += rawDt;
           if (now - lastFrameTime >= CARD_FRAME_INTERVAL) {
@@ -1335,46 +973,22 @@
       }
 
       function startArtLoop() {
-        if (prefersReducedMotion) {
-          renderActiveCanvasesNow();
-          return;
-        }
-        if (rafId === null) {
-          lastRealNow = null;
-          rafId = requestAnimationFrame(tickArtLoop);
-        }
-      }
-
-      function handleMotionPreferenceChange(event) {
-        prefersReducedMotion = Boolean(event ? event.matches : reducedMotionQuery?.matches);
-        if (prefersReducedMotion) {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          renderActiveCanvasesNow();
-        } else {
-          startArtLoop();
-        }
+        if (prefersReducedMotion) { renderActiveCanvasesNow(); return; }
+        if (rafId === null) { lastRealNow = null; rafId = requestAnimationFrame(tickArtLoop); }
       }
 
       if (reducedMotionQuery) {
-        if (typeof reducedMotionQuery.addEventListener === "function") {
-          reducedMotionQuery.addEventListener("change", handleMotionPreferenceChange);
-        } else if (typeof reducedMotionQuery.addListener === "function") {
-          reducedMotionQuery.addListener(handleMotionPreferenceChange);
-        }
+        reducedMotionQuery.addEventListener("change", (event) => {
+          prefersReducedMotion = Boolean(event.matches);
+          if (prefersReducedMotion && rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+          renderActiveCanvasesNow();
+        });
       }
-
       startArtLoop();
 
       const RECENT_KEY = "zanvora_recent_activity_v1";
       const FOLLOWED_KEY = "zanvora_followed_games_v1";
-      const ALLOWED_ORIGINS = new Set([
-        window.location.origin,
-        "https://fauzanhw.github.io",
-        "null"
-      ]);
+      const ALLOWED_ORIGINS = new Set([window.location.origin, "https://fauzanhw.github.io", "null"]);
 
       document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -1382,38 +996,23 @@
       const searchInput = document.getElementById("gameSearch");
       const filterButtons = [...document.querySelectorAll(".filter")];
       const noResults = document.getElementById("noResults");
-
-      const modal = document.getElementById("gameModal");
       const mClose = document.getElementById("mClose");
       const mBackBtn = document.getElementById("mBackBtn");
       const mFollowBtn = document.getElementById("mFollowBtn");
 
-      let activeFilter = "all";
-      let activeModalId = null;
-      let lastTriggerEl = null;
+      let activeFilter = "all", lastTriggerEl = null;
 
       function readJson(key, fallback) {
-        try {
-          const val = JSON.parse(localStorage.getItem(key) || "null");
-          return val ?? fallback;
-        } catch {
-          return fallback;
-        }
+        try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
       }
-
       function writeJson(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch {}
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
       }
 
       function getRecentMap() { return readJson(RECENT_KEY, {}); }
       function setRecent(gameId, statusText) {
         const map = getRecentMap();
-        map[gameId] = {
-          statusText,
-          updatedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        };
+        map[gameId] = { statusText, updatedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) };
         writeJson(RECENT_KEY, map);
         renderRecentBadges();
       }
@@ -1425,8 +1024,7 @@
 
       function toggleFollow(gameId) {
         const set = getFollowedSet();
-        if (set.has(gameId)) set.delete(gameId);
-        else set.add(gameId);
+        if (set.has(gameId)) set.delete(gameId); else set.add(gameId);
         writeJson(FOLLOWED_KEY, Array.from(set));
         renderFollowButtons();
       }
@@ -1448,8 +1046,7 @@
       function renderRecentBadges() {
         const map = getRecentMap();
         document.querySelectorAll("[data-recent-for]").forEach((el) => {
-          const id = el.getAttribute("data-recent-for");
-          const item = map[id];
+          const item = map[el.getAttribute("data-recent-for")];
           if (item && item.statusText) {
             el.hidden = false;
             el.textContent = `Aktivitas: ${item.statusText} (${item.updatedAt})`;
@@ -1461,28 +1058,21 @@
 
       function syncCardPlayButtons() {
         document.querySelectorAll("[data-play-now]").forEach((link) => {
-          const id = link.getAttribute("data-play-now");
-          const info = GAME_DETAILS[id];
+          const info = GAME_DETAILS[link.getAttribute("data-play-now")];
           const canPlay = Boolean(info && info.status === "available" && info.playUrl);
           link.hidden = !canPlay;
-          if (canPlay) {
-            link.href = info.playUrl;
-          }
+          if (canPlay) link.href = info.playUrl;
         });
       }
 
       function updateGames() {
         const query = searchInput.value.trim().toLowerCase();
         let visibleCount = 0;
-
         cards.forEach((card) => {
-          const matchesName = (card.dataset.name || "").includes(query);
-          const matchesFilter = activeFilter === "all" || card.dataset.status === activeFilter;
-          const show = matchesName && matchesFilter;
+          const show = (card.dataset.name || "").includes(query) && (activeFilter === "all" || card.dataset.status === activeFilter);
           card.hidden = !show;
           if (show) visibleCount++;
         });
-
         noResults.hidden = visibleCount !== 0;
         syncCardPlayButtons();
         if (prefersReducedMotion) renderActiveCanvasesNow();
@@ -1493,45 +1083,33 @@
         if (!info) return;
         activeModalId = gameId;
         lastTriggerEl = triggerEl || document.activeElement;
-
         const badgeEl = document.getElementById("mBadge");
         badgeEl.textContent = info.badge;
         badgeEl.classList.toggle("tag-soon", info.status !== "available");
-
         document.getElementById("mTitle").textContent = info.title;
         document.getElementById("mSub").textContent = info.meta;
         document.getElementById("mDesc").textContent = info.desc;
         document.getElementById("mCtrlDesktop").textContent = info.ctrlDesktop;
         document.getElementById("mCtrlMobile").textContent = info.ctrlMobile;
         document.getElementById("mNotes").innerHTML = info.notes.map((n) => `<li>${n}</li>`).join("");
-
         const playLink = document.getElementById("mPlayLink");
-        if (info.status === "available" && info.playUrl) {
-          playLink.style.display = "inline-flex";
-          playLink.href = info.playUrl;
-        } else {
-          playLink.style.display = "none";
-        }
-
+        if (info.status === "available" && info.playUrl) { playLink.style.display = "inline-flex"; playLink.href = info.playUrl; }
+        else { playLink.style.display = "none"; }
         renderFollowButtons();
-        modal.classList.add("open");
-        modal.setAttribute("aria-hidden", "false");
+        modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
         paintCanvasFrame(document.getElementById("mCanvas"), gameId, simTimeSec);
         mClose.focus();
       }
 
       function closeModal() {
         activeModalId = null;
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
-        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
-          lastTriggerEl.focus();
-        }
+        modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true");
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") lastTriggerEl.focus();
         lastTriggerEl = null;
       }
 
       async function syncFirebasePortal() {
-        if (!FIREBASE_CONFIG.databaseURL) return;
+        if (!FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes("ISI_PROJECT_ID")) return;
         try {
           const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
           const res = await fetch(`${base}/portalGames.json`);
@@ -1540,9 +1118,7 @@
           if (!data || typeof data !== "object") return;
           Object.keys(data).forEach((id) => {
             if (!GAME_DETAILS[id] || typeof data[id] !== "object") return;
-            if (typeof data[id].playUrl === "string" && data[id].playUrl.trim()) {
-              GAME_DETAILS[id].playUrl = data[id].playUrl.trim();
-            }
+            if (typeof data[id].playUrl === "string" && data[id].playUrl.trim()) GAME_DETAILS[id].playUrl = data[id].playUrl.trim();
             if (data[id].status === "available") {
               GAME_DETAILS[id].status = "available";
               GAME_DETAILS[id].badge = "AVAILABLE";
@@ -1557,48 +1133,27 @@
       function handleBackToPortalMessage(msg) {
         const gameId = msg.gameId || msg.game || "LaundryKu";
         const payload = (msg.payload && typeof msg.payload === "object") ? msg.payload : msg;
-
         if (gameId === "LaundryKu") {
-          const day = Number(payload.day);
-          const money = Number(payload.money);
-          if (!Number.isNaN(day) || !Number.isNaN(money)) {
-            const parts = ["Kembali ke studio"];
-            if (!Number.isNaN(day) && day > 0) parts.push(`Hari ${day}`);
-            if (!Number.isNaN(money)) parts.push(`Saldo Rp${Math.round(money).toLocaleString("id-ID")}`);
-            setRecent(gameId, parts.join(" • "));
-          } else {
-            setRecent(gameId, "Kembali ke studio");
-          }
+          const day = Number(payload.day), money = Number(payload.money);
+          const parts = ["Kembali ke studio"];
+          if (!Number.isNaN(day) && day > 0) parts.push(`Hari ${day}`);
+          if (!Number.isNaN(money)) parts.push(`Saldo Rp${Math.round(money).toLocaleString("id-ID")}`);
+          setRecent(gameId, parts.join(" • "));
         } else {
           setRecent(gameId, "Kembali ke studio");
         }
-
-        if (modal.classList.contains("open")) {
-          closeModal();
-        }
-
-        const gamesSection = document.getElementById("games");
-        if (gamesSection) {
-          gamesSection.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
-        }
-
-        window.dispatchEvent(new CustomEvent("zanvora:back-to-portal", {
-          detail: { gameId, payload, raw: msg }
-        }));
+        if (modal.classList.contains("open")) closeModal();
+        document.getElementById("games")?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+        window.dispatchEvent(new CustomEvent("zanvora:back-to-portal", { detail: { gameId, payload, raw: msg } }));
       }
 
       window.addEventListener("message", (event) => {
-        if (event.origin && event.origin !== "null" && !ALLOWED_ORIGINS.has(event.origin)) {
-          return;
-        }
-
+        if (event.origin && event.origin !== "null" && !ALLOWED_ORIGINS.has(event.origin)) return;
         const msg = event.data;
         if (!msg || typeof msg !== "object") return;
-
         const isStudioGameMessage = msg.source === "ZANVORA_GAME";
         const isDirectBackMessage = msg.type === "back_to_portal" && (msg.game || msg.gameId);
         if (!isStudioGameMessage && !isDirectBackMessage) return;
-
         const gameId = msg.gameId || msg.game;
         if (!gameId) return;
 
@@ -1606,49 +1161,230 @@
           setRecent(gameId, "Baru dibuka");
         } else if (msg.type === "level_complete") {
           setRecent(gameId, `Level ${msg.payload?.level ?? "-"} • Skor ${msg.payload?.score ?? 0}`);
+          if (typeof window.zanvoraSubmitScore === "function" && typeof msg.payload?.score === "number") {
+            window.zanvoraSubmitScore(gameId, msg.payload.score);
+          }
+        } else if (msg.type === "submit_score" && typeof msg.score === "number") {
+          if (typeof window.zanvoraSubmitScore === "function") {
+            window.zanvoraSubmitScore(gameId, msg.score);
+          }
         } else if (msg.type === "back_to_portal") {
           handleBackToPortalMessage(msg);
         }
       });
 
-      document.querySelectorAll("[data-detail]").forEach((btn) => {
-        btn.addEventListener("click", () => openModal(btn.getAttribute("data-detail"), btn));
-      });
-      document.querySelectorAll("[data-follow]").forEach((btn) => {
-        btn.addEventListener("click", () => toggleFollow(btn.getAttribute("data-follow")));
-      });
-      mFollowBtn.addEventListener("click", () => {
-        if (activeModalId) toggleFollow(activeModalId);
-      });
-
+      document.querySelectorAll("[data-detail]").forEach((btn) => btn.addEventListener("click", () => openModal(btn.getAttribute("data-detail"), btn)));
+      document.querySelectorAll("[data-follow]").forEach((btn) => btn.addEventListener("click", () => toggleFollow(btn.getAttribute("data-follow"))));
+      mFollowBtn.addEventListener("click", () => { if (activeModalId) toggleFollow(activeModalId); });
       searchInput.addEventListener("input", updateGames);
       filterButtons.forEach((button) => {
         button.addEventListener("click", () => {
           activeFilter = button.dataset.filter;
-          filterButtons.forEach((item) => {
-            const selected = item === button;
-            item.classList.toggle("active", selected);
-            item.setAttribute("aria-pressed", String(selected));
-          });
+          filterButtons.forEach((item) => { item.classList.toggle("active", item === button); item.setAttribute("aria-pressed", String(item === button)); });
           updateGames();
         });
         button.setAttribute("aria-pressed", String(button.classList.contains("active")));
       });
-
       mClose.addEventListener("click", closeModal);
       mBackBtn.addEventListener("click", closeModal);
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
-      });
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
       renderFollowButtons();
       renderRecentBadges();
       syncCardPlayButtons();
       syncFirebasePortal();
     })();
+  </script>
+
+  <!-- Firebase Google Auth + Multi-Game Leaderboard (Guest Blocked from Ranking) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const cfg = window.ZANVORA_FIREBASE_CONFIG || {};
+    const gameDetails = window.ZANVORA_GAME_DETAILS || {};
+    const isConfigured = Boolean(cfg.apiKey && cfg.databaseURL && !String(cfg.apiKey).startsWith("ISI_"));
+
+    const authBox = document.getElementById("authBox");
+    const lbBanner = document.getElementById("lbAuthBanner");
+    const lbBannerText = document.getElementById("lbBannerText");
+    const lbTabs = document.getElementById("lbTabs");
+    const lbBody = document.getElementById("lbBody");
+
+    let currentUser = null;
+    let activeTab = "global";
+    let leaderboardCache = {};
+
+    const TAB_ITEMS = [
+      { id: "global", label: "Global (Semua Game)" },
+      ...Object.entries(gameDetails).map(([id, info]) => ({ id, label: info.title }))
+    ];
+
+    function renderTabs() {
+      lbTabs.innerHTML = "";
+      TAB_ITEMS.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `lb-tab${activeTab === t.id ? " active" : ""}`;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          activeTab = t.id;
+          renderTabs();
+          renderLeaderboardTable();
+        });
+        lbTabs.appendChild(btn);
+      });
+    }
+
+    function computeRows(tabId) {
+      const gamesMap = leaderboardCache || {};
+      if (tabId === "global") {
+        const totals = new Map();
+        Object.values(gamesMap).forEach((perGame) => {
+          if (!perGame || typeof perGame !== "object") return;
+          Object.entries(perGame).forEach(([uid, entry]) => {
+            if (!entry || typeof entry.score !== "number") return;
+            const prev = totals.get(uid) || { uid, name: entry.name || "Pemain Google", photoURL: entry.photoURL || "", score: 0 };
+            prev.score += entry.score;
+            if (entry.name) prev.name = entry.name;
+            if (entry.photoURL) prev.photoURL = entry.photoURL;
+            totals.set(uid, prev);
+          });
+        });
+        return Array.from(totals.values()).sort((a, b) => b.score - a.score);
+      }
+      const perGame = gamesMap[tabId] || {};
+      return Object.entries(perGame)
+        .map(([uid, entry]) => ({
+          uid,
+          name: entry?.name || "Pemain Google",
+          photoURL: entry?.photoURL || "",
+          score: Number(entry?.score || 0)
+        }))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function renderLeaderboardTable() {
+      if (!isConfigured) {
+        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>FIREBASE_CONFIG</code> terlebih dahulu untuk mengaktifkan Login Google & Peringkat Realtime.</td></tr>';
+        return;
+      }
+      const rows = computeRows(activeTab).slice(0, 20);
+      if (!rows.length) {
+        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Belum ada skor dari pemain yang login Google.</td></tr>';
+        return;
+      }
+      lbBody.innerHTML = rows.map((row, idx) => {
+        const safeName = String(row.name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const avatar = row.photoURL
+          ? `<img class="lb-avatar" src="${row.photoURL}" alt="" referrerpolicy="no-referrer">`
+          : `<span class="lb-avatar" aria-hidden="true"></span>`;
+        return `<tr>
+          <td>#${idx + 1}</td>
+          <td><div class="lb-player">${avatar}<span>${safeName}</span></div></td>
+          <td class="lb-score">${Math.round(row.score).toLocaleString("id-ID")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    let auth = null, db = null, provider = null;
+
+    function updateAuthUI() {
+      if (currentUser) {
+        const safeName = currentUser.displayName || "Pemain Google";
+        const avatar = currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt="" referrerpolicy="no-referrer">` : "";
+        authBox.innerHTML = `
+          <span class="auth-user">${avatar}<span>${safeName}</span></span>
+          <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
+        `;
+        document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
+        lbBanner.classList.remove("guest");
+        lbBannerText.textContent = `Login Google aktif (${safeName}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
+        lbBanner.querySelector("button")?.remove();
+      } else {
+        authBox.innerHTML = `<button class="btn-auth" type="button" id="googleLoginBtn">Login Google</button>`;
+        document.getElementById("googleLoginBtn")?.addEventListener("click", loginGoogle);
+        lbBanner.classList.add("guest");
+        lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.";
+        if (!document.getElementById("lbLoginBtn")) {
+          const btn = document.createElement("button");
+          btn.className = "btn-auth";
+          btn.type = "button";
+          btn.id = "lbLoginBtn";
+          btn.textContent = "Login Google";
+          btn.addEventListener("click", loginGoogle);
+          lbBanner.appendChild(btn);
+        }
+      }
+    }
+
+    async function loginGoogle() {
+      if (!isConfigured || !auth) {
+        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi.");
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+        window.zanvoraShowToast?.("Berhasil login dengan Google.");
+      } catch (err) {
+        window.zanvoraShowToast?.("Login Google dibatalkan atau gagal.");
+      }
+    }
+
+    // Helper resmi untuk game di ./games/... (guest otomatis ditolak)
+    window.zanvoraSubmitScore = async function (gameId, score) {
+      if (!currentUser) {
+        window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
+        return { ok: false, reason: "guest" };
+      }
+      if (!isConfigured || !db || !gameDetails[gameId]) {
+        return { ok: false, reason: "unconfigured" };
+      }
+      const numericScore = Number(score);
+      if (!Number.isFinite(numericScore) || numericScore < 0) return { ok: false, reason: "invalid_score" };
+
+      const scoreRef = ref(db, `leaderboards/${gameId}/${currentUser.uid}`);
+      const snap = await get(scoreRef);
+      const prevScore = snap.exists() ? Number(snap.val()?.score || 0) : 0;
+      const bestScore = Math.max(prevScore, Math.round(numericScore));
+
+      await set(scoreRef, {
+        name: currentUser.displayName || "Pemain Google",
+        photoURL: currentUser.photoURL || "",
+        score: bestScore,
+        updatedAt: Date.now()
+      });
+      window.zanvoraShowToast?.(`Skor ${gameDetails[gameId].title} tersimpan ke peringkat.`);
+      return { ok: true, score: bestScore };
+    };
+
+    window.zanvoraGetAuthUser = function () {
+      return currentUser ? { uid: currentUser.uid, displayName: currentUser.displayName, photoURL: currentUser.photoURL } : null;
+    };
+
+    renderTabs();
+    updateAuthUI();
+    renderLeaderboardTable();
+
+    if (isConfigured) {
+      const app = initializeApp(cfg);
+      auth = getAuth(app);
+      db = getDatabase(app);
+      provider = new GoogleAuthProvider();
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user || null;
+        updateAuthUI();
+        window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+      });
+
+      onValue(ref(db, "leaderboards"), (snap) => {
+        leaderboardCache = snap.exists() ? snap.val() : {};
+        renderLeaderboardTable();
+      });
+    }
   </script>
 
   <!-- Crisp Live Chat Widget -->
