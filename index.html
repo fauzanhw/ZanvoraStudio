@@ -66,26 +66,22 @@
     .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
 
     .game-tools { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:0 0 18px; flex-wrap:wrap; }
-    .search-box { display:flex; align-items:center; gap:9px; min-width:min(100%,250px); padding:10px 13px; border:1px solid var(--line); border-radius:11px; background:#ffffff08; color:var(--muted); }
+    .search-box { display:flex; align-items:center; gap:9px; min-width:min(100%,280px); padding:10px 13px; border:1px solid var(--line); border-radius:11px; background:#ffffff08; color:var(--muted); }
     .search-box input { width:100%; color:var(--text); background:transparent; border:0; outline:0; font:inherit; font-size:13px; }
     .search-box input::placeholder { color:#8190af; }
-    .filters { display:flex; gap:7px; flex-wrap:wrap; }
-    .filter { padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#ffffff08; color:var(--muted); font:700 11px inherit; cursor:pointer; }
-    .filter.active { color:#061322; border-color:transparent; background:linear-gradient(100deg,#65e0ff,#5997ff); }
     .no-results { color:var(--muted); padding:16px 0; }
 
-    .games { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+    .games { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
     .game { overflow:hidden; border:1px solid var(--line); border-radius:20px; background: linear-gradient(145deg,#121d35,#0b1224); transition:.25s; display:flex; flex-direction:column; }
     .game[hidden] { display:none; }
     .game:hover { transform: translateY(-5px); border-color:#53bdff88; box-shadow:0 18px 45px #0005; }
     .art { height: 224px; position:relative; overflow:hidden; background: #070d1a; border-bottom: 1px solid rgba(135,170,255,.18); }
     .art-canvas { width: 100%; height: 100%; display: block; }
-    .art-vignette { position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 -22px 34px rgba(4,8,18,.52), inset 0 1px 0 rgba(255,255,255,.14); }
+    .art-vignette { position:absolute; inset:0; pointer-events:none; box-shadow: inset 0 -26px 38px rgba(4,8,18,.58), inset 0 1px 0 rgba(255,255,255,.18); }
     .game-body { padding:20px; display:flex; flex-direction:column; flex:1; }
     .game-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .game h3 { margin:0; font-size:19px; }
     .tag { color:#9bdfff; background:#1b4160aa; border:1px solid #4bbfff44; border-radius:99px; padding:6px 9px; font-size:9px; font-weight:900; letter-spacing:.1em; white-space:nowrap; }
-    .tag-soon { color:#d3c2ff; background:#39265aaa; border-color:#a77aff44; }
     .game-meta-line { font-size:11.5px; color:#8edfff; margin-top:8px; font-weight:600; }
     .game-recent-line { font-size:12px; color:#7cf2be; margin-top:4px; font-weight:600; }
     .game-body p { color:var(--muted); font-size:13px; line-height:1.65; min-height:42px; margin:10px 0 16px; }
@@ -152,11 +148,12 @@
       .btn:hover, .game:hover { transform: none; }
     }
 
+    @media(max-width:960px) {
+      .games { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
     @media(max-width:520px) {
       .game-tools { align-items:stretch; }
       .search-box { width:100%; }
-      .filters { width:100%; }
-      .filter { flex:1; }
       .ctrl-grid { grid-template-columns:1fr; }
     }
     @media(max-width:700px) {
@@ -165,7 +162,7 @@
       nav { gap:14px; font-size:12px; }
       .hero { padding:66px 0 42px; }
       .orbital { margin-top:38px; height:140px; }
-      .art { height: 196px; }
+      .art { height: 204px; }
       .games { grid-template-columns:1fr; }
       .about { grid-template-columns:1fr; }
       .section-head { align-items:start; flex-direction:column; }
@@ -227,11 +224,6 @@
           </svg>
           <input id="gameSearch" type="search" placeholder="Cari game..." aria-label="Cari game">
         </label>
-        <div class="filters" role="group" aria-label="Filter game">
-          <button class="filter active" type="button" data-filter="all">Semua</button>
-          <button class="filter" type="button" data-filter="available">Tersedia</button>
-          <button class="filter" type="button" data-filter="soon">Coming Soon</button>
-        </div>
       </div>
       <p class="no-results" id="noResults" hidden>Game tidak ditemukan.</p>
       <div class="games" id="gamesList"></div>
@@ -270,7 +262,7 @@
       <div class="about">
         <div class="about-card">
           <h3>CREATE • PLAY • INNOVATE</h3>
-          <p>Zanvora Studio adalah identitas kreatif untuk proyek-proyek game yang kami kembangkan. Halaman ini menjadi tempat untuk menemukan game yang sudah tersedia dan mengikuti game yang akan datang.</p>
+          <p>Zanvora Studio adalah identitas kreatif untuk proyek-proyek game yang kami kembangkan. Halaman ini menjadi tempat untuk menemukan game yang sudah tersedia dan mengikuti pembaruan terbaru.</p>
           <p>Jelajahi koleksi game kami dan nantikan pembaruan berikutnya!</p>
         </div>
         <div class="values">
@@ -398,9 +390,10 @@
           notes: [
             "Tema arena berbeda di tiap level dengan suasana lebih hidup.",
             "Pola rintangan dapat teracak ulang saat mencoba kembali atau melewati rintangan.",
-            "Toko skin menyediakan pilihan skin premium dan edisi terbatas."
+            "Toko skin menyediakan pilihan skin premium dan edisi terbatas.",
+            "Login Google dikelola terpusat di portal Zanvora Studio."
           ],
-          playUrl: "https://fauzanhw.github.io/Rolling-Ball-Ultimate/"
+          playUrl: "https://fauzanhw.github.io/Rolling-Ball-Ultimate/?auth=portal&hideLogin=1"
         },
         "laundryku": {
           title: "LaundryKu",
@@ -437,48 +430,6 @@
             "Progres koloni tersimpan otomatis melalui localStorage."
           ],
           playUrl: `${GAMES_DIR}/antkingdom/index.html`
-        },
-        "coin-hunter-2d": {
-          title: "Coin Hunter 2D",
-          status: "soon",
-          badge: "COMING SOON",
-          genre: "2D Platformer • Adventure",
-          meta: "Oleh Zanvora Studio • 2D Platformer",
-          scene: "coins",
-          summary: "Petualangan mengumpulkan koin akan segera hadir.",
-          desc: "Game petualangan 2D mengumpulkan koin dan melewati rintangan yang sedang dalam tahap pengembangan.",
-          ctrlDesktop: "A / D atau Panah Kiri/Kanan untuk gerak, Spasi untuk lompat (dalam pengembangan).",
-          ctrlMobile: "Tombol arah dan lompat virtual di layar (dalam pengembangan).",
-          notes: ["Sedang dalam tahap perancangan level dan mekanik dasar."],
-          playUrl: `${GAMES_DIR}/coin-hunter-2d/index.html`
-        },
-        "badminton-3d": {
-          title: "Badminton 3D",
-          status: "soon",
-          badge: "COMING SOON",
-          genre: "3D Sports • Arcade",
-          meta: "Oleh Zanvora Studio • 3D Sports",
-          scene: "court",
-          summary: "Rasakan pengalaman pertandingan badminton dalam game 3D.",
-          desc: "Pertandingan badminton 3D di browser dengan fokus pada timing pukulan dan alur rally.",
-          ctrlDesktop: "Kontrol pergerakan dan variasi pukulan (dalam pengembangan).",
-          ctrlMobile: "Kontrol geser dan tombol pukulan di layar (dalam pengembangan).",
-          notes: ["Sedang menyiapkan fisika pukulan dan mode pertandingan."],
-          playUrl: `${GAMES_DIR}/badminton-3d/index.html`
-        },
-        "rumah-makan-nusantara": {
-          title: "Rumah Makan Nusantara",
-          status: "soon",
-          badge: "COMING SOON",
-          genre: "Simulation • Management",
-          meta: "Oleh Zanvora Studio • Simulation",
-          scene: "kitchen",
-          summary: "Bangun dan kelola rumah makan dengan cita rasa Nusantara.",
-          desc: "Kelola rumah makan khas Nusantara, sajikan hidangan, dan kembangkan usaha secara bertahap.",
-          ctrlDesktop: "Klik dan kelola pesanan serta meja menggunakan mouse.",
-          ctrlMobile: "Ketuk layar untuk menyiapkan hidangan dan melayani pelanggan.",
-          notes: ["Sedang dalam tahap pengembangan sistem manajemen dan progres."],
-          playUrl: `${GAMES_DIR}/rumah-makan-nusantara/index.html`
         }
       };
       window.ZANVORA_GAME_DETAILS = GAME_DETAILS;
@@ -498,11 +449,10 @@
       function renderGameCards() {
         const frag = document.createDocumentFragment();
         Object.entries(GAME_DETAILS).forEach(([id, info]) => {
-          const isSoon = info.status !== "available";
           const article = document.createElement("article");
           article.className = "game";
           article.dataset.id = id;
-          article.dataset.status = isSoon ? "soon" : "available";
+          article.dataset.status = "available";
           article.dataset.name = `${info.title} ${id} ${info.genre || ""} ${info.summary || ""}`.toLowerCase();
 
           const artDiv = document.createElement("div");
@@ -530,8 +480,8 @@
           h3.textContent = info.title;
 
           const tagSpan = document.createElement("span");
-          tagSpan.className = isSoon ? "tag tag-soon" : "tag";
-          tagSpan.textContent = info.badge || (isSoon ? "COMING SOON" : "AVAILABLE");
+          tagSpan.className = "tag";
+          tagSpan.textContent = info.badge || "AVAILABLE";
 
           topDiv.appendChild(h3);
           topDiv.appendChild(tagSpan);
@@ -557,14 +507,14 @@
           playLink.href = info.playUrl || "#";
           playLink.target = "_blank";
           playLink.rel = "noopener noreferrer";
-          playLink.hidden = isSoon || !info.playUrl;
+          playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
           const detailBtn = document.createElement("button");
           detailBtn.className = "btn btn-ghost";
           detailBtn.type = "button";
           detailBtn.dataset.detail = id;
-          detailBtn.textContent = isSoon ? "INFO & DETAIL" : "DETAIL";
+          detailBtn.textContent = "DETAIL";
 
           const followBtn = document.createElement("button");
           followBtn.className = "btn btn-follow";
@@ -596,16 +546,11 @@
         : null;
       let prefersReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
 
-      const SCENE_KEYS = ["track", "laundry", "colony", "coins", "court", "kitchen"];
-
       function resolveSceneType(info) {
-        if (info && info.scene && SCENE_KEYS.includes(info.scene)) return info.scene;
+        if (info && info.scene) return info.scene;
         const text = `${info?.genre || ""} ${info?.title || ""}`.toLowerCase();
-        if (text.includes("laundry") || text.includes("kos")) return "laundry";
+        if (text.includes("laundry")) return "laundry";
         if (text.includes("ant") || text.includes("colony")) return "colony";
-        if (text.includes("2d") || text.includes("coin") || text.includes("farm") || text.includes("lembah")) return "coins";
-        if (text.includes("badminton") || text.includes("sport") || text.includes("bus")) return "court";
-        if (text.includes("makan") || text.includes("kuliner") || text.includes("food")) return "kitchen";
         return "track";
       }
 
@@ -616,91 +561,448 @@
         ctx.lineJoin = "round";
       }
 
-      function drawSkyAndHills(ctx, w, h, topCol, midCol, botCol, hillFar, hillNear, sunCol, sunXRatio, sunYRatio) {
-        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        sky.addColorStop(0, topCol); sky.addColorStop(0.55, midCol); sky.addColorStop(1, botCol);
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-        const sx = w * sunXRatio, sy = h * sunYRatio, sr = Math.min(w, h) * 0.16;
-        const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr * 2.8);
-        halo.addColorStop(0, sunCol + "88"); halo.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = hillFar; ctx.beginPath();
-        ctx.moveTo(0, h * 0.62); ctx.quadraticCurveTo(w * 0.24, h * 0.36, w * 0.52, h * 0.56);
-        ctx.quadraticCurveTo(w * 0.78, h * 0.38, w, h * 0.58); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = hillNear; ctx.beginPath();
-        ctx.moveTo(0, h * 0.68); ctx.quadraticCurveTo(w * 0.3, h * 0.48, w * 0.62, h * 0.64);
-        ctx.quadraticCurveTo(w * 0.85, h * 0.52, w, h * 0.67); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-      }
-
-      function drawChromeBall(ctx, cx, cy, r, t) {
-        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-        const env = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
-        env.addColorStop(0, "#cfe9ff"); env.addColorStop(0.5, "#112440"); env.addColorStop(1, "#0b1426");
-        ctx.fillStyle = env; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.88)";
-        ctx.beginPath(); ctx.ellipse(cx - r * 0.34, cy - r * 0.36, r * 0.32, r * 0.15, -0.58 + Math.sin(t) * 0.05, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
       }
 
       function drawTrackScene(ctx, w, h, t) {
-        drawSkyAndHills(ctx, w, h, "#142d59", "#24528f", "#7ab3e3", "#1e3a54", "#15293e", "#fff7d1", 0.74, 0.22);
-        const shift = Math.sin(t * 0.8) * (w * 0.015);
-        const deckGrad = ctx.createLinearGradient(0, h * 0.52, 0, h);
-        deckGrad.addColorStop(0, "#5e728f"); deckGrad.addColorStop(1, "#141d2b");
-        ctx.fillStyle = deckGrad; ctx.beginPath();
-        ctx.moveTo(w * 0.39 + shift, h * 0.54); ctx.lineTo(w * 0.61 + shift, h * 0.54);
-        ctx.lineTo(w * 0.94, h); ctx.lineTo(w * 0.06, h); ctx.closePath(); ctx.fill();
-        drawChromeBall(ctx, w * 0.51 + Math.sin(t * 1.1) * (w * 0.055), h * 0.72, Math.min(w, h) * 0.14, t);
+        // Sky atmosphere
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+        sky.addColorStop(0, "#0b1a36");
+        sky.addColorStop(0.38, "#1b4378");
+        sky.addColorStop(0.75, "#4c89c2");
+        sky.addColorStop(1, "#a9d2f2");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft glowing sun & lens flare
+        const sx = w * 0.76, sy = h * 0.2;
+        const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, h * 0.45);
+        halo.addColorStop(0, "rgba(255,250,220,0.95)");
+        halo.addColorStop(0.18, "rgba(255,220,150,0.45)");
+        halo.addColorStop(0.5, "rgba(120,190,255,0.12)");
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distant layered clouds
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        for (let i = 0; i < 4; i++) {
+          const cx = ((i * w * 0.34 + t * (6 + i * 2)) % (w + 140)) - 70;
+          const cy = h * (0.18 + (i % 2) * 0.08);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 46, 13, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 22, cy - 5, 30, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Far mountain silhouette & mist
+        ctx.fillStyle = "#1a3350";
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.62);
+        ctx.lineTo(w * 0.14, h * 0.42);
+        ctx.lineTo(w * 0.29, h * 0.54);
+        ctx.lineTo(w * 0.48, h * 0.37);
+        ctx.lineTo(w * 0.68, h * 0.55);
+        ctx.lineTo(w * 0.86, h * 0.4);
+        ctx.lineTo(w, h * 0.52);
+        ctx.lineTo(w, h); ctx.lineTo(0, h);
+        ctx.closePath(); ctx.fill();
+
+        const mist = ctx.createLinearGradient(0, h * 0.48, 0, h * 0.72);
+        mist.addColorStop(0, "rgba(180,218,248,0)");
+        mist.addColorStop(1, "rgba(180,218,248,0.28)");
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, h * 0.48, w, h * 0.24);
+
+        // Elevated metallic sky-track with perspective rails
+        const sway = Math.sin(t * 0.65) * w * 0.018;
+        const txL = w * 0.39 + sway, txR = w * 0.61 + sway, ty = h * 0.47;
+        const bxL = w * 0.05, bxR = w * 0.95;
+
+        // Track underside shadow
+        ctx.fillStyle = "rgba(4,9,18,0.45)";
+        ctx.beginPath();
+        ctx.moveTo(txL - 4, ty + 8); ctx.lineTo(txR + 4, ty + 8);
+        ctx.lineTo(bxR + 12, h); ctx.lineTo(bxL - 12, h);
+        ctx.closePath(); ctx.fill();
+
+        const deckGrad = ctx.createLinearGradient(0, ty, 0, h);
+        deckGrad.addColorStop(0, "#7084a1");
+        deckGrad.addColorStop(0.45, "#36465f");
+        deckGrad.addColorStop(1, "#121a29");
+        ctx.fillStyle = deckGrad;
+        ctx.beginPath();
+        ctx.moveTo(txL, ty); ctx.lineTo(txR, ty);
+        ctx.lineTo(bxR, h); ctx.lineTo(bxL, h);
+        ctx.closePath(); ctx.fill();
+
+        // Moving perspective segments (gives real speed feel)
+        const segCount = 9;
+        for (let i = 0; i < segCount; i++) {
+          const p = ((i + (t * 1.65) % 1) / segCount);
+          const py = ty + (h - ty) * Math.pow(p, 1.55);
+          const lX = txL + (bxL - txL) * Math.pow(p, 1.55);
+          const rX = txR + (bxR - txR) * Math.pow(p, 1.55);
+          ctx.strokeStyle = `rgba(190,225,255,${0.12 + p * 0.25})`;
+          ctx.lineWidth = 1 + p * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lX, py); ctx.lineTo(rX, py);
+          ctx.stroke();
+
+          // Cyan LED guide strips on edges
+          ctx.strokeStyle = `rgba(56,200,255,${0.35 + p * 0.5})`;
+          ctx.lineWidth = 1.2 + p * 1.8;
+          ctx.beginPath();
+          ctx.moveTo(lX + 3, py); ctx.lineTo(lX + 10 * (0.4 + p), py);
+          ctx.moveTo(rX - 3, py); ctx.lineTo(rX - 10 * (0.4 + p), py);
+          ctx.stroke();
+        }
+
+        // Steel side guardrails
+        ctx.strokeStyle = "#b8cde6";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(txL, ty); ctx.lineTo(bxL, h);
+        ctx.moveTo(txR, ty); ctx.lineTo(bxR, h);
+        ctx.stroke();
+
+        // Hero metallic sphere with contact shadow & sky reflection
+        const ballX = w * 0.5 + Math.sin(t * 1.15) * (w * 0.085);
+        const ballBounce = Math.abs(Math.sin(t * 2.3)) * 5;
+        const ballY = h * 0.72 - ballBounce;
+        const ballR = Math.min(w, h) * 0.145;
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(0,0,0,0.52)";
+        ctx.beginPath();
+        ctx.ellipse(ballX, h * 0.72 + ballR * 0.88, ballR * (1.05 - ballBounce * 0.03), ballR * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sphere clipping & chrome reflection
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.clip();
+        const chrome = ctx.createRadialGradient(ballX - ballR * 0.35, ballY - ballR * 0.35, ballR * 0.05, ballX, ballY, ballR);
+        chrome.addColorStop(0, "#ffffff");
+        chrome.addColorStop(0.2, "#b5dcff");
+        chrome.addColorStop(0.5, "#1b365d");
+        chrome.addColorStop(0.78, "#0e192d");
+        chrome.addColorStop(1, "#4d86c2");
+        ctx.fillStyle = chrome;
+        ctx.fillRect(ballX - ballR, ballY - ballR, ballR * 2, ballR * 2);
+
+        // Rotating meridian stripe for realistic rolling
+        const stripeX = ballX + Math.sin(t * 2.4) * ballR * 0.7;
+        ctx.strokeStyle = "rgba(80,220,255,0.45)";
+        ctx.lineWidth = ballR * 0.16;
+        ctx.beginPath();
+        ctx.ellipse(stripeX, ballY, ballR * 0.28, ballR * 1.15, 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Horizon reflection band inside metal
+        ctx.fillStyle = "rgba(255,245,215,0.22)";
+        ctx.fillRect(ballX - ballR, ballY - 2, ballR * 2, 5);
+
+        // Crisp specular highlight
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.beginPath();
+        ctx.ellipse(ballX - ballR * 0.36, ballY - ballR * 0.38, ballR * 0.3, ballR * 0.14, -0.58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle rim glow around chrome ball
+        ctx.strokeStyle = "rgba(130,220,255,0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       function drawLaundryScene(ctx, w, h, t) {
-        ctx.fillStyle = "#223047"; ctx.fillRect(0, 0, w, h);
-        const cols = 3, gap = Math.max(8, w * 0.022), totalW = w * 0.58, startX = w * 0.07;
-        const unitW = (totalW - gap * (cols - 1)) / cols, unitH = h * 0.53, startY = h * 0.19;
+        // Warm realistic laundromat wall & glossy tiled floor
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        wallGrad.addColorStop(0, "#1c2a3f");
+        wallGrad.addColorStop(1, "#2f435e");
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle ceramic wall tile lines
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h * 0.74); ctx.stroke();
+        }
+        for (let y = 0; y < h * 0.74; y += 22) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Ceiling pendant warm light cone
+        const lx = w * 0.5, ly = h * 0.03;
+        const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly + h * 0.15, h * 0.75);
+        glow.addColorStop(0, "rgba(255,244,214,0.34)");
+        glow.addColorStop(0.55, "rgba(130,205,255,0.09)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        // Tiled reflective floor
+        const floorY = h * 0.72;
+        const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+        floorGrad.addColorStop(0, "#1e2938");
+        floorGrad.addColorStop(1, "#0d131d");
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        // Perspective floor lines
+        ctx.strokeStyle = "rgba(160,200,240,0.09)";
+        for (let i = -3; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * (0.1 + i * 0.14), floorY);
+          ctx.lineTo(w * (0.0 + i * 0.2), h);
+          ctx.stroke();
+        }
+
+        // Row of 3 photorealistic stainless front-load washers
+        const cols = 3, gap = Math.max(8, w * 0.028);
+        const totalW = w * 0.76, startX = (w - totalW) * 0.5;
+        const unitW = (totalW - gap * (cols - 1)) / cols;
+        const unitH = h * 0.56, startY = floorY - unitH + 2;
+
         for (let i = 0; i < cols; i++) {
           const x = startX + i * (unitW + gap);
-          ctx.fillStyle = "#8ea3bf"; ctx.fillRect(x, startY, unitW, unitH);
-          const cx = x + unitW * 0.5, cy = startY + unitH * 0.59, dr = Math.min(unitW, unitH) * 0.28;
-          ctx.fillStyle = "#10243d"; ctx.beginPath(); ctx.arc(cx, cy, dr * 0.88, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,0.68)";
-          ctx.beginPath(); ctx.arc(cx + Math.cos(t * 2.2 + i) * dr * 0.25, cy + Math.sin(t * 2.2 + i) * dr * 0.25, dr * 0.24, 0, Math.PI * 2); ctx.fill();
+
+          // Machine floor reflection
+          ctx.fillStyle = "rgba(90,170,255,0.08)";
+          ctx.fillRect(x + 2, floorY, unitW - 4, h * 0.14);
+
+          // Stainless steel body gradient
+          const bodyGrad = ctx.createLinearGradient(x, startY, x + unitW, startY + unitH);
+          bodyGrad.addColorStop(0, "#d8e4f2");
+          bodyGrad.addColorStop(0.45, "#9bb0c9");
+          bodyGrad.addColorStop(1, "#5c708a");
+          drawRoundedRect(ctx, x, startY, unitW, unitH, 7);
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.38)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Top control panel fascia
+          drawRoundedRect(ctx, x + 3, startY + 3, unitW - 6, unitH * 0.18, 4);
+          ctx.fillStyle = "#162235";
+          ctx.fill();
+
+          // Digital LED status dot & glowing bar
+          ctx.fillStyle = i === 1 ? "#50e6b1" : "#38c8ff";
+          ctx.fillRect(x + 8, startY + 8, unitW * 0.32, 4);
+          ctx.beginPath();
+          ctx.arc(x + unitW - 11, startY + 10, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffd042";
+          ctx.fill();
+
+          // Chrome door ring & glass drum
+          const cx = x + unitW * 0.5, cy = startY + unitH * 0.61;
+          const dr = Math.min(unitW, unitH) * 0.31;
+
+          const chromeRing = ctx.createLinearGradient(cx - dr, cy - dr, cx + dr, cy + dr);
+          chromeRing.addColorStop(0, "#f2f8ff");
+          chromeRing.addColorStop(0.5, "#3a4d66");
+          chromeRing.addColorStop(1, "#cfe2f5");
+          ctx.beginPath(); ctx.arc(cx, cy, dr, 0, Math.PI * 2);
+          ctx.fillStyle = chromeRing; ctx.fill();
+
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.8, 0, Math.PI * 2); ctx.clip();
+
+          // Deep water background
+          const water = ctx.createLinearGradient(cx, cy - dr, cx, cy + dr);
+          water.addColorStop(0, "#0b2442");
+          water.addColorStop(0.5, "#15578f");
+          water.addColorStop(1, "#2bb3eb");
+          ctx.fillStyle = water;
+          ctx.fillRect(cx - dr, cy - dr, dr * 2, dr * 2);
+
+          // Spinning colorful laundry & foam bubbles
+          const speed = (i === 1 ? 3.2 : 2.1) * (i % 2 === 0 ? 1 : -1);
+          const angle = t * speed + i * 1.9;
+          const fabricColors = ["#ff7a9e", "#ffd45e", "#76f2c7"];
+          ctx.fillStyle = fabricColors[i % fabricColors.length];
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(angle) * dr * 0.32, cy + Math.sin(angle) * dr * 0.25, dr * 0.34, dr * 0.22, angle, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          for (let b = 0; b < 5; b++) {
+            const ba = angle * 1.15 + b * 1.25;
+            const br = dr * (0.24 + (b % 3) * 0.14);
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br, dr * (0.1 + (b % 2) * 0.06), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Curved glass glare
+          ctx.fillStyle = "rgba(255,255,255,0.34)";
+          ctx.beginPath();
+          ctx.ellipse(cx - dr * 0.26, cy - dr * 0.28, dr * 0.42, dr * 0.15, -0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Rising ambient soap steam particles
+        for (let s = 0; s < 6; s++) {
+          const prog = (t * 0.45 + s * 0.17) % 1;
+          const sx = w * (0.22 + (s % 3) * 0.28) + Math.sin(t * 1.5 + s) * 8;
+          const sy = startY - prog * h * 0.18;
+          ctx.fillStyle = `rgba(220,245,255,${(1 - prog) * 0.22})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4 + prog * 9, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
       function drawColonyScene(ctx, w, h, t) {
-        ctx.fillStyle = "#3f291a"; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "#100905"; ctx.lineWidth = Math.max(15, h * 0.12);
-        ctx.beginPath(); ctx.moveTo(w * 0.1, h * 0.35); ctx.lineTo(w * 0.85, h * 0.72); ctx.stroke();
-        const prog = (t * 0.18) % 1;
-        ctx.fillStyle = "#62b54c"; ctx.beginPath(); ctx.arc(w * (0.14 + prog * 0.68), h * (0.37 + prog * 0.32), 5, 0, Math.PI * 2); ctx.fill();
-      }
+        // Organic cross-section earth strata (sky/grass top + rich layered soil)
+        const grassH = h * 0.2;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, grassH);
+        skyGrad.addColorStop(0, "#1d3d35");
+        skyGrad.addColorStop(1, "#437d57");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, grassH);
 
-      function drawCoinsScene(ctx, w, h, t) {
-        drawSkyAndHills(ctx, w, h, "#163057", "#295f99", "#87c2e8", "#2a5c4b", "#183b2f", "#ffe694", 0.26, 0.25);
-        [0.34, 0.52, 0.69].forEach((x, idx) => {
-          ctx.fillStyle = "#ffd042";
-          ctx.beginPath(); ctx.ellipse(w * x, h * 0.44 + Math.sin(t * 2.2 + idx) * 6, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
-        });
-      }
+        // Soil gradient strata
+        const soilGrad = ctx.createLinearGradient(0, grassH, 0, h);
+        soilGrad.addColorStop(0, "#5c3b22");
+        soilGrad.addColorStop(0.45, "#3d2514");
+        soilGrad.addColorStop(1, "#1e1108");
+        ctx.fillStyle = soilGrad;
+        ctx.fillRect(0, grassH, w, h - grassH);
 
-      function drawCourtScene(ctx, w, h, t) {
-        drawSkyAndHills(ctx, w, h, "#112745", "#1c426e", "#467bb0", "#16344d", "#0e2236", "#9ef5cf", 0.76, 0.22);
-        const arcT = (t * 0.45) % 1;
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w * (0.26 + arcT * 0.48), h * (0.52 - Math.sin(arcT * Math.PI) * 0.22), 5, 0, Math.PI * 2); ctx.fill();
-      }
+        // Grass rim & blades
+        ctx.fillStyle = "#5ea84f";
+        ctx.fillRect(0, grassH - 3, w, 7);
+        for (let gx = 4; gx < w; gx += 12) {
+          const sway = Math.sin(t * 1.8 + gx * 0.1) * 2;
+          ctx.strokeStyle = gx % 24 === 0 ? "#85d66b" : "#4a9440";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(gx, grassH);
+          ctx.lineTo(gx + sway, grassH - 9 - (gx % 3) * 3);
+          ctx.stroke();
+        }
 
-      function drawKitchenScene(ctx, w, h, t) {
-        ctx.fillStyle = "#361e14"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.arc(w * 0.52 + Math.sin(t) * 4, h * 0.56, Math.min(w, h) * 0.16, 0, Math.PI * 2); ctx.fill();
+        // Pebbles & soil grain texture
+        ctx.fillStyle = "rgba(255,220,180,0.08)";
+        for (let i = 0; i < 22; i++) {
+          const px = (i * 53) % w;
+          const py = grassH + 14 + ((i * 37) % Math.max(20, h - grassH - 20));
+          ctx.beginPath();
+          ctx.ellipse(px, py, 3 + (i % 3), 2, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Organic carved underground tunnel network
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const drawTunnelPath = (width, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.14, grassH + 4);
+          ctx.bezierCurveTo(w * 0.18, h * 0.44, w * 0.36, h * 0.36, w * 0.52, h * 0.54);
+          ctx.bezierCurveTo(w * 0.66, h * 0.7, w * 0.78, h * 0.52, w * 0.88, h * 0.64);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(w * 0.3, h * 0.42);
+          ctx.quadraticCurveTo(w * 0.25, h * 0.74, w * 0.46, h * 0.82);
+          ctx.stroke();
+        };
+        drawTunnelPath(Math.max(24, h * 0.19), "#1f120a");
+        drawTunnelPath(Math.max(18, h * 0.14), "#0d0704");
+
+        // Underground chamber with glowing water seepage & amber fungus/eggs
+        ctx.fillStyle = "#0e0805";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.52, h * 0.55, w * 0.12, h * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eggs cluster
+        for (let e = 0; e < 5; e++) {
+          ctx.fillStyle = "#f2e7cb";
+          ctx.beginPath();
+          ctx.ellipse(w * 0.49 + e * 6, h * 0.57 + (e % 2) * 3, 4.2, 2.8, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Animated water level inside lower chamber
+        const floodY = h * (0.8 - Math.sin(t * 1.1) * 0.02);
+        ctx.fillStyle = "rgba(56,184,255,0.42)";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.45, floodY, w * 0.16, h * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(180,235,255,0.6)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.45, floodY, w * 0.13, h * 0.032, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Detailed articulated moving ants carrying leaf fragments
+        const drawAnt = (ax, ay, dir, bodyColor, carryLeaf) => {
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.scale(dir, 1);
+
+          // Tiny legs animated by t
+          const legSwing = Math.sin(t * 14 + ax * 0.1) * 2.2;
+          ctx.strokeStyle = bodyColor;
+          ctx.lineWidth = 1.1;
+          for (let l = -1; l <= 1; l++) {
+            ctx.beginPath();
+            ctx.moveTo(l * 3, 1);
+            ctx.lineTo(l * 4 + legSwing * (l === 0 ? -1 : 1), 5);
+            ctx.stroke();
+          }
+
+          // Abdomen, thorax, head
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath(); ctx.ellipse(-6, 0, 4.6, 3.2, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0.2, 2.8, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(5, -0.4, 2.8, 2.4, 0.1, 0, Math.PI * 2); ctx.fill();
+
+          // Specular dot on chitin
+          ctx.fillStyle = "rgba(255,255,255,0.4)";
+          ctx.beginPath(); ctx.arc(-6.5, -1, 1, 0, Math.PI * 2); ctx.fill();
+
+          if (carryLeaf) {
+            ctx.fillStyle = "#76d658";
+            ctx.beginPath();
+            ctx.ellipse(7, -5, 4.5, 2.4, -0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        const p1 = (t * 0.14) % 1;
+        drawAnt(w * (0.18 + p1 * 0.62), h * (0.43 + Math.sin(p1 * Math.PI) * 0.12), 1, "#222a33", true);
+        const p2 = ((t * 0.17) + 0.5) % 1;
+        drawAnt(w * (0.82 - p2 * 0.55), h * (0.62 - Math.sin(p2 * Math.PI) * 0.1), -1, "#d94136", false);
+        const p3 = (t * 0.12 + 0.3) % 1;
+        drawAnt(w * (0.28 + p3 * 0.15), h * (0.48 + p3 * 0.25), 1, "#e6b835", false);
       }
 
       function drawRealisticScene(ctx, w, h, t, info) {
         const scene = resolveSceneType(info);
         if (scene === "laundry") drawLaundryScene(ctx, w, h, t);
         else if (scene === "colony") drawColonyScene(ctx, w, h, t);
-        else if (scene === "coins") drawCoinsScene(ctx, w, h, t);
-        else if (scene === "court") drawCourtScene(ctx, w, h, t);
-        else if (scene === "kitchen") drawKitchenScene(ctx, w, h, t);
         else drawTrackScene(ctx, w, h, t);
       }
 
@@ -803,13 +1105,12 @@
 
       const cards = [...document.querySelectorAll(".game")];
       const searchInput = document.getElementById("gameSearch");
-      const filterButtons = [...document.querySelectorAll(".filter")];
       const noResults = document.getElementById("noResults");
       const mClose = document.getElementById("mClose");
       const mBackBtn = document.getElementById("mBackBtn");
       const mFollowBtn = document.getElementById("mFollowBtn");
 
-      let activeFilter = "all", lastTriggerEl = null;
+      let lastTriggerEl = null;
 
       function readJson(key, fallback) {
         try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
@@ -870,7 +1171,7 @@
       function syncCardPlayButtons() {
         document.querySelectorAll("[data-play-now]").forEach((link) => {
           const info = GAME_DETAILS[link.getAttribute("data-play-now")];
-          const canPlay = Boolean(info && info.status === "available" && info.playUrl);
+          const canPlay = Boolean(info && info.playUrl);
           link.hidden = !canPlay;
           if (canPlay) link.href = info.playUrl;
         });
@@ -880,7 +1181,7 @@
         const query = searchInput.value.trim().toLowerCase();
         let visibleCount = 0;
         cards.forEach((card) => {
-          const show = (card.dataset.name || "").includes(query) && (activeFilter === "all" || card.dataset.status === activeFilter);
+          const show = (card.dataset.name || "").includes(query);
           card.hidden = !show;
           if (show) visibleCount++;
         });
@@ -894,9 +1195,7 @@
         if (!info) return;
         activeModalId = gameId;
         lastTriggerEl = triggerEl || document.activeElement;
-        const badgeEl = document.getElementById("mBadge");
-        badgeEl.textContent = info.badge;
-        badgeEl.classList.toggle("tag-soon", info.status !== "available");
+        document.getElementById("mBadge").textContent = info.badge;
         document.getElementById("mTitle").textContent = info.title;
         document.getElementById("mSub").textContent = info.meta;
         document.getElementById("mDesc").textContent = info.desc;
@@ -904,7 +1203,7 @@
         document.getElementById("mCtrlMobile").textContent = info.ctrlMobile;
         document.getElementById("mNotes").innerHTML = info.notes.map((n) => `<li>${n}</li>`).join("");
         const playLink = document.getElementById("mPlayLink");
-        if (info.status === "available" && info.playUrl) { playLink.style.display = "inline-flex"; playLink.href = info.playUrl; }
+        if (info.playUrl) { playLink.style.display = "inline-flex"; playLink.href = info.playUrl; }
         else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
@@ -931,13 +1230,11 @@
             const id = String(rawId).toLowerCase();
             if (!GAME_DETAILS[id] || typeof data[rawId] !== "object") return;
             if (typeof data[rawId].playUrl === "string" && data[rawId].playUrl.trim()) {
-              GAME_DETAILS[id].playUrl = data[rawId].playUrl.trim().replace(/\/Games\//i, "/games/");
-            }
-            if (data[rawId].status === "available") {
-              GAME_DETAILS[id].status = "available";
-              GAME_DETAILS[id].badge = "AVAILABLE";
-              const card = document.querySelector(`.game[data-id="${id}"]`);
-              if (card) card.dataset.status = "available";
+              let url = data[rawId].playUrl.trim().replace(/\/Games\//i, "/games/");
+              if (id === "rolling-ball-ultimate" && !url.includes("hideLogin=")) {
+                url += (url.includes("?") ? "&" : "?") + "auth=portal&hideLogin=1";
+              }
+              GAME_DETAILS[id].playUrl = url;
             }
           });
           updateGames();
@@ -987,14 +1284,6 @@
       document.querySelectorAll("[data-follow]").forEach((btn) => btn.addEventListener("click", () => toggleFollow(btn.getAttribute("data-follow"))));
       mFollowBtn.addEventListener("click", () => { if (activeModalId) toggleFollow(activeModalId); });
       searchInput.addEventListener("input", updateGames);
-      filterButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          activeFilter = button.dataset.filter;
-          filterButtons.forEach((item) => { item.classList.toggle("active", item === button); item.setAttribute("aria-pressed", String(item === button)); });
-          updateGames();
-        });
-        button.setAttribute("aria-pressed", String(button.classList.contains("active")));
-      });
       mClose.addEventListener("click", closeModal);
       mBackBtn.addEventListener("click", closeModal);
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
@@ -1178,8 +1467,6 @@
       provider.setCustomParameters({ prompt: "select_account" });
 
       try {
-        // Coba popup lebih dahulu. Redirect pada browser Android tertentu
-        // dapat kembali ke GitHub Pages tanpa memulihkan sesi Firebase.
         await signInWithPopup(auth, provider);
         window.zanvoraShowToast?.("Login Google berhasil.");
       } catch (err) {
@@ -1295,7 +1582,6 @@
         db = getDatabase(app);
         provider = new GoogleAuthProvider();
 
-        // Simpan sesi login di browser agar pengguna tidak perlu login berulang.
         try {
           await setPersistence(auth, browserLocalPersistence);
         } catch (persistenceError) {
