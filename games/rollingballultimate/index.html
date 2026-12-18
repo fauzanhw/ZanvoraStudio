@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rolling Ball Ultimate - 1000 Level">
 <meta property="og:description" content="Uji ketangkasanmu melewati 1000 level rintangan realistis, kumpulkan koin, dan bersaing di Leaderboard Global!">
-<meta property="og:url" content="https://fauzanhw.github.io/Rolling-Ball-Ultimate/">
+<meta property="og:url" content="https://fauzanhw.github.io/ZanvoraStudio/games/rollingballultimate/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23ffd23f'/%3E%3Ccircle cx='25' cy='24' r='6' fill='%23fff8d6'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1020'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%23ffd23f'/%3E%3Ccircle cx='76' cy='72' r='18' fill='%23fff8d6'/%3E%3C/svg%3E">
 <link id="pwaManifest" rel="manifest" href="./manifest.json">
@@ -23,8 +23,8 @@
     name:"Rolling Ball Ultimate - 1000 Level",
     short_name:"Rolling Ball",
     description:"Game 1000 Level! Kumpulkan koin, koleksi skin keren, dan kejar Leaderboard Global.",
-    start_url:"https://fauzanhw.github.io/Rolling-Ball-Ultimate/",
-    scope:"https://fauzanhw.github.io/Rolling-Ball-Ultimate/",
+    start_url:"https://fauzanhw.github.io/ZanvoraStudio/games/rollingballultimate/",
+    scope:"https://fauzanhw.github.io/ZanvoraStudio/games/rollingballultimate/",
     display:"standalone",
     orientation:"any",
     background_color:"#070b14",
@@ -235,20 +235,24 @@ body.is-playing .zanvora-back-btn{
 
 <div id="toast"></div><div id="joy"><div id="knob"></div></div><div id="btnJmp">LOMPAT</div>
 
-<a class="zanvora-back-btn" id="zanvoraBackBtn" href="https://fauzanhw.github.io/Zanvora-Studio/">
+<a class="zanvora-back-btn" id="zanvoraBackBtn" href="https://fauzanhw.github.io/ZanvoraStudio/">
   ← Zanvora Studio
 </a>
 
 <script>
 (function () {
-  var PORTAL_URL = "https://fauzanhw.github.io/Zanvora-Studio/";
+  // URL portal dan folder game memakai huruf kecil sesuai struktur GitHub Pages.
+  var PORTAL_URL = "https://fauzanhw.github.io/ZanvoraStudio/";
   var PORTAL_ORIGIN = "https://fauzanhw.github.io";
+  var GAME_PATH = "/ZanvoraStudio/games/rollingballultimate/";
+  // ID leaderboard sengaja dipertahankan agar data dan progres online lama tidak berubah.
   var GAME_ID = "rolling-ball-ultimate";
 
   function notifyPortal(type, payload) {
     var msg = {
       source: "ZANVORA_GAME",
       gameId: GAME_ID,
+      gamePath: GAME_PATH,
       type: type,
       payload: payload || {}
     };
@@ -262,6 +266,18 @@ body.is-playing .zanvora-back-btn{
     } catch (e) {}
   }
 
+  function returnToStudio() {
+    notifyPortal("back_to_portal");
+    // Navigasi langsung ke portal agar tidak bergantung pada listener postMessage.
+    try {
+      if (window.top) {
+        window.top.location.href = PORTAL_URL;
+        return;
+      }
+    } catch (e) {}
+    window.location.href = PORTAL_URL;
+  }
+
   window.ZanvoraBridge = {
     notifyLoaded: function () {
       notifyPortal("game_loaded");
@@ -269,15 +285,7 @@ body.is-playing .zanvora-back-btn{
     notifyLevelComplete: function (level, score) {
       notifyPortal("level_complete", { level: level, score: score });
     },
-    returnToStudio: function () {
-      notifyPortal("back_to_portal");
-      try {
-        if (window.parent && window.parent !== window) {
-          return;
-        }
-      } catch (e) {}
-      window.location.href = PORTAL_URL;
-    }
+    returnToStudio: returnToStudio
   };
 
   window.addEventListener("load", function () {
