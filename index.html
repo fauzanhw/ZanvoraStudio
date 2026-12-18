@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070b18">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Zanvora Studio — Create, Play, Innovate. Temukan game browser buatan Zanvora Studio.">
   <title>ZANVORA STUDIO — Create • Play • Innovate</title>
   <style>
@@ -363,7 +364,7 @@
 
   <script>
     (function () {
-      // Placeholder Firebase Config — ganti dengan konfigurasi proyek Firebase Anda
+      // Ganti dengan konfigurasi proyek Firebase Anda (pastikan tidak ada awalan ISI_)
       const FIREBASE_CONFIG = {
         apiKey: "ISI_API_KEY_FIREBASE",
         authDomain: "ISI_PROJECT_ID.firebaseapp.com",
@@ -489,7 +490,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add("open");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 3600);
+        toastTimer = setTimeout(() => toastEl.classList.remove("open"), 3800);
       }
       window.zanvoraShowToast = showToast;
 
@@ -589,7 +590,7 @@
 
       renderGameCards();
 
-      /* --- HYPER-REALISTIC PROCEDURAL OBJECT RENDERER + REDUCED MOTION --- */
+      /* --- PROCEDURAL SCENE RENDERER --- */
       const reducedMotionQuery = typeof window.matchMedia === "function"
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
@@ -617,269 +618,80 @@
 
       function drawSkyAndHills(ctx, w, h, topCol, midCol, botCol, hillFar, hillNear, sunCol, sunXRatio, sunYRatio) {
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        sky.addColorStop(0, topCol);
-        sky.addColorStop(0.55, midCol);
-        sky.addColorStop(1, botCol);
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
-        ctx.beginPath();
-        ctx.ellipse(w * 0.24, h * 0.22, w * 0.14, h * 0.045, 0, 0, Math.PI * 2);
-        ctx.ellipse(w * 0.30, h * 0.20, w * 0.09, h * 0.038, 0, 0, Math.PI * 2);
-        ctx.ellipse(w * 0.78, h * 0.30, w * 0.12, h * 0.035, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const sx = w * sunXRatio;
-        const sy = h * sunYRatio;
-        const sr = Math.min(w, h) * 0.16;
+        sky.addColorStop(0, topCol); sky.addColorStop(0.55, midCol); sky.addColorStop(1, botCol);
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+        const sx = w * sunXRatio, sy = h * sunYRatio, sr = Math.min(w, h) * 0.16;
         const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, sr * 2.8);
-        halo.addColorStop(0, sunCol + "88");
-        halo.addColorStop(0.4, sunCol + "28");
-        halo.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = sunCol + "f2";
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr * 0.38, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = hillFar;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.62);
-        ctx.quadraticCurveTo(w * 0.24, h * 0.36, w * 0.52, h * 0.56);
-        ctx.quadraticCurveTo(w * 0.78, h * 0.38, w, h * 0.58);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = hillNear;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.68);
-        ctx.quadraticCurveTo(w * 0.3, h * 0.48, w * 0.62, h * 0.64);
-        ctx.quadraticCurveTo(w * 0.85, h * 0.52, w, h * 0.67);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
+        halo.addColorStop(0, sunCol + "88"); halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = hillFar; ctx.beginPath();
+        ctx.moveTo(0, h * 0.62); ctx.quadraticCurveTo(w * 0.24, h * 0.36, w * 0.52, h * 0.56);
+        ctx.quadraticCurveTo(w * 0.78, h * 0.38, w, h * 0.58); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = hillNear; ctx.beginPath();
+        ctx.moveTo(0, h * 0.68); ctx.quadraticCurveTo(w * 0.3, h * 0.48, w * 0.62, h * 0.64);
+        ctx.quadraticCurveTo(w * 0.85, h * 0.52, w, h * 0.67); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
       }
 
       function drawChromeBall(ctx, cx, cy, r, t) {
-        const sh = ctx.createRadialGradient(cx + r * 0.12, cy + r * 0.96, r * 0.08, cx + r * 0.12, cy + r * 0.96, r * 1.35);
-        sh.addColorStop(0, "rgba(2, 6, 14, 0.72)");
-        sh.addColorStop(0.55, "rgba(2, 6, 14, 0.32)");
-        sh.addColorStop(1, "rgba(2, 6, 14, 0)");
-        ctx.fillStyle = sh;
-        ctx.beginPath();
-        ctx.ellipse(cx + r * 0.12, cy + r * 0.96, r * 1.35, r * 0.32, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.clip();
-
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
         const env = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
-        env.addColorStop(0, "#cfe9ff");
-        env.addColorStop(0.32, "#4a84c7");
-        env.addColorStop(0.49, "#112440");
-        env.addColorStop(0.54, "#6adfff");
-        env.addColorStop(0.75, "#1f3557");
-        env.addColorStop(1, "#0b1426");
-        ctx.fillStyle = env;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-
-        const seamShift = Math.sin(t * 1.1) * r * 0.2;
-        ctx.strokeStyle = "rgba(8, 18, 36, 0.52)";
-        ctx.lineWidth = Math.max(1.2, r * 0.055);
-        ctx.beginPath();
-        ctx.ellipse(cx + seamShift, cy, r * 0.52, r * 1.05, 0.18, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(110, 232, 255, 0.72)";
-        ctx.lineWidth = Math.max(0.8, r * 0.024);
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 0.96, -0.5, 0.9);
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.beginPath();
-        ctx.ellipse(cx - r * 0.34, cy - r * 0.36, r * 0.32, r * 0.15, -0.58, 0, Math.PI * 2);
-        ctx.fill();
-
-        const rim = ctx.createRadialGradient(cx + r * 0.45, cy + r * 0.55, 1, cx, cy, r * 1.02);
-        rim.addColorStop(0.72, "rgba(101, 224, 255, 0)");
-        rim.addColorStop(1, "rgba(180, 240, 255, 0.55)");
-        ctx.fillStyle = rim;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        env.addColorStop(0, "#cfe9ff"); env.addColorStop(0.5, "#112440"); env.addColorStop(1, "#0b1426");
+        ctx.fillStyle = env; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath(); ctx.ellipse(cx - r * 0.34, cy - r * 0.36, r * 0.32, r * 0.15, -0.58 + Math.sin(t) * 0.05, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-
-        ctx.strokeStyle = "rgba(255,255,255,0.42)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
       }
 
       function drawTrackScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#142d59", "#24528f", "#7ab3e3", "#1e3a54", "#15293e", "#fff7d1", 0.74, 0.22);
         const shift = Math.sin(t * 0.8) * (w * 0.015);
-        [0.24, 0.76].forEach((px) => {
-          const x = w * px;
-          const pg = ctx.createLinearGradient(x - 6, 0, x + 6, 0);
-          pg.addColorStop(0, "#1c2838");
-          pg.addColorStop(0.5, "#4c5d75");
-          pg.addColorStop(1, "#223042");
-          ctx.fillStyle = pg;
-          ctx.fillRect(x - 5, h * 0.62, 10, h * 0.22);
-        });
         const deckGrad = ctx.createLinearGradient(0, h * 0.52, 0, h);
-        deckGrad.addColorStop(0, "#5e728f");
-        deckGrad.addColorStop(0.45, "#344359");
-        deckGrad.addColorStop(1, "#141d2b");
-        ctx.fillStyle = deckGrad;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.39 + shift, h * 0.54);
-        ctx.lineTo(w * 0.61 + shift, h * 0.54);
-        ctx.lineTo(w * 0.94, h);
-        ctx.lineTo(w * 0.06, h);
-        ctx.closePath();
-        ctx.fill();
-
-        for (let i = 1; i <= 7; i++) {
-          const k = i / 8;
-          const y = h * 0.54 + (h * 0.46) * (k * k);
-          const leftX = (w * 0.39 + shift) * (1 - k) + (w * 0.06) * k;
-          const rightX = (w * 0.61 + shift) * (1 - k) + (w * 0.94) * k;
-          ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(10,18,32,0.45)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(leftX, y);
-          ctx.lineTo(rightX, y);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(110, 232, 255, 0.7)";
-          ctx.beginPath();
-          ctx.arc(leftX + 10 * k, y - 2, 1.5 + k * 1.2, 0, Math.PI * 2);
-          ctx.arc(rightX - 10 * k, y - 2, 1.5 + k * 1.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.strokeStyle = "#b7cee8";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.39 + shift, h * 0.51);
-        ctx.lineTo(w * 0.04, h * 0.91);
-        ctx.moveTo(w * 0.61 + shift, h * 0.51);
-        ctx.lineTo(w * 0.96, h * 0.91);
-        ctx.stroke();
-        const ballR = Math.min(w, h) * 0.14;
-        const ballX = w * 0.51 + Math.sin(t * 1.1) * (w * 0.055);
-        const ballY = h * 0.72 + Math.cos(t * 1.1) * (h * 0.015);
-        drawChromeBall(ctx, ballX, ballY, ballR, t);
+        deckGrad.addColorStop(0, "#5e728f"); deckGrad.addColorStop(1, "#141d2b");
+        ctx.fillStyle = deckGrad; ctx.beginPath();
+        ctx.moveTo(w * 0.39 + shift, h * 0.54); ctx.lineTo(w * 0.61 + shift, h * 0.54);
+        ctx.lineTo(w * 0.94, h); ctx.lineTo(w * 0.06, h); ctx.closePath(); ctx.fill();
+        drawChromeBall(ctx, w * 0.51 + Math.sin(t * 1.1) * (w * 0.055), h * 0.72, Math.min(w, h) * 0.14, t);
       }
 
       function drawLaundryScene(ctx, w, h, t) {
-        const wall = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        wall.addColorStop(0, "#33435c");
-        wall.addColorStop(1, "#192436");
-        ctx.fillStyle = wall;
-        ctx.fillRect(0, 0, w, h * 0.72);
-        [0.24, 0.52, 0.78].forEach((lx) => {
-          const glow = ctx.createRadialGradient(w * lx, h * 0.06, 2, w * lx, h * 0.06, w * 0.14);
-          glow.addColorStop(0, "rgba(255,248,225,0.65)");
-          glow.addColorStop(1, "rgba(255,248,225,0)");
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, w, h * 0.3);
-          ctx.fillStyle = "#fff9eb";
-          ctx.fillRect(w * lx - 14, h * 0.04, 28, 4);
-        });
-        const floor = ctx.createLinearGradient(0, h * 0.72, 0, h);
-        floor.addColorStop(0, "#4a5970");
-        floor.addColorStop(1, "#171f2b");
-        ctx.fillStyle = floor;
-        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+        ctx.fillStyle = "#223047"; ctx.fillRect(0, 0, w, h);
         const cols = 3, gap = Math.max(8, w * 0.022), totalW = w * 0.58, startX = w * 0.07;
         const unitW = (totalW - gap * (cols - 1)) / cols, unitH = h * 0.53, startY = h * 0.19;
         for (let i = 0; i < cols; i++) {
           const x = startX + i * (unitW + gap);
-          const metal = ctx.createLinearGradient(x, startY, x + unitW, startY);
-          metal.addColorStop(0, "#7588a3"); metal.addColorStop(0.28, "#d4e2f2"); metal.addColorStop(0.62, "#7e91ab"); metal.addColorStop(1, "#3b485c");
-          ctx.fillStyle = metal;
-          ctx.fillRect(x, startY, unitW, unitH);
-          ctx.fillStyle = "#121c2c";
-          ctx.fillRect(x + 4, startY + 5, unitW - 8, Math.max(9, unitH * 0.14));
+          ctx.fillStyle = "#8ea3bf"; ctx.fillRect(x, startY, unitW, unitH);
           const cx = x + unitW * 0.5, cy = startY + unitH * 0.59, dr = Math.min(unitW, unitH) * 0.28;
-          ctx.fillStyle = "#10243d";
-          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.88, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,0.58)"; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.72, -2.5, -1.2); ctx.stroke();
-          const ang = t * (2.2 + i * 0.4);
-          ctx.fillStyle = "rgba(255,255,255,0.72)";
-          ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dr * 0.25, cy + Math.sin(ang) * dr * 0.25, dr * 0.24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#10243d"; ctx.beginPath(); ctx.arc(cx, cy, dr * 0.88, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.68)";
+          ctx.beginPath(); ctx.arc(cx + Math.cos(t * 2.2 + i) * dr * 0.25, cy + Math.sin(t * 2.2 + i) * dr * 0.25, dr * 0.24, 0, Math.PI * 2); ctx.fill();
         }
-        const tableX = w * 0.69, tableY = h * 0.63;
-        ctx.fillStyle = "#8a5c3a"; ctx.fillRect(tableX, tableY, w * 0.24, 6);
-        ["#f4f8fc", "#d5e4f5", "#9ad1eb", "#f7f9fc"].forEach((col, s) => {
-          ctx.fillStyle = col; ctx.fillRect(w * 0.72, h * 0.42 + s * 8, w * 0.18, 7);
-        });
-      }
-
-      function drawAnt(ctx, x, y, scale, carryingLeaf) {
-        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-        ctx.strokeStyle = "#120905"; ctx.lineWidth = 1.2;
-        [-3, 0, 3].forEach((lx) => { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx - 2, -5.5); ctx.moveTo(lx, 0); ctx.lineTo(lx + 1, 5.5); ctx.stroke(); });
-        ctx.fillStyle = "#2b160d"; ctx.beginPath(); ctx.ellipse(-6.5, 0, 4.2, 2.7, -0.1, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#4d2716"; ctx.beginPath(); ctx.ellipse(-0.5, 0, 2.8, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#24120a"; ctx.beginPath(); ctx.ellipse(4.2, -0.4, 2.4, 2.0, 0.15, 0, Math.PI * 2); ctx.fill();
-        if (carryingLeaf) { ctx.fillStyle = "#62b54c"; ctx.beginPath(); ctx.ellipse(7.5, -2.5, 4.2, 2.2, -0.4, 0, Math.PI * 2); ctx.fill(); }
-        ctx.restore();
       }
 
       function drawColonyScene(ctx, w, h, t) {
-        const soil = ctx.createLinearGradient(0, 0, 0, h);
-        soil.addColorStop(0, "#5c3f29"); soil.addColorStop(0.5, "#3f291a"); soil.addColorStop(1, "#180f09");
-        ctx.fillStyle = soil; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#3f291a"; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = "#100905"; ctx.lineWidth = Math.max(15, h * 0.12);
-        ctx.beginPath(); ctx.moveTo(w * 0.10, h * 0.29); ctx.lineTo(w * 0.48, h * 0.35); ctx.lineTo(w * 0.80, h * 0.26);
-        ctx.moveTo(w * 0.48, h * 0.35); ctx.lineTo(w * 0.44, h * 0.73); ctx.lineTo(w * 0.82, h * 0.75); ctx.stroke();
-        for (let a = 0; a < 4; a++) {
-          const prog = ((t * 0.14 + a * 0.25) % 1);
-          drawAnt(ctx, w * (0.14 + prog * 0.62), h * (0.29 + Math.sin(prog * Math.PI * 2) * 0.045), Math.min(w, h) / 210, a % 2 === 0);
-        }
-      }
-
-      function draw3DCoin(ctx, cx, cy, r, phase) {
-        const squeeze = Math.max(0.28, Math.abs(Math.cos(phase)));
-        const fg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-        fg.addColorStop(0, "#fff2a8"); fg.addColorStop(0.45, "#ffd042"); fg.addColorStop(1, "#c7800c");
-        ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(cx, cy, r * squeeze, r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w * 0.1, h * 0.35); ctx.lineTo(w * 0.85, h * 0.72); ctx.stroke();
+        const prog = (t * 0.18) % 1;
+        ctx.fillStyle = "#62b54c"; ctx.beginPath(); ctx.arc(w * (0.14 + prog * 0.68), h * (0.37 + prog * 0.32), 5, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawCoinsScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#163057", "#295f99", "#87c2e8", "#2a5c4b", "#183b2f", "#ffe694", 0.26, 0.25);
-        ctx.fillStyle = "#3f874a"; ctx.fillRect(w * 0.14, h * 0.64, w * 0.72, 6);
-        [{ x: 0.34, y: 0.44, r: 0.09 }, { x: 0.52, y: 0.36, r: 0.11 }, { x: 0.69, y: 0.46, r: 0.085 }].forEach((c, idx) => {
-          draw3DCoin(ctx, w * c.x, h * c.y + Math.sin(t * 2.2 + idx * 1.1) * (h * 0.024), Math.min(w, h) * c.r, t * 1.6 + idx * 0.9);
+        [0.34, 0.52, 0.69].forEach((x, idx) => {
+          ctx.fillStyle = "#ffd042";
+          ctx.beginPath(); ctx.ellipse(w * x, h * 0.44 + Math.sin(t * 2.2 + idx) * 6, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
         });
       }
 
       function drawCourtScene(ctx, w, h, t) {
         drawSkyAndHills(ctx, w, h, "#112745", "#1c426e", "#467bb0", "#16344d", "#0e2236", "#9ef5cf", 0.76, 0.22);
-        ctx.strokeStyle = "#f4f8ff"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.36); ctx.lineTo(w * 0.5, h * 0.88); ctx.stroke();
         const arcT = (t * 0.45) % 1;
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w * (0.26 + arcT * 0.48), h * (0.52 - Math.sin(arcT * Math.PI) * 0.22), 5, 0, Math.PI * 2); ctx.fill();
       }
 
-      function drawKitchenScene(ctx, w, h, t) {
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#47291b"); bg.addColorStop(1, "#120a07");
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#704224"; ctx.fillRect(0, h * 0.65, w, h * 0.35);
-        const px = w * 0.52, py = h * 0.62, pr = Math.min(w, h) * 0.18;
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(px, py, pr * 1.26, pr * 0.46, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.moveTo(px - pr * 0.46, py - 1); ctx.lineTo(px, py - pr * 0.92); ctx.lineTo(px + pr * 0.46, py - 1); ctx.closePath(); ctx.fill();
+      function drawKitchenScene(ctx, w, h) {
+        ctx.fillStyle = "#361e14"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#ffd24d"; ctx.beginPath(); ctx.arc(w * 0.52, h * 0.56, Math.min(w, h) * 0.16, 0, Math.PI * 2); ctx.fill();
       }
 
       function drawRealisticScene(ctx, w, h, t, info) {
@@ -915,9 +727,7 @@
         const dims = syncCanvasSize(canvas);
         if (!dims) return;
         const ctx = canvas.getContext("2d");
-        ctx.save();
-        ctx.scale(dims.dpr, dims.dpr);
-        applyCrispContext(ctx);
+        ctx.save(); ctx.scale(dims.dpr, dims.dpr); applyCrispContext(ctx);
         drawRealisticScene(ctx, dims.cssW, dims.cssH, timeSec, info);
         ctx.restore();
       }
@@ -937,8 +747,7 @@
       }
 
       document.querySelectorAll("canvas[data-art]").forEach((canvas) => {
-        const gameId = canvas.getAttribute("data-art");
-        canvasMeta.set(canvas, gameId);
+        canvasMeta.set(canvas, canvas.getAttribute("data-art"));
         visibleCanvases.add(canvas);
       });
 
@@ -1157,20 +966,15 @@
         const gameId = msg.gameId || msg.game;
         if (!gameId) return;
 
-        if (msg.type === "game_loaded") {
-          setRecent(gameId, "Baru dibuka");
-        } else if (msg.type === "level_complete") {
+        if (msg.type === "game_loaded") setRecent(gameId, "Baru dibuka");
+        else if (msg.type === "level_complete") {
           setRecent(gameId, `Level ${msg.payload?.level ?? "-"} • Skor ${msg.payload?.score ?? 0}`);
           if (typeof window.zanvoraSubmitScore === "function" && typeof msg.payload?.score === "number") {
             window.zanvoraSubmitScore(gameId, msg.payload.score);
           }
         } else if (msg.type === "submit_score" && typeof msg.score === "number") {
-          if (typeof window.zanvoraSubmitScore === "function") {
-            window.zanvoraSubmitScore(gameId, msg.score);
-          }
-        } else if (msg.type === "back_to_portal") {
-          handleBackToPortalMessage(msg);
-        }
+          if (typeof window.zanvoraSubmitScore === "function") window.zanvoraSubmitScore(gameId, msg.score);
+        } else if (msg.type === "back_to_portal") handleBackToPortalMessage(msg);
       });
 
       document.querySelectorAll("[data-detail]").forEach((btn) => btn.addEventListener("click", () => openModal(btn.getAttribute("data-detail"), btn)));
@@ -1190,6 +994,14 @@
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
+      // Fallback klik sebelum modul Firebase siap
+      const earlyLoginHandler = () => {
+        if (typeof window.zanvoraLoginGoogle === "function") window.zanvoraLoginGoogle();
+        else showToast("Memuat modul Firebase Auth...");
+      };
+      document.getElementById("googleLoginBtn")?.addEventListener("click", earlyLoginHandler);
+      document.getElementById("lbLoginBtn")?.addEventListener("click", earlyLoginHandler);
+
       renderFollowButtons();
       renderRecentBadges();
       syncCardPlayButtons();
@@ -1205,7 +1017,12 @@
 
     const cfg = window.ZANVORA_FIREBASE_CONFIG || {};
     const gameDetails = window.ZANVORA_GAME_DETAILS || {};
-    const isConfigured = Boolean(cfg.apiKey && cfg.databaseURL && !String(cfg.apiKey).startsWith("ISI_"));
+    const isConfigured = Boolean(
+      cfg.apiKey &&
+      cfg.databaseURL &&
+      !String(cfg.apiKey).startsWith("ISI_") &&
+      !String(cfg.projectId || "").startsWith("ISI_")
+    );
 
     const authBox = document.getElementById("authBox");
     const lbBanner = document.getElementById("lbAuthBanner");
@@ -1221,6 +1038,10 @@
       { id: "global", label: "Global (Semua Game)" },
       ...Object.entries(gameDetails).map(([id, info]) => ({ id, label: info.title }))
     ];
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+    }
 
     function renderTabs() {
       lbTabs.innerHTML = "";
@@ -1277,9 +1098,9 @@
         return;
       }
       lbBody.innerHTML = rows.map((row, idx) => {
-        const safeName = String(row.name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const safeName = escapeHtml(row.name);
         const avatar = row.photoURL
-          ? `<img class="lb-avatar" src="${row.photoURL}" alt="" referrerpolicy="no-referrer">`
+          ? `<img class="lb-avatar" src="${escapeHtml(row.photoURL)}" alt="" referrerpolicy="no-referrer">`
           : `<span class="lb-avatar" aria-hidden="true"></span>`;
         return `<tr>
           <td>#${idx + 1}</td>
@@ -1291,49 +1112,57 @@
 
     let auth = null, db = null, provider = null;
 
-    function updateAuthUI() {
-      if (currentUser) {
-        const safeName = currentUser.displayName || "Pemain Google";
-        const avatar = currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt="" referrerpolicy="no-referrer">` : "";
-        authBox.innerHTML = `
-          <span class="auth-user">${avatar}<span>${safeName}</span></span>
-          <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
-        `;
-        document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
-        lbBanner.classList.remove("guest");
-        lbBannerText.textContent = `Login Google aktif (${safeName}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
-        lbBanner.querySelector("button")?.remove();
-      } else {
-        authBox.innerHTML = `<button class="btn-auth" type="button" id="googleLoginBtn">Login Google</button>`;
-        document.getElementById("googleLoginBtn")?.addEventListener("click", loginGoogle);
-        lbBanner.classList.add("guest");
-        lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.";
-        if (!document.getElementById("lbLoginBtn")) {
-          const btn = document.createElement("button");
-          btn.className = "btn-auth";
-          btn.type = "button";
-          btn.id = "lbLoginBtn";
-          btn.textContent = "Login Google";
-          btn.addEventListener("click", loginGoogle);
-          lbBanner.appendChild(btn);
-        }
-      }
-    }
-
     async function loginGoogle() {
-      if (!isConfigured || !auth) {
-        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi.");
+      if (!isConfigured || !auth || !provider) {
+        window.zanvoraShowToast?.("Konfigurasi Firebase belum diisi di FIREBASE_CONFIG.");
         return;
       }
       try {
         await signInWithPopup(auth, provider);
         window.zanvoraShowToast?.("Berhasil login dengan Google.");
       } catch (err) {
-        window.zanvoraShowToast?.("Login Google dibatalkan atau gagal.");
+        const code = err?.code || "";
+        if (code === "auth/unauthorized-domain") {
+          window.zanvoraShowToast?.("Domain belum terdaftar di Firebase Authorized domains.");
+        } else if (code === "auth/popup-blocked") {
+          window.zanvoraShowToast?.("Popup diblokir browser. Izinkan popup lalu coba lagi.");
+        } else {
+          window.zanvoraShowToast?.("Login Google dibatalkan atau gagal.");
+        }
+      }
+    }
+    window.zanvoraLoginGoogle = loginGoogle;
+
+    function updateAuthUI() {
+      if (currentUser) {
+        const safeName = escapeHtml(currentUser.displayName || "Pemain Google");
+        const avatar = currentUser.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">` : "";
+        authBox.innerHTML = `
+          <span class="auth-user">${avatar}<span>${safeName}</span></span>
+          <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
+        `;
+        document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
+        lbBanner.classList.remove("guest");
+        lbBannerText.textContent = `Login Google aktif (${currentUser.displayName || "Pemain Google"}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
+        lbBanner.querySelector("#lbLoginBtn")?.remove();
+      } else {
+        authBox.innerHTML = `<button class="btn-auth" type="button" id="googleLoginBtn">Login Google</button>`;
+        document.getElementById("googleLoginBtn")?.addEventListener("click", loginGoogle);
+        lbBanner.classList.add("guest");
+        lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi skor tidak akan masuk ke peringkat. Login Google untuk masuk papan peringkat.";
+        let lbBtn = document.getElementById("lbLoginBtn");
+        if (!lbBtn) {
+          lbBtn = document.createElement("button");
+          lbBtn.className = "btn-auth";
+          lbBtn.type = "button";
+          lbBtn.id = "lbLoginBtn";
+          lbBtn.textContent = "Login Google";
+          lbBanner.appendChild(lbBtn);
+        }
+        lbBtn.onclick = loginGoogle;
       }
     }
 
-    // Helper resmi untuk game di ./games/... (guest otomatis ditolak)
     window.zanvoraSubmitScore = async function (gameId, score) {
       if (!currentUser) {
         window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
