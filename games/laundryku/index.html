@@ -113,7 +113,7 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 <body>
 <div class="top">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-  <h1>🧺 <span id="ttl">LaundryKu - by Zanvora Studio</span> <small style="font-size:11px;color:var(--mu)">V33</small></h1>
+  <h1>🧺 <span id="ttl">LaundryKu - by Zanvora Studio</span> <small style="font-size:11px;color:var(--mu)">V35</small></h1>
   <div class="spd-pill" id="spdCtrl" title="Kecepatan Waktu Game">
     <button type="button" data-spd="0" id="spd0">⏸️</button>
     <button type="button" data-spd="1" id="spd1" class="on">1x</button>
@@ -222,7 +222,7 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 <div class="sh"><b>💾 Data permainan</b><div class="mu" id="savestatus">Autosave aktif setiap 5 detik.</div><div class="row" style="margin-top:8px"><button class="s" id="saveNow">Simpan sekarang</button><button class="s" id="backup">Ekspor backup</button></div><div style="margin-top:8px"><label class="mu" for="restoreFile">Pulihkan backup (.json)</label><input id="restoreFile" type="file" accept="application/json,.json" style="width:100%;margin-top:5px"></div></div>
 <div class="sh row"><span class="mu" id="ach"></span><button id="rst" style="background:var(--bad)">Reset game</button></div>
 <details class="sh gd"><summary><b>📖 Panduan singkat V35</b></summary><ol>
-<li><b>Mode Bermain & Portal Zanvora Studio:</b> pilih <b>Mode Karir</b> (modal awal Rp100.000, tantangan bisnis penuh) atau <b>Mode Sandbox</b> (modal awal Rp50.000.000, bebas eksperimen) dengan slot simpanan terpisah. Gunakan tombol <b>🏠 Portal</b> untuk kembali ke Portal Zanvora Studio tanpa kehilangan progres.</li>
+<li><b>Mode Bermain & Portal Zanvora Studio:</b> pilih <b>Mode Karir</b> (modal awal Rp100.000, tantangan bisnis penuh &amp; <b>masuk papan peringkat Zanvora</b>) atau <b>Mode Sandbox</b> (modal awal Rp50.000.000, bebas eksperimen &amp; tidak masuk peringkat) dengan slot simpanan terpisah. Gunakan tombol <b>🏠 Portal</b> untuk kembali ke Portal Zanvora Studio tanpa kehilangan progres.</li>
 <li><b>Sistem Langganan Korporat / Kontrak Rutin:</b> buka tab <b>📑 Kontrak</b> di HP untuk menerima kontrak cucian bervolume besar dari <b>Kos-kosan (Kampus)</b>, <b>Hotel/Tenant (Mal)</b>, atau <b>Maskapai/Kru (Bandara)</b>. Selesaikan sebelum jam tenggat untuk bayaran besar, atau kena penalti denda & turun reputasi jika telat.</li><li><b>Pencahayaan Siang-Malam & Lampu Indoor Otomatis:</b> langit berubah dari pagi (08:00), sore jingga, hingga malam (22:00). Menjelang malam (sekitar <b>16:00–18:00</b>) <b>lampu plafon toko</b>, lampu gudang, papan nama, dan lampu jalan menyala bertahap otomatis; saat hujan lebat lampu ikut redup-menyala, dan padam total saat <b>Blackout</b>. Hujan hanya di area luar tanpa membasahi interior.</li>
 <li><b>Gudang Belakang & Pintu Akses (baru V35):</b> pintu gudang kini terlihat jelas di dinding belakang toko (celah di antara mesin cuci &amp; pengering), lengkap dengan plakat <b>GUDANG STOK</b>. Pintu terbuka otomatis saat toko buka; <b>ketuk pintu</b> di tampilan 3D untuk buka/tutup sekaligus cek stok deterjen &amp; pewangi. Upgrade <b>Rak Gudang</b> memperbesar ruangan gudang.</li><li><b>Jam Operasional, Arus Pelanggan, Parkir & Cuaca:</b> buka toko pukul <b>08:00</b> hingga tutup <b>22:00</b>. Jam yang berjalan memengaruhi arus kunjungan (ramai di <b>Pagi 08:30–10:30</b>, <b>Siang 12:00–14:00</b>, dan puncak <b>Sore 16:30–20:00</b>; lengang di sore/malam), lengkap dengan animasi mobil & motor keluar-masuk area parkir khusus, hujan di luar toko saat musim hujan tanpa membasahi interior, serta jam dinding 3D yang berdetak sesuai waktu permainan.</li>
 <li><b>Alur Layanan & Mini-Game Setrika:</b> ketuk kartu antrean atau mesin 3D: <b>Cuci</b> (deterjen) → <b>Keringkan</b> (pewangi) → <b>Setrika</b> (otomatis atau <b>⚡ Setrika</b> untuk mini-game instan + bonus tip) → <b>Serahkan</b>.</li>
@@ -279,11 +279,11 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
       <button type="button" id="pickCareer" style="padding:10px 8px;text-align:left;border:2px solid var(--ac)">
         <div>🏆 <b>Mode Karir</b></div>
-        <div style="font-size:10px;font-weight:400;opacity:.9;margin-top:2px">Modal awal Rp100rb, misi harian & tantangan bisnis.</div>
+        <div style="font-size:10px;font-weight:400;opacity:.9;margin-top:2px">Modal awal Rp100rb, misi harian &amp; masuk peringkat Zanvora.</div>
       </button>
       <button type="button" id="pickSandbox" class="s" style="padding:10px 8px;text-align:left;border:2px solid transparent">
         <div>🛠️ <b>Mode Sandbox</b></div>
-        <div style="font-size:10px;font-weight:400;opacity:.85;margin-top:2px">Modal besar Rp50jt, bebas uji tarif & dekorasi 3D.</div>
+        <div style="font-size:10px;font-weight:400;opacity:.85;margin-top:2px">Modal besar Rp50jt, bebas uji tarif (tidak masuk peringkat).</div>
       </button>
     </div>
     <input id="nm" maxlength="24" placeholder="Nama Toko (Contoh: Laundry Bersih Jaya)">
@@ -295,7 +295,7 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
       </select>
     </div>
     <div id="sbHint" class="mu" style="display:none;margin-bottom:10px;padding:8px;background:var(--bg);border-radius:8px">
-      ✨ <b>Mode Sandbox:</b> Modal awal Rp50.000.000, stok bahan ekstra, dan bebas eksperimen tanpa tekanan bangkrut.
+      ✨ <b>Mode Sandbox:</b> Modal awal Rp50.000.000, stok bahan ekstra, dan bebas eksperimen tanpa tekanan bangkrut. <b>Skor Sandbox tidak masuk papan peringkat Zanvora.</b>
     </div>
     <button id="go" style="width:100%;padding:10px">Mulai Mode Karir</button>
     <button type="button" id="portalStartBtn" class="s" style="width:100%;padding:8px;margin-top:8px">🏠 Kembali ke Portal Zanvora Studio</button>
@@ -314,6 +314,66 @@ function loadSlot(m){
   }catch(e){}
   return null;
 }
+
+// === ZANVORA PORTAL LEADERBOARD BRIDGE (HANYA MODE KARIR) ===
+const ZV_ALLOWED_ORIGINS = [window.location.origin, "https://fauzanhw.github.io"];
+const ZV_PENDING_KEY = "zanvora_pending_scores_v1";
+let _zvLastSentScore = 0;
+function calcLaundryCareerScore(){
+  const rev = Math.max(0, Number(S.total) || 0);
+  const srv = Math.max(0, Number(S.served) || 0);
+  return Math.round(rev * 0.1 + srv * 25);
+}
+function zanvoraPushCareerScore(gameId, score, extraPayload = {}, force = false){
+  if (S.gameMode !== "career") return false;
+  const numericScore = Math.round(Number(score) || 0);
+  if (numericScore <= 0) return false;
+  if (!force && numericScore <= _zvLastSentScore) return false;
+  _zvLastSentScore = Math.max(_zvLastSentScore, numericScore);
+
+  const msg = {
+    source: "ZANVORA_GAME",
+    type: "submit_score",
+    gameId,
+    score: numericScore,
+    payload: extraPayload
+  };
+
+  const targets = [window.parent, window.opener].filter((w) => w && w !== window);
+  let sent = false;
+
+  targets.forEach((target) => {
+    ZV_ALLOWED_ORIGINS.forEach((origin) => {
+      try {
+        target.postMessage(msg, origin);
+        sent = true;
+      } catch (e) {}
+    });
+  });
+
+  if (!sent) {
+    try {
+      const list = JSON.parse(localStorage.getItem(ZV_PENDING_KEY) || "[]");
+      list.push({ gameId, score: numericScore, savedAt: Date.now() });
+      localStorage.setItem(ZV_PENDING_KEY, JSON.stringify(list.slice(-20)));
+    } catch (e) {}
+  }
+  return sent;
+}
+function syncCareerScoreToPortal(force = false){
+  if (S.gameMode !== "career" || !S.name) return;
+  const sc = calcLaundryCareerScore();
+  if (sc > 0) {
+    zanvoraPushCareerScore("laundryku", sc, {
+      day: S.day,
+      totalRevenue: Math.round(S.total || 0),
+      served: S.served || 0,
+      money: Math.round(S.money || 0),
+      mode: "career"
+    }, force);
+  }
+}
+
 function migrateState(st){
   st.loan = Math.max(0, Number(st.loan) || 0);
   st.loanCount = Math.max(0, Number(st.loanCount) || 0);
@@ -446,6 +506,7 @@ const maxCustomers=()=>8+3*Math.max(0,(S.waitingRoom||1)-1)+4*Math.max(0,(S.buil
 const maxDecorSlots=()=>5+2*Math.max(0,(S.building||1)-1)+Math.max(0,(S.waitingRoom||1)-1);
 function returnToZanvoraPortal(){
   saveBest();
+  if(S.gameMode==="career")syncCareerScoreToPortal(true);
   saveGame();
   try{
     if(window.parent && window.parent!==window){
@@ -729,7 +790,14 @@ const THEMES=[["","Klasik","🧺",0],["pastel","Pastel","🌸",150000],["neon","
 const OK_THEMES=["","pastel","neon","emas"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let BEST=[];try{BEST=JSON.parse(localStorage.getItem("laundryBest")||"[]")}catch(e){}
-function saveBest(){if(!S.name||!S.total)return;const e=BEST.find(x=>x.id===S.rid);if(e){e.total=Math.round(S.total);e.day=S.day}else BEST.push({id:S.rid,n:S.name,total:Math.round(S.total),day:S.day});BEST.sort((a,b)=>b.total-a.total);BEST=BEST.slice(0,5);try{localStorage.setItem("laundryBest",JSON.stringify(BEST))}catch(e){}}
+function saveBest(){
+  if(S.gameMode!=="career"||!S.name||!S.total)return;
+  const e=BEST.find(x=>x.id===S.rid);
+  if(e){e.total=Math.round(S.total);e.day=S.day}
+  else BEST.push({id:S.rid,n:S.name,total:Math.round(S.total),day:S.day});
+  BEST.sort((a,b)=>b.total-a.total);BEST=BEST.slice(0,5);
+  try{localStorage.setItem("laundryBest",JSON.stringify(BEST))}catch(e){}
+}
 const FURNITURE=[
  {id:"sofa2",name:"Sofa Premium",icon:"🛋️",price:180000,reqB:1,desc:"Sofa tambahan untuk ruang tunggu."},
  {id:"plant2",name:"Tanaman Hias",icon:"🪴",price:75000,reqB:1,desc:"Tanaman indoor dalam pot keramik."},
@@ -1237,6 +1305,7 @@ document.getElementById("dsNextBtn").onclick=()=>{
 const BANKRUPT_LIMIT=-300000;
 function bankrupt(){
   window._daySummaryOpen=true;saveBest();
+  if(S.gameMode==="career")syncCareerScoreToPortal(true);
   let b=document.getElementById("bkrt");
   if(!b){b=document.createElement("div");b.id="bkrt";document.body.appendChild(b)}
   b.innerHTML='<div class="box" style="max-width:340px;width:100%;text-align:center"><h2 style="font-size:18px;color:var(--bad)">💸 Laundry Bangkrut!</h2><p>'+esc(S.name)+" tidak sanggup menutup utang. Bertahan "+(S.day-1)+" hari, "+S.served+" pelanggan, total omzet "+rp(S.total)+'.</p><button class="d" id="bkGo" style="width:100%;padding:10px">Mulai Ulang Mode Karir</button></div>';
@@ -1252,7 +1321,7 @@ function bankrupt(){
 
 function dayEnd(){
  checkContractsTick(true);
- chkMs(true);saveBest();insp();
+ chkMs(true);saveBest();if(S.gameMode==="career")syncCareerScoreToPortal(false);insp();
  const closedDay=S.day;
  const revToday=Math.round(S.de||0);
  const servedToday=S.ds||0;
@@ -1642,7 +1711,7 @@ function render(){
    }
  }
  const _md=document.getElementById("modeDesc");
- if(_md)_md.textContent=S.gameMode==="sandbox"?"🛠️ Mode Sandbox (Bebas Eksperimen)":"🏆 Mode Karir (Progres Normal)";
+ if(_md)_md.textContent=S.gameMode==="sandbox"?"🛠️ Mode Sandbox (Bebas Eksperimen · Tidak Masuk Peringkat)":"🏆 Mode Karir (Progres Normal · Masuk Peringkat Zanvora)";
  const _sbRow=document.getElementById("sbCashRow");
  if(_sbRow)_sbRow.style.display=S.gameMode==="sandbox"?"flex":"none";
  document.getElementById("deco").innerHTML=THEMES.map(t=>{const own=t[0]===""||S.own[t[0]],on=S.th===t[0];return `<div class="sh"><div class="row"><b>${t[2]} ${t[1]}</b><button data-a="th" data-k="${t[0]}" ${on||(!own&&S.money<t[3])?"disabled":""}>${on?"Dipakai":own?"Pakai":rp(t[3])}</button></div></div>`}).join("")
@@ -1856,10 +1925,12 @@ function resumeModeSlot(m){
   const loaded=(S.gameMode===m && S.name)?S:loadSlot(m);
   if(!loaded||!loaded.name){toast("Belum ada progres tersimpan untuk mode ini");return;}
   S=migrateState(loaded);
+  _zvLastSentScore=0;
   window._forceStartMenu=false;
   document.body.className=S.th?"t-"+S.th:"";
   toast("▶ Melanjutkan "+S.name+" ("+(m==="sandbox"?"Sandbox":"Karir")+")");
   render();
+  if(m==="career")syncCareerScoreToPortal(true);
   if(window.updateStoreSign3D)window.updateStoreSign3D();
   if(window.applyBranchVisual3D)window.applyBranchVisual3D(S.loc);
   if(window.sync3DLayout)window.sync3DLayout();
@@ -1888,6 +1959,7 @@ document.getElementById("go").onclick=()=>{
   }
   const keep={snd:S.snd,mus:S.mus,dk:S.dk,pz:S.pz,fs:S.fs};
   S=fresh();
+  _zvLastSentScore=0;
   Object.assign(S,keep);
   const v=document.getElementById("nm").value.trim()||"Laundry Bersih Jaya";
   S.name=v;
@@ -1962,8 +2034,9 @@ ca.insertBefore(lb,ca.firstChild);upCamLock();
 
 let last=performance.now();
 setInterval(()=>{const n=performance.now(),dt=Math.min(1,(n-last)/1000);last=n;tick(dt);render()},200);
-setInterval(()=>{saveBest();saveGame()},5000);
-addEventListener("beforeunload",saveGame);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame()});
+setInterval(()=>{saveBest();saveGame();if(S.gameMode==="career")syncCareerScoreToPortal(false);},5000);
+addEventListener("beforeunload",()=>{if(S.gameMode==="career")syncCareerScoreToPortal(false);saveGame();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S.gameMode==="career")syncCareerScoreToPortal(false);saveGame();}});
 render();
 </script>
 
@@ -2084,7 +2157,6 @@ render();
     const bLv=Math.max(1,Math.min(5,Number(S.building)||1));
     const wLv=Math.max(1,Math.min(5,Number(S.waitingRoom)||1));
     const sLv=Math.min(6,1+Math.round(((Number(S.maxStock)||25)-25)/15));
-    // Luas bangunan utama bertumbuh terukur hingga maksimal 25.6m x 16.2m; area bangunan luar ditetapkan di luar zona halaman/parkir/jalan (OUTER_ZONE)
     const W=18+(bLv-1)*1.3+(wLv-1)*0.6;
     const D=12+(bLv-1)*0.7+(wLv-1)*0.35;
     return {W,D,hx:W/2,hz:D/2,bLv,wLv,sLv};
@@ -2116,7 +2188,6 @@ render();
     const leftX=-hx+0.15;
     const rightX=hx-0.15;
 
-    // Jalur pintu gudang: dicari celah bebas di antara mesin cuci & pengering agar pintu selalu terlihat & bisa dilewati
     const zcB=computeInteriorZones();
     const doorW=1.15,doorH=2.38,mHalf=0.68;
     const gL=zcB.washPositions.length?Math.max(...zcB.washPositions.map(p=>p.x))+mHalf:-hx+0.3;
@@ -2137,7 +2208,6 @@ render();
       cube('panel dinding dekoratif',x,2.12,backZ+0.175,1.72,2.55,.035,mat('#e6e4dc',.9),{parent:shellGroup,cast:false});
       cube('list panel dinding',x,3.42,backZ+0.21,1.78,.045,.055,mat('#c2c9c5',.55,.12),{parent:shellGroup});
     }
-    // Kusen, ambang & plakat pintu gudang
     cube('kusen pintu gudang kiri',dL-0.05,doorH/2,backZ,.10,doorH,.34,frameMat,{parent:shellGroup});
     cube('kusen pintu gudang kanan',dR+0.05,doorH/2,backZ,.10,doorH,.34,frameMat,{parent:shellGroup});
     cube('kusen pintu gudang atas',doorX,doorH+0.05,backZ,doorW+0.2,.10,.34,frameMat,{parent:shellGroup});
@@ -2146,7 +2216,6 @@ render();
     let svcSignX=hx-2.2;
     if(Math.abs(svcSignX-doorX)<2.4)svcSignX=Math.max(-hx+4.6,doorX-3.1);
 
-    // Lampu plafon indoor: menyala otomatis menjelang malam (diatur di updateDayNightAndWeather3D)
     const lampCols=Math.max(3,Math.round(W/5.2));
     const lampZs=[-hz*0.42,hz*0.38];
     for(let c=0;c<lampCols;c++){
@@ -2245,7 +2314,6 @@ render();
     roofPiece('Balok atap kanan',hx+0.02,4.08,0,.22,.22,D+0.2,roofTrim);
     for(let x=-hx+1;x<=hx-1;x+=2)roofPiece('Rangka atap',x,4.08,0,.08,.16,D,roofTrim);
 
-    // Bangunan Gudang Belakang: tepat di belakang pintu akses, dinding belakang toko punya bukaan nyata
     const {sLv}=getShopBounds();
     const whW=4.2+(sLv-1)*0.65;
     const whD=2.4+(sLv-1)*0.22;
@@ -2261,7 +2329,6 @@ render();
     cube('papan nama gudang',whX,2.75,whZ-whD/2-0.02,Math.min(whW-0.6,3.4),.42,.08,new THREE.MeshStandardMaterial({map:makeSignTexture('GUDANG STOK LV.'+sLv,'#263b43','#f8fafc'),roughness:.6}),{parent:shellGroup});
     roofPiece('atap gudang luar',whX,3.18,whZ,whW+0.25,.16,whD+0.25,roofTrim);
 
-    // Isi gudang: rak baja di dinding belakang + tumpukan palet di sisi yang jauh dari pintu
     const shW=whInR-whInL-0.3,shX=(whInL+whInR)/2,shZ=whInBack+0.27;
     for(const ux of [-shW/2,0,shW/2])cube('tiang rak gudang baja',shX+ux,1.25,shZ,.06,2.5,.06,steel,{parent:shellGroup});
     const crateCols=['#2a91aa','#e8a3c4','#d9b36c','#7fb88a'];
@@ -2278,12 +2345,10 @@ render();
     cube('palet kayu gudang',stX,.08,stZ,.9,.12,.9,wood,{parent:shellGroup});
     for(let r=0;r<2;r++)for(let c=0;c<2;c++)cube('kotak bahan tumpuk',stX-0.22+c*0.44,.33+r*0.38,stZ,.42,.36,.7,mat(r===0?'#c8a46b':'#b98f55',.8),{parent:shellGroup});
     cyl('drum deterjen gudang',whX-stackSide*(whW/2-0.8),.42,whZ-whD/2+0.75,.28,.84,mat('#2a91aa',.45),'y',shellGroup);
-    // Lampu gudang
     cube('rumah lampu gudang',whX,2.98,whZ+0.1,.9,.06,.3,white,{parent:shellGroup,cast:false});
     cube('panel lampu gudang',whX,2.945,whZ+0.1,.8,.03,.22,lampPanelMat,{parent:shellGroup,cast:false});
     whLampPos={x:whX,y:2.7,z:whZ+0.1};
 
-    // Daun pintu gudang (berengsel di sisi kiri, mengayun ke dalam gudang, bisa diketuk)
     const pivot=new THREE.Group();pivot.position.set(dL,0,backZ-0.03);
     const leafMat=mat('#4e7584',.55,.1);
     const lw=doorW-0.05;
@@ -2298,7 +2363,6 @@ render();
     warehouseDoorGroup.add(pivot);
     whDoor={pivot};
 
-    // Zona Ruang Tunggu Depan Terintegrasi (ekstensi teras & bay window ruang tunggu sesuai level waitingRoom)
     const {wLv}=getShopBounds();
     const loungeBayW=4.6+(wLv-1)*0.85;
     const loungeBayX=-hx+loungeBayW/2+1.25;
@@ -2330,7 +2394,6 @@ render();
     while(exteriorGroup.children.length){const o=exteriorGroup.children[0];exteriorGroup.remove(o);disposeTree(o)}
     const {W,D,hx,hz}=getShopBounds();
     const frontZ=hz-0.15;
-    // Batas minimum area luar toko tetap agar tidak pernah bergeser atau bertabrakan saat upgrade gedung/gudang/ruang tunggu
     const baseHz=Math.max(hz, 8.2);
     const baseHx=Math.max(hx, 13.0);
     const swStart=hz;
@@ -2346,19 +2409,16 @@ render();
     const addE=(name,x,y,z,w,h,d,m,cast=true)=>cube(name,x,y,z,w,h,d,m,{parent:exteriorGroup,cast});
     const addCylE=(name,x,y,z,r,h,m,ax='y')=>cyl(name,x,y,z,r,h,m,ax,exteriorGroup);
 
-    // Lahan & Trotoar Luar Toko (selalu di luar perimeter interior -hx..hx, -hz..hz)
     addE('paving lingkungan',0,-.26,2.0,78,.24,68,mat('#b9c6b4',.92),false);
     addE('trotoar depan toko',0,-.19,(swStart+swEnd)/2,baseHx*2+22,.30,swWidth,mat('#dde1df',.85),false);
     addE('kanstin trotoar',0,-.17,swEnd+0.08,baseHx*2+22,.34,.18,mat('#949ea4',.8),false);
     addE('trotoar kiri',-hx-2.2,-.19,0,4.2,.30,D+8.0,mat('#dde1df',.85),false);
     addE('trotoar kanan',hx+2.2,-.19,0,4.2,.30,D+8.0,mat('#dde1df',.85),false);
 
-    // Area Parkir Khusus Pelanggan (Motor di kiri, Mobil di kanan, jalur masuk-keluar bersih di tengah)
     addE('pelataran parkir pelanggan',0,-.28,(parkStart+parkEnd)/2,baseHx*2+18,.16,parkDepth,mat('#475569',.88),false);
     addE('pembatas trotoar parkir',-6.8,-.14,parkStart+0.12,11.6,.22,.22,mat('#facc15',.55),false);
     addE('pembatas trotoar parkir kanan',6.8,-.14,parkStart+0.12,11.6,.22,.22,mat('#facc15',.55),false);
 
-    // 4 Slot Parkir Motor Pelanggan (Sisi Kiri Depan, x = -9.6 .. -3.6)
     for(let mi=0;mi<4;mi++){
       const mx=-9.2+mi*1.65;
       addE('garis slot motor L'+mi,mx-0.78,-.195,parkStart+1.8,0.09,.015,2.8,mat('#f8fafc',.5),false);
@@ -2369,7 +2429,6 @@ render();
     signMotor.position.set(-6.75,1.45,parkStart+0.15);exteriorGroup.add(signMotor);
     addCylE('tiang rambu motor',-6.75,.72,parkStart+0.15,.05,1.45,frameMat);
 
-    // 3 Slot Parkir Mobil Pelanggan (Sisi Kanan Depan, x = +3.6 .. +12.6)
     for(let ci=0;ci<3;ci++){
       const cx=4.6+ci*3.1;
       addE('garis slot mobil L'+ci,cx-1.48,-.195,parkStart+2.45,0.11,.015,4.4,mat('#facc15',.5),false);
@@ -2380,1402 +2439,818 @@ render();
     signMobil.position.set(7.7,1.45,parkStart+0.15);exteriorGroup.add(signMobil);
     addCylE('tiang rambu mobil',7.7,.72,parkStart+0.15,.05,1.45,frameMat);
 
-    // Jalur Akses Keluar-Masuk Parkir & Zebra Cross Pejalan Kaki di Tengah
     for(let zx=-1.6;zx<=1.6;zx+=0.64){
       addE('zebra cross akses',zx,-.195,parkStart+0.9,0.34,.014,1.35,mat('#f8fafc',.5),false);
     }
-    addE('panah masuk parkir',-1.35,-.195,parkEnd-0.8,0.22,.014,1.6,mat('#4ade80',.5),false);
-    addE('panah keluar parkir',1.35,-.195,parkEnd-0.8,0.22,.014,1.6,mat('#fbbf24',.5),false);
 
-    // Jalan Raya Aspal 2 Lajur Realistis & Marka Lengkap
-    addE('pondasi jalan aspal',0,-.35,roadZ,82,.12,roadWidth+1.1,mat('#4b5563',.95),false);
-    addE('jalan aspal depan',0,-.31,roadZ,82,.10,roadWidth,mat('#23272e',.90),false);
-    addE('lapisan halus lajur atas',0,-.258,roadStart+roadWidth*0.25,82,.006,roadWidth*0.44,mat('#2a2f37',.88),false);
-    addE('lapisan halus lajur bawah',0,-.258,roadStart+roadWidth*0.75,82,.006,roadWidth*0.44,mat('#2a2f37',.88),false);
-    for(let mx=-38;mx<=38;mx+=3.6){
-      addE('marka jalan putus tengah A',mx,-.252,roadZ-0.16,2.0,.015,.13,mat('#ffffff',.45),false);
-      addE('marka jalan putus tengah B',mx,-.252,roadZ+0.16,2.0,.015,.13,mat('#ffffff',.45),false);
-    }
-    addE('garis tepi jalan dekat',0,-.252,roadStart+0.25,82,.015,.16,mat('#facc15',.45),false);
-    addE('garis tepi jalan jauh',0,-.252,roadStart+roadWidth-0.25,82,.015,.16,mat('#facc15',.45),false);
-    addE('garis henti zebra cross',-5.2,-.252,roadStart+2.1,0.38,.015,3.6,mat('#ffffff',.45),false);
-    for(let zx=roadStart+0.65;zx<=roadStart+roadWidth-0.65;zx+=0.72){
-      addE('zebra cross jalan utama',-4.3,-.252,zx,1.25,.015,0.36,mat('#f8fafc',.45),false);
-    }
-    for(let gx=-28;gx<=28;gx+=14){
-      addE('saluran air tepi jalan dekat',gx,-.254,roadStart+0.55,0.85,.012,0.42,mat('#111827',.7),false);
-      addE('saluran air tepi jalan jauh',gx,-.254,roadStart+roadWidth-0.55,0.85,.012,0.42,mat('#111827',.7),false);
+    const benchZ=swStart+1.05;
+    for(const bx of [-5.2,-2.9,2.9,5.2]){
+      addE('dudukan bangku luar',bx,.44,benchZ,1.65,.08,.48,wood,true);
+      addE('sandaran bangku luar',bx,.76,benchZ-0.20,1.65,.34,.06,wood,true);
+      for(const lx of [-0.68,0.68]){
+        addE('kaki bangku luar',bx+lx,.22,benchZ,.07,.44,.40,frameMat,true);
+      }
     }
 
-    // Detail permukaan aspal: butiran agregat halus, tambalan, bahu jalan, dan marka reflektif
-    const asphaltGrays=['#343a40','#394047','#41474d','#30363c','#4a5056'];
-    for(let ai=0;ai<150;ai++){
-      const ax=-37+((ai*37)%735)/10;
-      const az=roadStart+0.55+((ai*19)%730)/100;
-      const aw=0.035+((ai*7)%5)*0.012;
-      const ad=0.025+((ai*11)%4)*0.012;
-      addE('butiran agregat aspal '+ai,ax,-.267,az,aw,.003,ad,mat(asphaltGrays[ai%asphaltGrays.length],.98),false);
+    addE('jalan aspal raya',0,-.32,roadZ,84,.16,roadWidth,mat('#363d42',.92),false);
+    addE('garis tepi jalan atas',0,-.23,roadStart+0.25,84,.014,.16,mat('#f8fafc',.6),false);
+    addE('garis tepi jalan bawah',0,-.23,roadStart+roadWidth-0.25,84,.014,.16,mat('#f8fafc',.6),false);
+    for(let rx=-36;rx<=36;rx+=4.2){
+      addE('marka tengah jalan',rx,-.23,roadZ,2.2,.015,.22,mat('#facc15',.5),false);
     }
-    // Tambalan aspal tipis yang tidak menutupi marka jalan
-    for(let pi=0;pi<8;pi++){
-      const px=-31+pi*8.8, pz=roadStart+1.05+(pi%3)*2.55;
-      addE('tambalan aspal '+pi,px,-.268,pz,1.15+(pi%2)*.45,.003,.48,mat('#30363b',.98),false);
-    }
-    // Bahu jalan dan pembatas tepi yang terlihat jelas
-    addE('bahu aspal sisi dekat',0,-.30,roadStart-.08,76,.08,.22,mat('#687078',.9),false);
-    addE('bahu aspal sisi jauh',0,-.30,roadStart+roadWidth+.08,76,.08,.22,mat('#687078',.9),false);
-    for(let rx=-36;rx<=36;rx+=6){
-      addE('reflektor marka tepi '+rx,rx,-.251,roadStart+.25,.16,.018,.20,mat('#f8fafc',.35),false);
-      addE('reflektor marka tepi jauh '+rx,rx,-.251,roadStart+roadWidth-.25,.16,.018,.20,mat('#f8fafc',.35),false);
-    }
-    // Panah arah lalu lintas pada masing-masing lajur
-    for(const laneZ of [roadStart+2.45,roadStart+6.0]){
-      addE('batang panah jalan',18,-.251,laneZ,.16,.018,1.0,mat('#f8fafc',.45),false);
-      addE('kepala panah jalan',18,-.251,laneZ+0.55,.72,.018,.22,mat('#f8fafc',.45),false);
-    }
-    addE('trotoar seberang',0,-.19,roadStart+roadWidth+1.6,76,.30,3.0,mat('#d5d8d6',.85),false);
 
-    const locTitle=(LOC[locKey]?.n||"Perumahan").toUpperCase();
-    addE('bingkai papan fasad',0,3.84,frontZ+0.14,7.6,.90,.16,frameMat);
-    const fasadTex=makeSignTexture((S.name||"LAUNDRYKU").toUpperCase()+" • CABANG "+locTitle,'#16323c','#ffffff');
-    const fasadSign=new THREE.Mesh(
-      new THREE.BoxGeometry(7.36,.74,.18),
-      new THREE.MeshStandardMaterial({map:fasadTex,emissiveMap:fasadTex,emissive:'#ffffff',emissiveIntensity:0.05,roughness:.45})
+    streetLampBulbs=[];streetPointLights=[];
+    for(const lx of [-hx-2.6,hx+2.6]){
+      const lz=swEnd-0.35;
+      addCylE('tiang lampu jalan',lx,2.45,lz,.08,4.9,frameMat);
+      addE('lengan lampu jalan',lx+(lx<0?.55:-.55),4.82,lz,1.25,.1,.1,frameMat);
+      const bMat=new THREE.MeshStandardMaterial({color:'#fff5cc',emissive:'#ffcf5c',emissiveIntensity:0.25,roughness:.3});
+      const bulb=new THREE.Mesh(new THREE.BoxGeometry(.44,.14,.28),bMat);
+      bulb.position.set(lx+(lx<0?1.02:-1.02),4.72,lz);
+      exteriorGroup.add(bulb);streetLampBulbs.push(bMat);
+      const pl=new THREE.PointLight(0xffd27a,0.1,16,2);
+      pl.position.set(lx+(lx<0?1.02:-1.02),4.55,lz);
+      exteriorGroup.add(pl);streetPointLights.push(pl);
+    }
+
+    const addTree=(tx,tz,s=1,fol='#4d8a55')=>{
+      const th=1.9*s;
+      addCylE('batang pohon',tx,th/2-.08,tz,.17*s,th,mat('#6e4e35',.92));
+      const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(1.18*s,1),mat(fol,.85));c1.position.set(tx,th+.68*s,tz);c1.castShadow=true;exteriorGroup.add(c1);
+      const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(.84*s,1),mat('#62a866',.85));c2.position.set(tx+.44*s,th+1.05*s,tz-.22*s);c2.castShadow=true;exteriorGroup.add(c2);
+    };
+    const addPot=(px,pz)=>{
+      addCylE('pot luar',px,.26,pz,.28,.52,mat('#b96e4b',.82));
+      const lf=new THREE.Mesh(new THREE.DodecahedronGeometry(.38,1),mat('#4f8f54',.85));lf.position.set(px,.68,pz);lf.castShadow=true;exteriorGroup.add(lf);
+    };
+    addPot(-2.05,frontZ+0.78);
+    addPot(2.05,frontZ+0.78);
+
+    const bSignBg=locKey==='bandara'?'#0f172a':locKey==='mal'?'#581c87':locKey==='kampus'?'#7c2d12':'#16323c';
+    const bSignTxt=locKey==='bandara'?'✈️ ':locKey==='mal'?'🏬 ':locKey==='kampus'?'🎓 ':'🏘️ ';
+    fasadSignMesh=new THREE.Mesh(
+      new THREE.BoxGeometry(Math.min(W-1.5,9.0),1.05,.24),
+      new THREE.MeshStandardMaterial({map:makeSignTexture(bSignTxt+(S.name||'LAUNDRYKU').toUpperCase(),bSignBg,'#ffffff'),roughness:.35,metalness:.18,emissive:'#ffffff',emissiveIntensity:0.06})
     );
-    fasadSign.position.set(0,3.84,frontZ+0.16);exteriorGroup.add(fasadSign);
-    fasadSignMesh=fasadSign;
+    fasadSignMesh.position.set(0,4.15,frontZ+0.12);
+    fasadSignMesh.castShadow=true;
+    exteriorGroup.add(fasadSignMesh);
+    addE('list neon fasad bawah',0,3.62,frontZ+0.18,Math.min(W-1.2,9.2),.09,.12,mat(locKey==='bandara'?'#38bdf8':locKey==='mal'?'#f472b6':locKey==='kampus'?'#f59e0b':'#2dd4bf',.3,.6),false);
 
-    for(const bx of [-3.3,3.3]){
-      const bz=swStart+2.05;
-      addE('dudukan bangku luar',bx,.34,bz,2.2,.09,.62,wood);
-      addE('sandaran bangku luar',bx,.72,bz-0.27,2.2,.48,.08,wood);
-      for(const lx of [-0.95,0,0.95])addE('kaki bangku luar',bx+lx,.17,bz,.09,.56,.56,frameMat);
-      addE('sandaran tangan bangku A',bx-1.06,.54,bz,.08,.36,.62,frameMat);
-      addE('sandaran tangan bangku B',bx+1.06,.54,bz,.08,.36,.62,frameMat);
-    }
-
-    addCylE('tempat sampah organik',1.65,.34,swStart+1.85,.22,.68,mat('#22a06b',.5));
-    addCylE('tempat sampah anorganik',2.15,.34,swStart+1.85,.22,.68,mat('#eab308',.5));
-    for(const px of [-1.65,5.2]){
-      addCylE('pot bunga luar',px,.28,swStart+1.85,.32,.52,mat('#9a5b3c',.7));
-      const bush=new THREE.Mesh(new THREE.DodecahedronGeometry(.38,1),mat('#2f855a',.8));
-      bush.position.set(px,.68,swStart+1.85);bush.castShadow=true;exteriorGroup.add(bush);
-    }
-
-    streetLampBulbs=[];
-    streetPointLights=[];
-    for(const lx of [-baseHx-1.6,baseHx+1.6,-baseHx-9.5,baseHx+9.5]){
-      addCylE('tiang lampu jalan',lx,2.05,swEnd-0.35,.07,4.3,frameMat);
-      addE('lengan lampu jalan',lx,4.12,swEnd-0.05,.08,.08,.65,frameMat);
-      const bulbMat=new THREE.MeshStandardMaterial({color:'#fef9c3',emissive:'#fde047',emissiveIntensity:0.05,roughness:.2});
-      const bulb=addE('rumah lampu jalan',lx,4.06,swEnd+0.22,.32,.12,.42,bulbMat);
-      streetLampBulbs.push(bulbMat);
-      if(Math.abs(lx)<baseHx+3){
-        const sl=new THREE.PointLight(0xffdf8e,0,14);
-        sl.position.set(lx,3.85,swEnd+0.35);
-        exteriorGroup.add(sl);
-        streetPointLights.push(sl);
-      }
-    }
-
-    function buildScooter(sx,sz,rotY,bodyCol){
-      const sg=new THREE.Group();sg.position.set(sx,-.18,sz);sg.rotation.y=rotY;
-      const bMat=mat(bodyCol,.35,.3),tireMat=mat('#1f2428',.85);
-      const w1=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,10,20),tireMat);w1.rotation.y=Math.PI/2;w1.position.set(0,.28,.55);sg.add(w1);
-      const w2=new THREE.Mesh(new THREE.TorusGeometry(.22,.07,10,20),tireMat);w2.rotation.y=Math.PI/2;w2.position.set(0,.28,-.55);sg.add(w2);
-      cube('dek motor',0,.34,0,.34,.10,.72,frameMat,{parent:sg});
-      cube('bodi belakang motor',0,.58,-.35,.38,.34,.68,bMat,{parent:sg});
-      cube('jok motor',0,.78,-.28,.34,.11,.62,mat('#22262a',.7),{parent:sg});
-      cube('tameng depan motor',0,.68,.44,.36,.52,.22,bMat,{parent:sg});
-      cube('setang motor',0,1.02,.42,.58,.06,.08,frameMat,{parent:sg});
-      cube('lampu motor',0,.86,.56,.14,.10,.05,mat('#fef9c3',.2),{parent:sg});
-      exteriorGroup.add(sg);
-    }
-    // Motor kurir toko terparkir rapi di slot motor #1 (-9.2)
-    buildScooter(-9.2,parkStart+1.85,Math.PI,'#1d8fd1');
-
-    function buildOutdoorTree(tx,tz,scale=1){
-      const tg=new THREE.Group();tg.position.set(tx,0,tz);tg.scale.setScalar(scale);
-      cyl('batang pohon luar',0,1.1,0,.18,2.4,mat('#6b442a',.85),'y',tg);
-      const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(1.08,1),mat('#3c8d54',.8));c1.position.set(0,2.65,0);c1.castShadow=true;tg.add(c1);
-      const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(.80,1),mat('#4aa364',.8));c2.position.set(.55,2.35,.35);c2.castShadow=true;tg.add(c2);
-      const c3=new THREE.Mesh(new THREE.DodecahedronGeometry(.76,1),mat('#2f7845',.8));c3.position.set(-.5,2.4,-.3);c3.castShadow=true;tg.add(c3);
-      exteriorGroup.add(tg);
-    }
-
-    // Jarak aman bangunan tetangga/eksterior (selalu di luar baseHx + margin aman >= 4.2m dari dinding samping toko)
-    const sideOffset = baseHx + 4.4;
-
-    function buildNeighborHouse(nx,nz,wallCol,roofCol){
-      const hg=new THREE.Group();hg.position.set(nx,0,nz);
-      cube('dinding rumah tetangga',0,1.75,0,6.4,3.5,6.8,mat(wallCol,.85),{parent:hg});
-      cube('teras rumah tetangga',0,.15,4.1,6.4,.3,1.6,mat('#cbd5e1',.8),{parent:hg});
-      for(const px of [-2.8,2.8])cyl('tiang teras rumah',px,1.75,4.6,.12,3.2,white,'y',hg);
-      cube('atap rumah bawah',0,3.7,0.4,7.0,.45,8.4,mat(roofCol,.7),{parent:hg});
-      cube('atap rumah atas',0,4.2,0.2,5.2,.55,6.2,mat(roofCol,.7),{parent:hg});
-      cube('pintu rumah tetangga',0,1.15,3.42,1.05,2.1,.08,darkwood,{parent:hg});
-      for(const wx of [-1.9,1.9]){
-        cube('kusen jendela rumah',wx,1.65,3.42,1.25,1.25,.08,white,{parent:hg});
-        cube('kaca jendela rumah',wx,1.65,3.44,1.08,1.08,.04,mat('#64748b',.25),{parent:hg,cast:false});
-      }
-      cube('pagar tembok kiri',-2.1,.55,5.1,2.2,1.1,.18,white,{parent:hg});
-      cube('pagar tembok kanan',2.1,.55,5.1,2.2,1.1,.18,white,{parent:hg});
-      cube('gerbang besi rumah',0,.52,5.1,1.9,1.0,.08,frameMat,{parent:hg});
-      exteriorGroup.add(hg);
-    }
-
-    function buildMiniMart(mx,mz){
-      const mg=new THREE.Group();mg.position.set(mx,0,mz);
-      cube('gedung minimarket',0,1.9,0,6.8,3.8,6.4,mat('#f8fafc',.8),{parent:mg});
-      cube('lis merah biru minimarket',0,3.45,3.24,6.9,.55,.12,mat('#dc2626',.5),{parent:mg});
-      cube('lis kuning minimarket',0,3.12,3.24,6.9,.18,.12,mat('#facc15',.5),{parent:mg});
-      cube('etalase kaca minimarket',0,1.45,3.22,5.4,2.2,.08,clearGlass,{parent:mg,cast:false});
-      cube('rak dalam minimarket',-1.2,1.2,1.2,3.6,2.0,.6,mat('#e2e8f0',.7),{parent:mg});
-      const signM=new THREE.Mesh(new THREE.BoxGeometry(5.6,.56,.14),new THREE.MeshStandardMaterial({map:makeSignTexture('WARUNG & MINIMARKET 24 JAM','#1e3a8a','#ffffff'),roughness:.5}));
-      signM.position.set(0,3.5,3.3);mg.add(signM);
-      exteriorGroup.add(mg);
-    }
-
-    if(locKey==='kampus'){
-      awningMat.color.set('#e59400');
-      buildOutdoorTree(-baseHx-1.6,-3.2,1.05);
-      buildOutdoorTree(-baseHx-1.6,4.2,0.95);
-      const fak=new THREE.Group();fak.position.set(-sideOffset-4.2,0,-1.2);
-      cube('gedung fakultas',0,3.2,0,7.6,6.4,10.5,mat('#f3efe6',.82),{parent:fak});
-      cube('atap limas fakultas',0,6.75,0,8.2,.7,11.1,mat('#9a3412',.7),{parent:fak});
-      for(const fy of [1.6,4.4])for(const fz of [-3.2,0,3.2]){
-        cube('jendela fakultas',3.82,fy,fz,.12,1.35,1.8,mat('#334155',.3),{parent:fak});
-      }
-      const signF=new THREE.Mesh(new THREE.BoxGeometry(.16,.65,6.4),new THREE.MeshStandardMaterial({map:makeSignTexture('GEDUNG FAKULTAS & ASRAMA','#78350f','#fef3c7'),roughness:.5}));
-      signF.position.set(3.85,5.85,0);fak.add(signF);
-      exteriorGroup.add(fak);
-
-      const kantin=new THREE.Group();kantin.position.set(sideOffset+3.5,0,-0.5);
-      cube('bangunan kantin kampus',0,1.7,0,6.2,3.4,7.2,mat('#fef3c7',.85),{parent:kantin});
-      cube('kanopi kantin kampus',0,2.85,4.1,6.4,.14,1.6,mat('#d97706',.6),{parent:kantin});
-      const signK=new THREE.Mesh(new THREE.BoxGeometry(5.2,.55,.14),new THREE.MeshStandardMaterial({map:makeSignTexture('KANTIN & FOTOKOPI MAHASISWA','#92400e','#ffffff'),roughness:.5}));
-      signK.position.set(0,3.15,3.65);kantin.add(signK);
-      exteriorGroup.add(kantin);
-
-      addE('papan mading kampus',-baseHx+1.8,1.25,swStart+0.7,1.4,1.3,.12,mat('#1e40af',.6));
-      addE('rak sepeda kampus',baseHx+1.2,.25,swStart+1.4,2.2,.45,.45,chromeMat);
+    if(locKey==='rumah'){
+      paintMat.color.set('#dcece6');awningMat.color.set('#1d8fd1');roofMat.color.set('#b85d43');
+      addE('atap teras genteng',0,3.38,frontZ+0.88,W-0.4,.28,1.55,mat('#b85d43',.78),true);
+      addE('pagar kayu kiri',-hx-2.6,.48,swEnd-0.25,2.4,.96,.12,wood,true);
+      addE('pagar kayu kanan',hx+2.6,.48,swEnd-0.25,2.4,.96,.12,wood,true);
+      addTree(-hx-4.8,frontZ+0.5,1.15,'#4b8b52');
+      addTree(hx+4.8,frontZ+0.8,1.25,'#55965a');
+      addTree(-hx-5.5,-hz-1.2,1.3,'#3e7a47');
+      addTree(hx+5.5,-hz-0.8,1.2,'#4d8a55');
+      addE('rumah tetangga kiri',-hx-11.5,2.6,-2.5,8.5,5.2,9.5,mat('#e8dfd3',.88),true);
+      addE('atap tetangga kiri',-hx-11.5,5.45,-2.5,9.3,.8,10.2,mat('#9f4d3b',.82),true);
+      addE('rumah tetangga kanan',hx+11.5,2.8,-2.0,8.5,5.6,9.5,mat('#e2e8e0',.88),true);
+      addE('atap tetangga kanan',hx+11.5,5.85,-2.0,9.3,.8,10.2,mat('#7c4a38',.82),true);
+      addE('pohon taman seberang',-7.0,0,roadStart+roadWidth+2.2,0.1,0.1,0.1,mat('#4b8b52'),false);
+      addTree(-8.5,roadStart+roadWidth+2.8,1.25,'#4b8b52');
+      addTree(8.5,roadStart+roadWidth+2.8,1.3,'#55965a');
+      addE('rumah seberang jalan',0,2.5,roadStart+roadWidth+7.5,16,5.0,8.0,mat('#efe7db',.88),true);
+      addE('atap seberang jalan',0,5.2,roadStart+roadWidth+7.5,17,.9,9.0,mat('#9b523d',.82),true);
+    } else if(locKey==='kampus'){
+      paintMat.color.set('#f2e6d4');awningMat.color.set('#c2410c');roofMat.color.set('#6b3f2b');
+      addE('panel bata merah kiri',-hx-0.02,1.65,frontZ,1.15,3.3,.36,mat('#9a3412',.88),true);
+      addE('panel bata merah kanan',hx+0.02,1.65,frontZ,1.15,3.3,.36,mat('#9a3412',.88),true);
+      addE('gedung fakultas kiri',-hx-11.2,4.6,-2.5,10.5,9.2,11.0,mat('#d6c6b2',.85),true);
+      for(let f=0;f<3;f++)addE('jendela kampus kiri',-hx-5.9,2.2+f*2.5,-2.5,.18,1.1,8.8,mat('#38bdf8',.2,.4),false);
+      addE('gedung fakultas kanan',hx+11.2,4.8,-2.5,10.5,9.6,11.0,mat('#cbb8a2',.85),true);
+      for(let f=0;f<3;f++)addE('jendela kampus kanan',hx+5.9,2.2+f*2.5,-2.5,.18,1.1,8.8,mat('#38bdf8',.2,.4),false);
+      addE('papan mading kampus',-hx-2.3,1.4,frontZ+1.2,2.2,1.5,.16,mat('#7c2d12',.7),true);
+      addTree(-hx-4.8,frontZ+1.2,1.3,'#4d8a55');
+      addTree(hx+4.8,frontZ+1.2,1.25,'#5a9960');
+      addE('halangan taman seberang',0,0.2,roadStart+roadWidth+2.5,24,.4,1.2,mat('#cbd5e1',.75),true);
+      addTree(-9.0,roadStart+roadWidth+4.0,1.4,'#4d8a55');
+      addTree(9.0,roadStart+roadWidth+4.0,1.35,'#5a9960');
     } else if(locKey==='mal'){
-      awningMat.color.set('#7c3aed');
-      for(const side of [-1,1]){
-        const mx=side*(sideOffset+4.4);
-        const wing=new THREE.Group();wing.position.set(mx,0,-0.8);
-        cube('sayap gedung mal',0,3.6,0,8.0,7.2,11.0,mat('#e2e8f0',.4,.2),{parent:wing});
-        cube('fasad kaca mal',0,3.4,5.52,6.8,5.4,.08,clearGlass,{parent:wing,cast:false});
-        cube('lis emas atap mal',0,7.05,0,8.3,.35,11.3,mat('#d4af37',.25,.8),{parent:wing});
-        const signWing=new THREE.Mesh(new THREE.BoxGeometry(6.2,.68,.16),new THREE.MeshStandardMaterial({map:makeSignTexture(side<0?'GRAND PLAZA • ESKALATOR':'FOOD COURT & BIOSKOP XXI','#4c1d95','#f5d0fe'),roughness:.4}));
-        signWing.position.set(0,6.3,5.56);wing.add(signWing);
-        exteriorGroup.add(wing);
-
-        addE('pilar marmer mal',side*(hx+0.65),2.1,frontZ+0.2,.78,4.4,.78,mat('#f8fafc',.3,.15));
-        addE('list emas pilar mal',side*(hx+0.65),3.8,frontZ+0.2,.85,.18,.85,mat('#d4af37',.25,.75));
-        addE('planter modern mal',side*6.2,.32,swStart+0.8,2.2,.55,.55,mat('#334155',.4));
-        addE('tanaman planter mal',side*6.2,.75,swStart+0.8,1.9,.45,.38,mat('#2e8b57',.75));
+      paintMat.color.set('#e8e4f3');awningMat.color.set('#7c3aed');roofMat.color.set('#334155');
+      addE('fasad kaca atrium kiri',-hx-9.0,5.2,-1.5,9.8,10.4,11.5,mat('#1e293b',.2,.7),true);
+      addE('aksen emas mal kiri',-hx-4.05,5.2,3.8,.22,10.4,1.4,mat('#d97706',.25,.85),true);
+      addE('fasad kaca atrium kanan',hx+9.0,5.2,-1.5,9.8,10.4,11.5,mat('#1e293b',.2,.7),true);
+      addE('aksen emas mal kanan',hx+4.05,5.2,3.8,.22,10.4,1.4,mat('#d97706',.25,.85),true);
+      for(let fi=0;fi<3;fi++){
+        addE('pita neon mal kiri',-hx-9.0,2.5+fi*2.6,4.3,9.2,.18,.12,mat('#c084fc',.2,.5),false);
+        addE('pita neon mal kanan',hx+9.0,2.5+fi*2.6,4.3,9.2,.18,.12,mat('#38bdf8',.2,.5),false);
       }
-      addCylE('kolam air mancur mal',-6.2,.22,swStart+2.0,.85,.38,mat('#94a3b8',.4));
-      addCylE('air kolam mal',-6.2,.36,swStart+2.0,.74,.14,mat('#38bdf8',.15));
+      addE('lampu tiang sorot mal',0,4.85,frontZ+0.35,W+0.5,.28,.4,mat('#1e1b4b',.3,.7),true);
+      addE('air mancur plaza mal',-hx-2.8,0.22,swEnd-0.75,2.1,.44,2.1,mat('#cbd5e1',.4),true);
+      addE('kolam air mancur',-hx-2.8,0.36,swEnd-0.75,1.6,.22,1.6,mat('#38bdf8',.1,.2),false);
+      addE('bangunan mall seberang',0,5.5,roadStart+roadWidth+8.5,30,11.0,9.5,mat('#cbd5e1',.5,.2),true);
     } else if(locKey==='bandara'){
-      awningMat.color.set('#0f766e');
-      const term=new THREE.Group();term.position.set(-sideOffset-4.8,0,-1.2);
-      cube('gedung terminal bandara',0,3.8,0,8.8,7.6,11.6,mat('#cbd5e1',.35,.4),{parent:term});
-      cube('dinding kaca terminal',0,3.6,5.82,8.0,6.0,.08,clearGlass,{parent:term,cast:false});
-      cube('atap lengkung terminal',0,7.8,0,9.4,.45,12.2,mat('#0f766e',.4,.5),{parent:term});
-      const signT=new THREE.Mesh(new THREE.BoxGeometry(7.4,.72,.16),new THREE.MeshStandardMaterial({map:makeSignTexture('TERMINAL 3 • KEBERANGKATAN ✈','#0f172a','#38bdf8'),roughness:.4}));
-      signT.position.set(0,6.9,5.86);term.add(signT);
-      exteriorGroup.add(term);
-
-      const atc=new THREE.Group();atc.position.set(sideOffset+3.6,0,-2.5);
-      cyl('batang menara ATC',0,4.5,0,.85,9.0,mat('#e2e8f0',.5),'y',atc);
-      cyl('ruang pantau ATC',0,9.4,0,1.75,1.2,clearGlass,'y',atc);
-      cyl('atap menara ATC',0,10.1,0,1.95,.25,mat('#dc2626',.5),'y',atc);
-      exteriorGroup.add(atc);
-
-      addE('kanopi kaca bandara',0,3.45,frontZ+0.95,W-1.2,.08,1.75,clearGlass,false);
-      addE('rangka kanopi bandara',0,3.48,frontZ+1.8,W-1.0,.12,.12,chromeMat);
-      addE('trolley koper bandara',-5.2,.52,swStart+1.0,.65,.95,.85,chromeMat);
-      addE('koper pelanggan',-5.2,.55,swStart+1.0,.45,.55,.32,mat('#dc2626',.4));
-    } else {
-      awningMat.color.set('#1d8fd1');
-      buildNeighborHouse(-sideOffset-3.4,-0.8,'#fef3c7','#b45309');
-      buildMiniMart(sideOffset+3.6,-0.8);
-      buildOutdoorTree(-baseHx-1.6,-2.4,1.1);
-      buildOutdoorTree(-baseHx-1.6,4.2,1.0);
-      buildOutdoorTree(baseHx+1.6,4.4,0.95);
-      addE('pagar tanaman perumahan',-baseHx-1.8,.42,1.2,.55,.75,4.8,mat('#3a8a4f',.85));
+      paintMat.color.set('#e2e8f0');awningMat.color.set('#0284c7');roofMat.color.set('#475569');
+      addE('gedung terminal kiri',-hx-11.5,4.8,-2.0,12.5,9.6,12.0,mat('#0f172a',.25,.65),true);
+      addE('atap melengkung terminal kiri',-hx-11.5,9.9,-2.0,13.5,.8,12.8,mat('#94a3b8',.3,.7),true);
+      addE('gedung terminal kanan',hx+11.5,4.8,-2.0,12.5,9.6,12.0,mat('#0f172a',.25,.65),true);
+      addE('atap melengkung terminal kanan',hx+11.5,9.9,-2.0,13.5,.8,12.8,mat('#94a3b8',.3,.7),true);
+      addCylE('menara kontrol atc',-hx-10.5,11.5,-7.5,1.4,11.0,mat('#cbd5e1',.4,.3));
+      addCylE('kabin kaca atc',-hx-10.5,17.2,-7.5,2.2,1.8,mat('#38bdf8',.15,.5));
+      addCylE('atap atc',-hx-10.5,18.4,-7.5,2.4,.5,mat('#334155',.4,.5));
+      addE('landasan pacu jauh',0,-0.25,roadStart+roadWidth+7.0,56,.18,12.0,mat('#1e293b',.9),false);
+      for(let rx=-22;rx<=22;rx+=4.5){
+        addE('marka runway',rx,-0.15,roadStart+roadWidth+7.0,2.4,.02,.28,mat('#f8fafc',.5),false);
+      }
+      addE('lampu biru runway L',-18,0.2,roadStart+roadWidth+1.5,.25,.4,.25,mat('#38bdf8',.2,.2),false);
+      addE('lampu biru runway R',18,0.2,roadStart+roadWidth+1.5,.25,.4,.25,mat('#38bdf8',.2,.2),false);
     }
+    lastBuiltLoc=locKey;
   }
 
-  const zoneLights=[];let zoneBase=38,indoorGlow=0,glowInit=false;
-  for(let x of [-6,0,6]){const light=new THREE.PointLight(0xffe7c4,12,9);light.position.set(x,3.7,0);scene.add(light);zoneLights.push(light)}
-  const whLight=new THREE.PointLight(0xffe7c4,3,6.5);whLight.position.set(0,2.7,-8);scene.add(whLight);
-  window.applyBranchVisual3D=(locKey)=>{
-    const k=locKey||S.loc||'rumah';
-    const dimKey=shopDimKey();
-    if(lastBuiltLoc!==k || lastBuiltDimKey!==dimKey){
-      lastBuiltLoc=k;
-      lastBuiltDimKey=dimKey;
-      buildExteriorAndBranch(k);
-    }
-    if(!S.th){
-      if(k==='kampus'){
-        scene.background.set('#d7eef7');scene.fog.color.set('#d7eef7');
-        wallMat.color.set('#f4efe6');paintMat.color.set('#dcebe8');floorMat.color.set('#c4b49a');
-      } else if(k==='mal'){
-        scene.background.set('#dce6f2');scene.fog.color.set('#dce6f2');
-        wallMat.color.set('#f5f6f8');paintMat.color.set('#e2e8f0');floorMat.color.set('#d8dee6');
-      } else if(k==='bandara'){
-        scene.background.set('#cfe4ee');scene.fog.color.set('#cfe4ee');
-        wallMat.color.set('#eef3f6');paintMat.color.set('#d6e4ec');floorMat.color.set('#bfc9d1');
-      } else {
-        scene.background.set('#c7e1e9');scene.fog.color.set('#c7e1e9');
-        wallMat.color.set('#eee9df');paintMat.color.set('#d9e5e4');floorMat.color.set('#c9b79e');
-      }
-    }
+  buildExteriorAndBranch(S.loc||'rumah');
+  window.applyBranchVisual3D=locKey=>{
+    buildExteriorAndBranch(locKey||'rumah');
+    if(window.rebuildVehicles3D)window.rebuildVehicles3D();
   };
-  window.applyTheme3D=(th)=>{
-    if(th==="pastel"){
-      scene.background.set('#f5dce8');scene.fog.color.set('#f5dce8');
-      wallMat.color.set('#fce8f2');paintMat.color.set('#f7d6e6');floorMat.color.set('#dcc6ce');
-      zoneLights.forEach(l=>{l.color.set('#ffb8dc')});zoneBase=42;
-    } else if(th==="neon"){
-      scene.background.set('#1a1630');scene.fog.color.set('#1a1630');
-      wallMat.color.set('#272244');paintMat.color.set('#1f2847');floorMat.color.set('#2c3045');
-      zoneLights.forEach(l=>{l.color.set('#b388ff')});zoneBase=55;
-    } else if(th==="emas"){
-      scene.background.set('#efe3c8');scene.fog.color.set('#efe3c8');
-      wallMat.color.set('#f7ebd2');paintMat.color.set('#eedcb8');floorMat.color.set('#cbb282');
-      zoneLights.forEach(l=>{l.color.set('#ffd97d')});zoneBase=46;
-    } else {
-      zoneLights.forEach(l=>{l.color.set('#ffe7c4')});zoneBase=38;
-      if(window.applyBranchVisual3D)window.applyBranchVisual3D(S.loc||'rumah');
-    }
-  };
-  window.applyBranchVisual3D(S.loc||'rumah');
-  window.applyTheme3D(S.th||"");
 
-  const dynamicEquipGroup=new THREE.Group();dynamicEquipGroup.name='Peralatan Dinamis';scene.add(dynamicEquipGroup);
-  const dynamicPeopleGroup=new THREE.Group();dynamicPeopleGroup.name='Karakter Dinamis';scene.add(dynamicPeopleGroup);
-  const fxGroup=new THREE.Group();fxGroup.name='Efek Partikel 3D';scene.add(fxGroup);
-
-  // Sistem Hujan Eksterior 3D (hanya di area luar bangunan toko, tidak pernah membasahi interior)
-  const rainCount=420;
-  const rainGeo=new THREE.BufferGeometry();
-  const rainPos=new Float32Array(rainCount*6);
-  const rainVel=new Float32Array(rainCount);
-  function resetRainDrop(i, initial=false){
+  function getExteriorMetrics(){
     const {hx,hz}=getShopBounds();
-    let rx=0, rz=0;
-    for(let tries=0;tries<12;tries++){
-      rx=(Math.random()-0.5)*46;
-      rz=-16+Math.random()*38;
-      // Pastikan koordinat tetes hujan selalu berada di luar batas interior gedung (-hx..hx, -hz..hz)
-      if(Math.abs(rx)>hx+0.35 || rz>hz+0.25 || rz<-hz-2.6) break;
-    }
-    const ry=initial?(0.5+Math.random()*13):(11+Math.random()*4);
-    const len=0.45+Math.random()*0.25;
-    rainPos[i*6]=rx; rainPos[i*6+1]=ry; rainPos[i*6+2]=rz;
-    rainPos[i*6+3]=rx-0.06; rainPos[i*6+4]=ry-len; rainPos[i*6+5]=rz+0.04;
-    rainVel[i]=14+Math.random()*5;
-  }
-  for(let i=0;i<rainCount;i++) resetRainDrop(i,true);
-  rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
-  const rainMat=new THREE.LineBasicMaterial({color:'#bae6fd',transparent:true,opacity:0.55});
-  const rainLines=new THREE.LineSegments(rainGeo,rainMat);
-  rainLines.visible=false;
-  fxGroup.add(rainLines);
-
-  function updateDayNightAndWeather3D(dt, now){
-    const ratio=Math.min(1,Math.max(0,(S.dayT||0)/DAY)); // 0 = 08:00, 0.64 = 17:00, 1.0 = 22:00
-    const isRain=(seas().n==='Hujan');
-    const isBlackout=(S.ev && S.ev.n==='blackout' && S.ev.t>0);
-
-    // Transisi langit & pencahayaan matahari: Pagi (08:00) -> Siang -> Sore Jingga (17:00-18:30) -> Malam (19:00-22:00)
-    const skyMorning=new THREE.Color('#cce7f0');
-    const skyNoon=new THREE.Color('#bfe3f7');
-    const skySunset=new THREE.Color('#f59e6c');
-    const skyNight=new THREE.Color('#0f1b2d');
-    const skyRain=new THREE.Color('#7c909e');
-
-    const curSky=new THREE.Color();
-    let sunInt=2.6, hemiInt=1.7, nightFactor=0;
-    if(ratio<0.35){
-      const k=ratio/0.35;
-      curSky.lerpColors(skyMorning,skyNoon,k);
-      sun.position.set(-7+k*5, 11+k*4, 8-k*2);
-      sun.color.set('#fff1d6');
-      sunInt=2.3+k*0.4; hemiInt=1.6+k*0.2; nightFactor=0;
-    } else if(ratio<0.62){
-      const k=(ratio-0.35)/0.27;
-      curSky.lerpColors(skyNoon,skySunset,k);
-      sun.position.set(-2+k*9, 15-k*8, 6+k*3);
-      sun.color.lerpColors(new THREE.Color('#fff1d6'),new THREE.Color('#ff8c42'),k);
-      sunInt=2.7-k*1.1; hemiInt=1.8-k*0.55; nightFactor=k*0.35;
-    } else if(ratio<0.78){
-      const k=(ratio-0.62)/0.16;
-      curSky.lerpColors(skySunset,skyNight,k);
-      sun.position.set(7+k*3, 7-k*3, 9);
-      sun.color.lerpColors(new THREE.Color('#ff8c42'),new THREE.Color('#4f6d9a'),k);
-      sunInt=1.6-k*1.15; hemiInt=1.25-k*0.7; nightFactor=0.35+k*0.65;
-    } else {
-      curSky.copy(skyNight);
-      sun.position.set(10,5,9);
-      sun.color.set('#3b5580');
-      sunInt=0.45; hemiInt=0.55; nightFactor=1.0;
-    }
-
-    if(isRain){
-      curSky.lerp(skyRain, nightFactor>0.6?0.25:0.55);
-      sunInt*=0.62;
-      hemiInt*=0.78;
-    }
-
-    if(!S.th || S.th===''){
-      scene.background.copy(curSky);
-      if(scene.fog) scene.fog.color.copy(curSky);
-    }
-    sun.intensity=sunInt;
-    hemi.intensity=hemiInt;
-
-    // Lampu Toko Interior, Papan Nama Fasad & Lampu Jalan menyala otomatis saat sore menjelang malam (ratio >= 0.56)
-    const lampsOn = !isBlackout && (nightFactor > 0.25 || isRain);
-    const lampStrength = isBlackout ? 0 : Math.max(isRain?0.45:0, nightFactor);
-    // Lampu plafon indoor & gudang: redup di siang hari, menyala bertahap sekitar 16:00-18:00, selalu hidup saat malam (mati saat blackout)
-    let gT=Math.min(1,Math.max(0,(ratio-0.56)/0.14));gT=gT*gT*(3-2*gT);
-    const glowTarget=isBlackout?0:Math.max(isRain?0.5:0,gT);
-    if(!glowInit){indoorGlow=glowTarget;glowInit=true}
-    else indoorGlow+=(glowTarget-indoorGlow)*Math.min(1,dt*1.6);
-    if(indoorLampLayout){zoneLights.forEach((l,i)=>l.position.set(indoorLampLayout.xs[i]!==undefined?indoorLampLayout.xs[i]:0,3.7,indoorLampLayout.z))}
-    zoneLights.forEach(l=>{l.intensity=isBlackout?0:zoneBase*(0.3+1.5*indoorGlow)});
-    if(whLampPos)whLight.position.set(whLampPos.x,whLampPos.y,whLampPos.z);
-    whLight.intensity=isBlackout?0:(3+22*indoorGlow+(whDoorWant?3:0));
-    lampPanelMat.emissiveIntensity=isBlackout?0:(0.04+indoorGlow*1.7);
-    if(mainSignMesh && mainSignMesh.material){
-      mainSignMesh.material.emissive = new THREE.Color('#fffbeb');
-      mainSignMesh.material.emissiveIntensity = isBlackout ? 0 : (0.08 + lampStrength * 0.55);
-    }
-    if(fasadSignMesh && fasadSignMesh.material){
-      fasadSignMesh.material.emissiveIntensity = isBlackout ? 0 : (0.06 + lampStrength * 0.85);
-    }
-    streetLampBulbs.forEach(bm=>{
-      bm.emissiveIntensity = lampsOn ? (0.35 + lampStrength * 1.45) : 0.04;
-    });
-    streetPointLights.forEach(sl=>{
-      sl.intensity = lampsOn ? (12 + lampStrength * 38) : 0;
-    });
-
-    // Animasi Hujan Eksterior
-    rainLines.visible = isRain;
-    if(isRain){
-      const arr=rainGeo.attributes.position.array;
-      const {hx,hz}=getShopBounds();
-      for(let i=0;i<rainCount;i++){
-        const dy=rainVel[i]*dt;
-        arr[i*6+1]-=dy;
-        arr[i*6+4]-=dy;
-        arr[i*6]-=0.8*dt;
-        arr[i*6+3]-=0.8*dt;
-        const rx=arr[i*6], ry=arr[i*6+1], rz=arr[i*6+2];
-        // Reset jika menyentuh tanah atau mendekati batas atap/interior toko
-        if(ry<=0.15 || (Math.abs(rx)<=hx+0.25 && rz<=hz+0.2 && rz>=-hz-2.5)){
-          resetRainDrop(i,false);
-        }
-      }
-      rainGeo.attributes.position.needsUpdate=true;
-    }
-  }
-
-  const bubbleGeo=new THREE.SphereGeometry(1,12,10);
-  const bubbleMat=new THREE.MeshPhysicalMaterial({color:'#dff7ff',emissive:'#7dd3fc',emissiveIntensity:0.25,roughness:0.08,metalness:0.05,transparent:true,opacity:0.78});
-  const bubblePool=[];
-  for(let i=0;i<60;i++){
-    const m=new THREE.Mesh(bubbleGeo,bubbleMat.clone());m.visible=false;fxGroup.add(m);
-    bubblePool.push({mesh:m,active:false,age:0,life:1,vx:0,vy:0,vz:0,baseScale:0.05,wobble:Math.random()*6.28});
-  }
-
-  const steamGeo=new THREE.SphereGeometry(1,10,8);
-  const steamBaseMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.95,metalness:0,transparent:true,opacity:0.42,depthWrite:false});
-  const steamPool=[];
-  for(let i=0;i<55;i++){
-    const m=new THREE.Mesh(steamGeo,steamBaseMat.clone());m.visible=false;fxGroup.add(m);
-    steamPool.push({mesh:m,active:false,age:0,life:1.2,vx:0,vy:0,vz:0,baseScale:0.08,maxOpacity:0.42});
-  }
-
-  let bubbleSpawnAcc=0,steamSpawnAcc=0;
-  function spawnBubble(x,y,z){
-    const p=bubblePool.find(item=>!item.active);if(!p)return;
-    p.active=true;p.age=0;p.life=0.95+Math.random()*0.75;p.baseScale=0.035+Math.random()*0.04;
-    p.vx=(Math.random()-0.5)*0.22;p.vy=0.45+Math.random()*0.4;p.vz=0.14+Math.random()*0.18;p.wobble=Math.random()*Math.PI*2;
-    p.mesh.position.set(x+(Math.random()-0.5)*0.45,y+(Math.random()-0.5)*0.35,z+0.68);
-    p.mesh.scale.setScalar(p.baseScale);p.mesh.material.opacity=0.82;p.mesh.visible=true;
-  }
-  function spawnSteam(x,y,z,intense=true){
-    const p=steamPool.find(item=>!item.active);if(!p)return;
-    p.active=true;p.age=0;p.life=intense?(0.85+Math.random()*0.55):(1.1+Math.random()*0.6);
-    p.baseScale=intense?(0.06+Math.random()*0.04):(0.08+Math.random()*0.05);p.maxOpacity=intense?0.46:0.28;
-    p.vx=(Math.random()-0.5)*0.18;p.vy=intense?(0.55+Math.random()*0.35):(0.38+Math.random()*0.25);p.vz=(Math.random()-0.5)*0.18;
-    p.mesh.position.set(x+(Math.random()-0.5)*0.32,y,z+(Math.random()-0.5)*0.22);
-    p.mesh.scale.setScalar(p.baseScale);p.mesh.material.opacity=p.maxOpacity;p.mesh.visible=true;
-  }
-
-  let drumSpinners=[];
-
-  function buildMachine3D(x,z,label,accent,isRunning,parent){
-    const g=new THREE.Group();g.position.set(x,0,z);
-    const body=mat('#e8eceb',.42),door=mat(isRunning?'#3cb39b':'#263b43',.22,.25),ring=mat('#b8c6c9',.28,.7),control=mat('#384e55',.38);
-    cube(label+' body',0,.95,0,1.25,1.8,1.2,body,{parent:g});
-    cube(label+' plinth',0,.15,0,1.3,.22,1.24,steel,{parent:g});
-    const drum=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.12,32),ring);drum.rotation.x=Math.PI/2;drum.position.set(0,.9,.62);g.add(drum);
-    const porthole=new THREE.Mesh(new THREE.CircleGeometry(.36,32),door);porthole.position.set(0,.9,.69);g.add(porthole);
-    const innerGroup=new THREE.Group();innerGroup.position.set(0,.9,.705);
-    const inner=new THREE.Mesh(new THREE.CircleGeometry(.26,24),mat(isRunning?'#9ae6d5':'#718b91',.25,.25));innerGroup.add(inner);
-    for(let a=0;a<6;a++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.03,.36,.02),steel);rib.position.set(Math.cos(a*Math.PI/3)*.11,Math.sin(a*Math.PI/3)*.11,.01);rib.rotation.z=a*Math.PI/3;innerGroup.add(rib)}
-    g.add(innerGroup);
-    if(isRunning)drumSpinners.push(innerGroup);
-    cube(label+' panel',0,1.64,.62,.88,.25,.1,control,{parent:g});
-    cube(label+' led',-.2,1.65,.68,.22,.1,.03,mat(isRunning?'#4ade80':'#8ed5d2',.2),{parent:g});
-    cube(label+' strip',0,1.82,.62,.75,.05,.03,mat(accent),{parent:g});
-    parent.add(g);
-  }
-
-  function createCharacter3D(shirtColor,pantsColor,hasApron=false,opt={}){
-    const root=new THREE.Group();
-    const skinCol=opt.skin||'#c88e68';
-    const hairCol=opt.hair||'#2f221b';
-    const skin=mat(skinCol,.62),top=mat(shirtColor,.65),leg=mat(pantsColor,.72),hair=mat(hairCol,.78);
-    // Bahu & batang tubuh proporsional dengan kerah baju dan sabuk
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.21,.44,6,12),top);torso.position.set(0,1.08,0);torso.scale.set(1.08,1,0.82);torso.castShadow=true;root.add(torso);
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,8,16),mat('#f8fafc',.6));collar.rotation.x=Math.PI/2;collar.position.set(0,1.35,.01);root.add(collar);
-    const belt=new THREE.Mesh(new THREE.CylinderGeometry(.215,.215,.06,16),mat('#1e293b',.5));belt.scale.set(1.06,1,0.82);belt.position.set(0,.84,0);root.add(belt);
-    if(hasApron){
-      const apron=new THREE.Mesh(new THREE.BoxGeometry(.36,.50,.05),mat('#f5f0e6',.75));apron.position.set(0,1.00,.19);root.add(apron);
-      const badge=new THREE.Mesh(new THREE.BoxGeometry(.10,.05,.02),mat('#1d8fd1',.3));badge.position.set(.10,1.18,.22);root.add(badge);
-    } else if(opt.vip){
-      const tie=new THREE.Mesh(new THREE.BoxGeometry(.05,.24,.03),mat('#eab308',.3));tie.position.set(0,1.16,.19);root.add(tie);
-    }
-    // Leher & Kepala HD dengan telinga, hidung, alis, dan gaya rambut variatif
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.12,12),skin);neck.position.set(0,1.41,0);root.add(neck);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.175,24,18),skin);head.position.set(0,1.59,0);head.castShadow=true;root.add(head);
-    const hairStyle=opt.hairStyle||0;
-    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.184,20,14,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.set(0,1.62,-.015);root.add(hairCap);
-    if(hairStyle===1){
-      const bun=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),hair);bun.position.set(0,1.68,-.17);root.add(bun);
-    } else if(hairStyle===2){
-      const capBrim=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.02,16,1,false,-0.8,1.6),mat('#1e3a8a',.6));capBrim.position.set(0,1.68,.08);root.add(capBrim);
-    }
-    const nose=new THREE.Mesh(new THREE.ConeGeometry(.022,.055,8),skin);nose.rotation.x=Math.PI/2;nose.position.set(0,1.58,.175);root.add(nose);
-    for(const ex of [-.058,.058]){
-      const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),white);eyeWhite.position.set(ex,1.61,.152);root.add(eyeWhite);
-      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),black);pupil.position.set(ex,1.61,.168);root.add(pupil);
-      const brow=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,.015),hair);brow.position.set(ex,1.645,.162);root.add(brow);
-    }
-    const arms=[],legs=[];
-    for(const dx of [-.115,.115]){
-      const limb=new THREE.Group();limb.position.set(dx,.78,0);
-      const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.068,.34,6,10),leg);thigh.position.y=-.21;thigh.castShadow=true;limb.add(thigh);
-      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.12,.085,.22),mat('#1e242b',.5));shoe.position.set(0,-.43,.04);limb.add(shoe);
-      const sole=new THREE.Mesh(new THREE.BoxGeometry(.125,.02,.225),white);sole.position.set(0,-.47,.04);limb.add(sole);
-      root.add(limb);legs.push(limb);
-    }
-    for(const dx of [-.275,.275]){
-      const limb=new THREE.Group();limb.position.set(dx,1.27,0);
-      const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.054,.14,6,10),top);sleeve.position.y=-.08;limb.add(sleeve);
-      const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.044,.22,6,10),skin);forearm.position.y=-.24;limb.add(forearm);
-      const hand=new THREE.Mesh(new THREE.SphereGeometry(.044,10,8),skin);hand.position.y=-.37;limb.add(hand);
-      root.add(limb);arms.push(limb);
-    }
-    // Keranjang pakaian di tangan pelanggan yang membawa cucian masuk
-    if(opt.hasBasket){
-      const bsk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.18,14),mat('#38bdf8',.5));
-      bsk.position.set(0,.98,.28);root.add(bsk);
-      const cloth=new THREE.Mesh(new THREE.DodecahedronGeometry(.14,1),mat('#fef3c7',.8));
-      cloth.position.set(0,1.08,.28);root.add(cloth);
-      root.userData.basket=bsk;root.userData.cloth=cloth;
-    }
-    return {root,arms,legs};
-  }
-
-  // Sistem Kendaraan Pelanggan (Mobil & Motor) Keluar-Masuk Area Parkir Khusus
-  const vehicleGroup=new THREE.Group();vehicleGroup.name='Kendaraan Pelanggan Dinamis';scene.add(vehicleGroup);
-  const activeVehicles=[];
-  const CAR_SLOTS=[4.6, 7.7, 10.8];
-  const MOTO_SLOTS=[-7.55, -5.9, -4.25];
-  const VEH_COLS=['#ef4444','#f8fafc','#1e293b','#0ea5e9','#eab308','#10b981','#8b5cf6'];
-
-  function makeCustomerVehicleMesh(vType,col){
-    const vg=new THREE.Group();
-    if(vType==='car'){
-      const bMat=mat(col,.26,.28);
-      cube('sasis mobil pelanggan',0,.48,0,1.64,.56,3.55,bMat,{parent:vg});
-      cube('kabin mobil pelanggan',0,.96,-.12,1.46,.48,1.95,bMat,{parent:vg});
-      cube('kaca mobil pelanggan',0,.96,-.12,1.50,.36,1.99,clearGlass,{parent:vg,cast:false});
-      cube('lampu depan L',-.55,.52,1.79,.28,.12,.04,mat('#fef9c3',.15),{parent:vg,cast:false});
-      cube('lampu depan R',.55,.52,1.79,.28,.12,.04,mat('#fef9c3',.15),{parent:vg,cast:false});
-      cube('lampu rem L',-.55,.54,-1.79,.28,.12,.04,mat('#ef4444',.2),{parent:vg,cast:false});
-      cube('lampu rem R',.55,.54,-1.79,.28,.12,.04,mat('#ef4444',.2),{parent:vg,cast:false});
-      // Kaca depan/belakang, kaca samping, dan pilar kabin
-      cube('kaca depan mobil',0,1.02,.91,1.20,.30,.035,clearGlass,{parent:vg,cast:false});
-      cube('kaca belakang mobil',0,1.02,-1.15,1.20,.30,.035,clearGlass,{parent:vg,cast:false});
-      for(const sx of [-.735,.735]){
-        cube('kaca samping depan',sx,1.02,.42,.025,.27,.72,clearGlass,{parent:vg,cast:false});
-        cube('kaca samping belakang',sx,1.02,-.48,.025,.27,.68,clearGlass,{parent:vg,cast:false});
-        cube('spion samping',sx*1.22,.91,.55,.20,.13,.18,bMat,{parent:vg});
-        cube('gagang pintu',sx*1.025,.70,-.10,.035,.045,.22,frameMat,{parent:vg});
-        cube('garis pintu mobil',sx*1.012,.57,-.08,.018,.012,.92,mat('#20272d',.75),{parent:vg,cast:false});
-      }
-      cube('bumper depan mobil',0,.31,1.82,1.58,.16,.18,mat('#cbd5e1',.45),{parent:vg});
-      cube('bumper belakang mobil',0,.31,-1.82,1.58,.16,.18,mat('#64748b',.55),{parent:vg});
-      cube('gril depan mobil',0,.48,1.825,.72,.18,.035,mat('#111827',.65),{parent:vg});
-      for(let gi=0;gi<5;gi++)cube('bilah gril '+gi,-.27+gi*.135,.48,1.85,.035,.13,.018,mat('#94a3b8',.45),{parent:vg});
-      cube('plat nomor depan',0,.35,1.92,.42,.12,.018,mat('#f8fafc',.45),{parent:vg});
-      cube('plat nomor belakang',0,.35,-1.92,.42,.12,.018,mat('#f8fafc',.45),{parent:vg});
-      for(const wx of [-0.80,0.80])for(const wz of [-1.12,1.12]){
-        const wh=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.20,20),mat('#181c20',.85));
-        wh.rotation.z=Math.PI/2;wh.position.set(wx,.31,wz);vg.add(wh);
-        const rim=new THREE.Mesh(new THREE.CylinderGeometry(.175,.175,.207,20),mat('#aeb8c2',.38,.55));
-        rim.rotation.z=Math.PI/2;rim.position.set(wx*1.005,.31,wz);vg.add(rim);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.214,16),mat('#64748b',.35,.5));
-        hub.rotation.z=Math.PI/2;hub.position.set(wx*1.01,.31,wz);vg.add(hub);
-      }
-      // Lampu sein kecil dan garis kap mesin
-      for(const sx of [-.67,.67]){
-        cube('lampu sein depan',sx,.49,1.82,.10,.07,.035,mat('#f59e0b',.25),{parent:vg,cast:false});
-        cube('lampu kabut depan',sx,.34,1.86,.13,.07,.035,mat('#fef3c7',.2),{parent:vg,cast:false});
-      }
-      cube('garis kap kiri',-.43,.765,.92,.018,.012,1.05,mat('#64748b',.7),{parent:vg,cast:false});
-      cube('garis kap kanan',.43,.765,.92,.018,.012,1.05,mat('#64748b',.7),{parent:vg,cast:false});
-    } else {
-      const bMat=mat(col,.32,.3),tireMat=mat('#181c20',.85);
-      const w1=new THREE.Mesh(new THREE.TorusGeometry(.22,.065,10,18),tireMat);w1.rotation.y=Math.PI/2;w1.position.set(0,.28,.54);vg.add(w1);
-      const w2=new THREE.Mesh(new THREE.TorusGeometry(.22,.065,10,18),tireMat);w2.rotation.y=Math.PI/2;w2.position.set(0,.28,-.54);vg.add(w2);
-      cube('dek motor plg',0,.34,0,.32,.09,.70,frameMat,{parent:vg});
-      cube('bodi motor plg',0,.58,-.34,.36,.32,.66,bMat,{parent:vg});
-      cube('jok motor plg',0,.77,-.26,.32,.10,.60,mat('#1e2226',.7),{parent:vg});
-      cube('tameng motor plg',0,.66,.42,.34,.50,.20,bMat,{parent:vg});
-      cube('setang motor plg',0,1.00,.40,.56,.06,.07,frameMat,{parent:vg});
-      cube('lampu motor plg',0,.85,.54,.17,.13,.055,mat('#fef9c3',.15),{parent:vg,cast:false});
-      // Detail motor: velg, garpu, spion, knalpot, lampu sein, dan suspensi
-      for(const wz of [-.54,.54]){
-        const rim=new THREE.Mesh(new THREE.TorusGeometry(.145,.018,8,18),mat('#cbd5e1',.35,.55));
-        rim.rotation.y=Math.PI/2;rim.position.set(0,.28,wz);vg.add(rim);
-        const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.19,14),mat('#94a3b8',.35,.55));
-        hub.rotation.z=Math.PI/2;hub.position.set(0,.28,wz);vg.add(hub);
-      }
-      for(const sx of [-.13,.13]){
-        cube('garpu depan motor',sx,.48,.48,.035,.48,.045,mat('#cbd5e1',.35,.55),{parent:vg});
-        cube('spion tangkai motor',sx*2,1.12,.43,.025,.27,.025,frameMat,{parent:vg});
-        const mirror=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),mat('#64748b',.28,.5));
-        mirror.position.set(sx*2,1.26,.43);mirror.scale.set(1,.72,.42);vg.add(mirror);
-        cube('sein depan motor',sx*2,.76,.53,.09,.055,.06,mat('#f59e0b',.25),{parent:vg,cast:false});
-        cube('sein belakang motor',sx*1.5,.62,-.68,.08,.05,.05,mat('#f59e0b',.25),{parent:vg,cast:false});
-      }
-      const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.62,12),mat('#64748b',.4,.55));
-      exhaust.rotation.x=Math.PI/2;exhaust.position.set(.22,.39,-.42);vg.add(exhaust);
-      cube('lampu belakang motor',0,.69,-.70,.15,.09,.05,mat('#ef4444',.2),{parent:vg,cast:false});
-      cube('panel speedometer motor',0,1.02,.30,.24,.10,.18,mat('#1e293b',.45),{parent:vg});
-      cube('detail pijakan kaki motor',.25,.39,-.08,.18,.06,.22,frameMat,{parent:vg});
-    }
-    return vg;
-  }
-
-  function syncCustomerVehicles(dt){
-    const {hz}=getShopBounds();
     const baseHz=Math.max(hz,8.2);
     const swEnd=baseHz+3.2;
     const parkStart=swEnd+0.25;
-    const parkEnd=parkStart+5.4;
+    const parkDepth=5.4;
+    const parkEnd=parkStart+parkDepth;
     const roadStart=parkEnd+0.25;
-    const laneInZ=roadStart+2.1;
-    const laneOutZ=roadStart+6.3;
+    const roadWidth=8.4;
+    const roadZ=roadStart+roadWidth/2;
+    return {hx,hz,baseHz,swEnd,parkStart,parkDepth,parkEnd,roadStart,roadWidth,roadZ};
+  }
 
-    // Hubungkan pelanggan aktif ke kendaraan (maks 3 mobil + 3 motor)
-    const activeOrders=S.orders.slice().sort((a,b)=>a.id-b.id);
-    const activeOrderIds=new Set(activeOrders.map(o=>o.id));
-    for(const o of activeOrders){
-      if(activeVehicles.some(v=>v.orderId===o.id))continue;
-      if(activeVehicles.length>=6)break;
-      const wantCar=(o.vip || o.svc==='carpet' || o.kg>=4);
-      const usedCars=new Set(activeVehicles.filter(v=>v.type==='car').map(v=>v.slotIdx));
-      const usedMotos=new Set(activeVehicles.filter(v=>v.type==='moto').map(v=>v.slotIdx));
-      let vType=null, slotIdx=-1;
-      if(wantCar && usedCars.size<CAR_SLOTS.length){
-        vType='car';
-        for(let i=0;i<CAR_SLOTS.length;i++)if(!usedCars.has(i)){slotIdx=i;break;}
-      } else if(usedMotos.size<MOTO_SLOTS.length){
-        vType='moto';
-        for(let i=0;i<MOTO_SLOTS.length;i++)if(!usedMotos.has(i)){slotIdx=i;break;}
-      } else if(usedCars.size<CAR_SLOTS.length){
-        vType='car';
-        for(let i=0;i<CAR_SLOTS.length;i++)if(!usedCars.has(i)){slotIdx=i;break;}
-      }
-      if(vType && slotIdx>=0){
-        const col=VEH_COLS[(o.id*5)%VEH_COLS.length];
-        const mesh=makeCustomerVehicleMesh(vType,col);
-        const slotX=vType==='car'?CAR_SLOTS[slotIdx]:MOTO_SLOTS[slotIdx];
-        const slotZ=vType==='car'?parkStart+2.45:parkStart+1.85;
-        // Waypoint masuk: dari jalan kiri -> belok masuk gerbang tengah (-1.35) -> menuju slot parkir
-        const wps=[
-          {x:-1.35, z:laneInZ},
-          {x:-1.35, z:parkEnd-0.7},
-          {x:slotX, z:parkEnd-0.7},
-          {x:slotX, z:slotZ}
-        ];
-        mesh.position.set(-28,-0.22,laneInZ);
-        vehicleGroup.add(mesh);
-        activeVehicles.push({orderId:o.id,type:vType,slotIdx,mesh,state:'entering',wps,wpIdx:0,slotX,slotZ});
+  const trafficGroup=new THREE.Group();trafficGroup.name='Lalu Lintas & Parkir';scene.add(trafficGroup);
+  const rainGroup=new THREE.Group();rainGroup.name='Hujan Luar Toko';scene.add(rainGroup);
+
+  function buildRealisticCar(color='#e11d48',isParked=false){
+    const g=new THREE.Group();
+    const bodyM=mat(color,.28,.45);
+    const glassM=mat('#0f172a',.08,.7);
+    const tireM=mat('#171717',.92,.05);
+    const rimM=mat('#d4d4d8',.25,.85);
+    const lightF=mat('#fef9c3',.2,.1);
+    const lightB=mat('#ef4444',.25,.1);
+    cube('sasis mobil',0,.44,0,3.6,.48,1.62,bodyM,{parent:g});
+    cube('kabin mobil',-.1,.88,0,2.05,.52,1.42,bodyM,{parent:g});
+    cube('kaca samping',-.1,.88,0,1.88,.40,1.45,glassM,{parent:g,cast:false});
+    cube('kaca depan',.85,.88,0,.4,.42,1.34,glassM,{parent:g,cast:false});
+    cube('lampu depan L',1.81,.48,-.56,.08,.16,.28,lightF,{parent:g,cast:false});
+    cube('lampu depan R',1.81,.48,.56,.08,.16,.28,lightF,{parent:g,cast:false});
+    cube('lampu belakang L',-1.81,.48,-.56,.08,.16,.28,lightB,{parent:g,cast:false});
+    cube('lampu belakang R',-1.81,.48,.56,.08,.16,.28,lightB,{parent:g,cast:false});
+    for(const wx of [-1.15,1.15]){
+      for(const wz of [-.82,.82]){
+        const wheel=cyl('roda mobil',wx,.32,wz,.32,.22,tireM,'z',g);
+        cyl('velg mobil',wx,.32,wz+(wz>0?.10:-.10),.17,.06,rimM,'z',g);
       }
     }
+    return g;
+  }
 
-    for(let i=activeVehicles.length-1;i>=0;i--){
-      const v=activeVehicles[i];
-      if(v.state!=='leaving' && !activeOrderIds.has(v.orderId)){
-        v.state='leaving';
-        v.wpIdx=0;
-        // Waypoint keluar: mundur dari slot -> jalur keluar (+1.35) -> belok kanan ke jalan raya keluar
-        v.wps=[
-          {x:v.slotX, z:parkEnd-0.65},
-          {x:1.35, z:parkEnd-0.65},
-          {x:1.35, z:laneOutZ},
-          {x:34, z:laneOutZ}
-        ];
+  function buildRealisticMotor(color='#2563eb'){
+    const g=new THREE.Group();
+    const bodyM=mat(color,.32,.4);
+    const seatM=mat('#1e293b',.85);
+    const tireM=mat('#171717',.9);
+    const chromeM=mat('#e2e8f0',.2,.85);
+    cube('bodi motor',0,.56,0,1.48,.34,.42,bodyM,{parent:g});
+    cube('jok motor',-.2,.78,0,.85,.14,.38,seatM,{parent:g});
+    cube('stang motor',.58,.96,0,.1,.08,.74,chromeM,{parent:g});
+    cube('spion',.58,1.12,.32,.06,.1,.06,chromeM,{parent:g});
+    cube('spion2',.58,1.12,-.32,.06,.1,.06,chromeM,{parent:g});
+    cyl('roda depan',.64,.28,0,.28,.14,tireM,'z',g);
+    cyl('roda belakang',-.64,.28,0,.28,.14,tireM,'z',g);
+    cube('lampu motor',.74,.74,0,.1,.14,.22,mat('#fef9c3',.2),{parent:g,cast:false});
+    return g;
+  }
+
+  let movingCars=[];
+  let parkedCars=[],parkedMotors=[];
+  let rainDrops=[];
+  let rainGeo=null,rainMat=null,rainMesh=null;
+  const RAIN_COUNT=480;
+
+  function rebuildVehicles3D(){
+    while(trafficGroup.children.length){const o=trafficGroup.children[0];trafficGroup.remove(o);disposeTree(o)}
+    movingCars=[];parkedCars=[];parkedMotors=[];
+    const em=getExteriorMetrics();
+    const motorCols=['#2563eb','#dc2626','#16a34a','#0f172a','#f59e0b'];
+    const carCols=['#e2e8f0','#1e293b','#dc2626','#0284c7','#ca8a04','#475569'];
+
+    for(let mi=0;mi<4;mi++){
+      const mx=-9.2+mi*1.65;
+      const m=buildRealisticMotor(motorCols[(mi+S.day)%motorCols.length]);
+      m.position.set(mx,0,em.parkStart+1.85);
+      m.rotation.y=-Math.PI/2;
+      m.visible=(mi===0);
+      trafficGroup.add(m);
+      parkedMotors.push({mesh:m,slot:mi,state:'parked',timer:0});
+    }
+
+    for(let ci=0;ci<3;ci++){
+      const cx=4.6+ci*3.1;
+      const c=buildRealisticCar(carCols[(ci+S.day)%carCols.length],true);
+      c.position.set(cx,0,em.parkStart+2.45);
+      c.rotation.y=Math.PI/2;
+      c.visible=(ci===0);
+      trafficGroup.add(c);
+      parkedCars.push({mesh:c,slot:ci});
+    }
+
+    for(let i=0;i<2;i++){
+      const dir=i===0?1:-1;
+      const laneZ=em.roadZ+(dir>0?-2.05:2.05);
+      const car=buildRealisticCar(carCols[(i*2+3)%carCols.length],false);
+      car.position.set(dir>0?-34:34,0,laneZ);
+      car.rotation.y=dir>0?0:Math.PI;
+      trafficGroup.add(car);
+      movingCars.push({mesh:car,dir,speed:dir>0?11.5:9.2,laneZ,wait:i*2.5});
+    }
+
+    if(!rainMesh){
+      const positions=new Float32Array(RAIN_COUNT*6);
+      rainDrops=[];
+      for(let i=0;i<RAIN_COUNT;i++){
+        rainDrops.push({
+          x:(Math.random()-0.5)*58,
+          y:Math.random()*22+1,
+          z:(Math.random()-0.5)*48,
+          spd:16+Math.random()*10
+        });
       }
-      if(v.state==='entering' || v.state==='leaving'){
-        const targetWp=v.wps[v.wpIdx];
-        if(!targetWp){
-          if(v.state==='entering'){
-            v.state='parked';
-            v.mesh.rotation.y=Math.PI; // Menghadap ke arah toko saat terparkir rapi
-          } else {
-            vehicleGroup.remove(v.mesh);
-            disposeTree(v.mesh);
-            activeVehicles.splice(i,1);
+      rainGeo=new THREE.BufferGeometry();
+      rainGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+      rainMat=new THREE.LineBasicMaterial({color:0xbfe4f7,transparent:true,opacity:0.65});
+      rainMesh=new THREE.LineSegments(rainGeo,rainMat);
+      rainMesh.visible=false;
+      rainGroup.add(rainMesh);
+    }
+  }
+  window.rebuildVehicles3D=rebuildVehicles3D;
+  rebuildVehicles3D();
+
+  const wallClockGroup=new THREE.Group();wallClockGroup.name='Jam Dinding 3D';scene.add(wallClockGroup);
+  let clockHourHand=null,clockMinHand=null;
+  function buildWallClock(){
+    while(wallClockGroup.children.length){const o=wallClockGroup.children[0];wallClockGroup.remove(o);disposeTree(o)}
+    const {hx,hz}=getShopBounds();
+    const backZ=-hz+0.26;
+    const clockX=0,clockY=2.55;
+    cyl('bingkai jam dinding',clockX,clockY,backZ,.44,.07,frameMat,'z',wallClockGroup);
+    cyl('wajah jam dinding',clockX,clockY,backZ+0.02,.39,.05,mat('#ffffff',.35),'z',wallClockGroup);
+    for(let h=0;h<12;h++){
+      const ang=(h/12)*Math.PI*2;
+      const dot=new THREE.Mesh(new THREE.BoxGeometry(.025,.055,.02),frameMat);
+      dot.position.set(clockX+Math.sin(ang)*0.31,clockY+Math.cos(ang)*0.31,backZ+0.052);
+      dot.rotation.z=-ang;
+      wallClockGroup.add(dot);
+    }
+    clockHourHand=new THREE.Group();clockHourHand.position.set(clockX,clockY,backZ+0.058);
+    const hBar=new THREE.Mesh(new THREE.BoxGeometry(.032,.19,.018),mat('#0f172a',.3));
+    hBar.position.y=0.08;clockHourHand.add(hBar);wallClockGroup.add(clockHourHand);
+    clockMinHand=new THREE.Group();clockMinHand.position.set(clockX,clockY,backZ+0.068);
+    const mBar=new THREE.Mesh(new THREE.BoxGeometry(.02,.27,.018),mat('#dc2626',.3));
+    mBar.position.y=0.12;clockMinHand.add(mBar);wallClockGroup.add(clockMinHand);
+    cyl('poros jam',clockX,clockY,backZ+0.072,.03,.03,chromeMat,'z',wallClockGroup);
+  }
+  buildWallClock();
+
+  function updateVehiclesAndClock(dt,now){
+    const mins=typeof getCurrentMinutes==="function"?getCurrentMinutes():480;
+    if(clockHourHand && clockMinHand){
+      const hr=mins/60;
+      const mn=mins%60;
+      clockHourHand.rotation.z=-((hr%12)/12)*Math.PI*2;
+      clockMinHand.rotation.z=-(mn/60)*Math.PI*2;
+    }
+
+    const qCount=S.orders.length;
+    const isPeak=typeof isPeakHour==="function"?isPeakHour():false;
+    const targetMotors=S.shopOpen?Math.min(4,Math.max(1,Math.ceil(qCount/2)+(isPeak?1:0))):1;
+    const targetCars=S.shopOpen?Math.min(3,Math.max(0,Math.floor(qCount/3)+(isPeak?1:0))):0;
+    parkedMotors.forEach((p,idx)=>{p.mesh.visible=idx<targetMotors;});
+    parkedCars.forEach((p,idx)=>{p.mesh.visible=idx<targetCars;});
+
+    const trafficMult=S.shopOpen?(isPeak?1.45:1.0):0.45;
+    movingCars.forEach(vc=>{
+      if(vc.wait>0){vc.wait-=dt;return;}
+      vc.mesh.position.x+=vc.dir*vc.speed*trafficMult*dt;
+      if(vc.dir>0 && vc.mesh.position.x>36){vc.mesh.position.x=-36;vc.wait=Math.random()*2.5;}
+      if(vc.dir<0 && vc.mesh.position.x<-36){vc.mesh.position.x=36;vc.wait=Math.random()*2.5;}
+    });
+
+    const isRaining=(seas().n==="Hujan");
+    if(rainMesh){
+      rainMesh.visible=isRaining;
+      if(isRaining){
+        const {hx,hz}=getShopBounds();
+        const posArr=rainGeo.attributes.position.array;
+        for(let i=0;i<RAIN_COUNT;i++){
+          const d=rainDrops[i];
+          d.y-=d.spd*dt;
+          d.x-=1.8*dt;
+          if(d.y<0.1){
+            d.y=18+Math.random()*8;
+            let nx=(Math.random()-0.5)*56;
+            let nz=(Math.random()-0.5)*46;
+            if(Math.abs(nx)<hx+0.5 && Math.abs(nz)<hz+0.5){
+              nx=(nx>=0?hx+1.2:-hx-1.2)+(Math.random()*6*(nx>=0?1:-1));
+            }
+            d.x=nx;d.z=nz;
           }
-          continue;
+          const insideX=Math.abs(d.x)<hx+0.35;
+          const insideZ=Math.abs(d.z)<hz+0.35;
+          const base=i*6;
+          if(insideX && insideZ){
+            posArr[base]=posArr[base+1]=posArr[base+2]=posArr[base+3]=posArr[base+4]=posArr[base+5]=-999;
+          } else {
+            posArr[base]=d.x;posArr[base+1]=d.y;posArr[base+2]=d.z;
+            posArr[base+3]=d.x-0.16;posArr[base+4]=d.y-0.95;posArr[base+5]=d.z;
+          }
         }
-        const dx=targetWp.x-v.mesh.position.x;
-        const dz=targetWp.z-v.mesh.position.z;
-        const d=Math.hypot(dx,dz);
-        const spd=(v.wpIdx===0 && v.state==='entering') || (v.wpIdx===v.wps.length-1 && v.state==='leaving') ? 7.5 : 4.2;
-        if(d>0.12){
-          const step=Math.min(d,dt*spd);
-          v.mesh.position.x+=(dx/d)*step;
-          v.mesh.position.z+=(dz/d)*step;
-          const desiredYaw=Math.atan2(dx,dz);
-          v.mesh.rotation.y=desiredYaw;
-        } else {
-          v.wpIdx++;
-        }
+        rainGeo.attributes.position.needsUpdate=true;
       }
     }
   }
-
-let staffMeshes=[];
-  let customerMeshes={};
-  const staticFixturesGroup=new THREE.Group();staticFixturesGroup.name='Furnitur Utama Toko';scene.add(staticFixturesGroup);
-  const cashier=createCharacter3D('#1d8fd1','#2c3e50',false);dynamicPeopleGroup.add(cashier.root);
 
   function computeInteriorZones(){
-    const {W,D,hx,hz,bLv,wLv,sLv}=getShopBounds();
-    const backWallZ=-hz+0.15;
-    const rightWallX=hx-0.15;
-    const leftWallX=-hx+0.15;
-    const frontWallZ=hz-0.15;
+    const {hx,hz,wLv,sLv}=getShopBounds();
+    const backZ=-hz+1.05;
+    const ironZ=-hz+1.25;
+    const midZ=-0.35;
+    const frontZ=hz-1.35;
 
-    // 1. Zona Mesin Belakang (Cuci di kiri belakang, Pengering di kanan belakang, jarak dinamis anti-tabrakan)
-    const machZ=backWallZ+1.18;
-    const nw=Math.min(6,S.wash.length);
-    const nd=Math.min(6,S.dry.length);
-    const totalMach=Math.max(1,nw+nd);
-    const availBackW=(W-2.6);
-    const machStep=Math.max(1.34,Math.min(1.52,availBackW/Math.max(12,totalMach+1)));
-    const washPositions=[];
-    for(let i=0;i<nw;i++)washPositions.push({x:leftWallX+1.12+i*machStep,z:machZ});
-    const dryPositions=[];
-    for(let i=0;i<nd;i++)dryPositions.push({x:rightWallX-1.12-(nd-1-i)*machStep,z:machZ});
-
-    // 2. Zona Tengah (Meja Sortir kiri-tengah, Meja Setrika tengah-kanan, Rak Gudang menempel dinding kanan)
-    const midZ=backWallZ+Math.max(4.05,D*0.35);
-    const sortW=Math.min(4.2,3.0+(bLv-1)*0.28);
-    const sortX=leftWallX+sortW/2+1.05;
-    const sortZ=midZ;
-
-    const rackDepth=0.64;
-    const rackLen=Math.min(4.2,3.1+(sLv-1)*0.22);
-    const rackX=rightWallX-0.46;
-    const rackZ=midZ+0.15;
-
-    // 3. Zona Depan (Ruang Tunggu kiri depan, Pintu Masuk tengah, Meja Kasir kanan depan)
-    const cashW=Math.min(3.6,2.95+(bLv-1)*0.15);
-    const cashX=rightWallX-cashW/2-1.15;
-    const cashZ=frontWallZ-2.65;
-
-    const ni=Math.min(6,S.iron.length);
-    const ironCols=ni<=3?ni:3;
-    const ironSpan=(Math.max(1,ironCols)-1)*1.34;
-    const safeLeftBound=sortX+sortW/2+1.25;
-    const safeRightBound=rackX-rackDepth/2-1.15;
-    const ironCenterX=Math.max(safeLeftBound+ironSpan/2,Math.min(safeRightBound-ironSpan/2,(safeLeftBound+safeRightBound)/2));
-    const ironStartX=ironCenterX-ironSpan/2;
-    const ironStartZ=midZ-0.15;
+    const nW=Math.min(6,S.wash.length),nD=Math.min(6,S.dry.length),nI=Math.min(6,S.iron.length);
+    const leftEdge=-hx+1.05,rightEdge=hx-1.05;
+    const step=1.36,gap=2.0;
+    const washPositions=[];for(let i=0;i<nW;i++)washPositions.push({x:leftEdge+i*step,z:backZ});
+    const dryPositions=[];for(let i=0;i<nD;i++)dryPositions.push({x:rightEdge-(nD-1-i)*step,z:backZ});
     const ironPositions=[];
-    for(let i=0;i<ni;i++){
-      ironPositions.push({x:ironStartX+(i%3)*1.34,z:ironStartZ+Math.floor(i/3)*1.12});
-    }
+    for(let i=0;i<nI;i++)ironPositions.push({x:rightEdge-0.75-(i%3)*1.85,z:midZ+Math.floor(i/3)*1.65});
 
-    // Kursi Ruang Tunggu otomatis menyesuaikan jumlah kursi & batas antara meja sortir dan tanaman sudut depan
-    const seats=waitingSeats();
-    const seatCols=wLv>=4?3:2;
-    const seatRows=Math.ceil(seats/seatCols);
-    const seatSpanZ=Math.max(0,(seatRows-1)*0.90);
-    const minSeatZ=sortZ+1.25;
-    const maxSeatZ=frontWallZ-1.95;
-    const stepSeatZ=seatRows>1?Math.min(0.92,Math.max(0.76,(maxSeatZ-minSeatZ)/Math.max(1,seatRows-1))):0;
+    const cashierPos={x:-0.2,z:frontZ-1.85};
     const seatPositions=[];
+    const seats=waitingSeats();
     for(let i=0;i<seats;i++){
-      const r=Math.floor(i/seatCols),c=i%seatCols;
-      seatPositions.push({x:leftWallX+1.22+c*1.02,z:maxSeatZ-r*stepSeatZ});
+      const row=Math.floor(i/3),col=i%3;
+      seatPositions.push({x:leftEdge+0.9+col*1.55,z:frontZ-0.65-row*1.45});
     }
-
-    return {W,D,hx,hz,bLv,wLv,sLv,backWallZ,rightWallX,leftWallX,frontWallZ,machZ,washPositions,dryPositions,sortX,sortZ,sortW,rackX,rackZ,rackLen,cashX,cashZ,cashW,ironStartX,ironStartZ,ironPositions,seatPositions};
+    const benchZ=hz+1.05;
+    const outdoorSeatPositions=[
+      {x:-5.65,z:benchZ},{x:-4.75,z:benchZ},{x:-3.35,z:benchZ},
+      {x:2.45,z:benchZ},{x:3.35,z:benchZ},{x:5.65,z:benchZ}
+    ];
+    return {washPositions,dryPositions,ironPositions,cashierPos,seatPositions,outdoorSeatPositions};
   }
 
-  const _doSync=()=>{
+  function makeStaticObstacles(){
+    const {hx,hz}=getShopBounds();
     const zc=computeInteriorZones();
-    const {W,D,hx,hz,backWallZ,rightWallX,leftWallX,frontWallZ,washPositions,dryPositions,sortX,sortZ,sortW,rackX,rackZ,rackLen,cashX,cashZ,cashW,ironStartX,ironStartZ,ironPositions,seatPositions}=zc;
-    const dimKey=shopDimKey();
-    if(lastBuiltDimKey!==dimKey){
+    const obs=[];
+    zc.washPositions.forEach(p=>obs.push({x:p.x,z:p.z,r:0.95,kind:'wash'}));
+    zc.dryPositions.forEach(p=>obs.push({x:p.x,z:p.z,r:0.95,kind:'dry'}));
+    zc.ironPositions.forEach(p=>obs.push({x:p.x,z:p.z,r:1.05,kind:'iron'}));
+    obs.push({x:zc.cashierPos.x,z:zc.cashierPos.z,r:1.6,kind:'cashier'});
+    zc.seatPositions.forEach(p=>obs.push({x:p.x,z:p.z,r:0.78,kind:'seat'}));
+    obs.push({x:whDoorX,z:-hz+0.9,r:1.3,kind:'whdoor'});
+    obs.push({x:0,z:hz-0.9,r:1.5,kind:'door'});
+    return obs;
+  }
+
+  const particleGroup=new THREE.Group();particleGroup.name='Partikel Efek 3D';scene.add(particleGroup);
+  const bubbleGeo=new THREE.SphereGeometry(0.08,8,8);
+  const bubbleMat=new THREE.MeshStandardMaterial({color:'#e0f7ff',transparent:true,opacity:0.65,roughness:.1});
+  const steamGeo=new THREE.SphereGeometry(0.14,8,8);
+  const steamMat=new THREE.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:0.32,roughness:1});
+  let particles=[];
+  function emitParticle(type,x,y,z){
+    if(particles.length>65)return;
+    const mesh=new THREE.Mesh(type==='bubble'?bubbleGeo:steamGeo,type==='bubble'?bubbleMat:steamMat);
+    mesh.position.set(x+(Math.random()-0.5)*0.5,y,z+(Math.random()-0.5)*0.3);
+    const life=type==='bubble'?1.1+Math.random()*0.6:0.9+Math.random()*0.5;
+    particleGroup.add(mesh);
+    particles.push({mesh,type,vx:(Math.random()-0.5)*0.25,vy:type==='bubble'?0.75+Math.random()*0.4:1.1+Math.random()*0.5,life,maxLife:life});
+  }
+  function updateParticles(dt){
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];p.life-=dt;
+      if(p.life<=0){particleGroup.remove(p.mesh);particles.splice(i,1);continue}
+      p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;
+      const r=p.life/p.maxLife;
+      p.mesh.scale.setScalar(p.type==='bubble'?(0.6+r*0.6):(1.3-r*0.6));
+    }
+  }
+
+  function makeProgressCanvas(pct,txt,col='#22a06b'){
+    const c=document.createElement('canvas');c.width=192;c.height=48;const g=c.getContext('2d');
+    g.fillStyle='rgba(15,27,34,.85)';g.fillRect(0,0,192,48);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.strokeRect(2,2,188,44);
+    g.fillStyle='#ffffff';g.font='bold 14px system-ui';g.textAlign='center';g.fillText(txt,96,19);
+    g.fillStyle='#334155';g.fillRect(16,28,160,12);
+    g.fillStyle=col;g.fillRect(16,28,Math.max(2,160*Math.min(1,Math.max(0,pct))),12);
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+  }
+
+  const machineGroup=new THREE.Group();machineGroup.name='Mesin & Stasiun';scene.add(machineGroup);
+  const furnGroup=new THREE.Group();furnGroup.name='Furnitur Interior';scene.add(furnGroup);
+  const staffGroup=new THREE.Group();staffGroup.name='Karyawan 3D';scene.add(staffGroup);
+  const custGroup=new THREE.Group();custGroup.name='Pelanggan 3D';scene.add(custGroup);
+  let drums=[],progressSprites=[],interactMeshes=[];
+  let activeWashCoords=[],activeDryCoords=[],activeIronCoords=[];
+
+  function buildWasher(x,z,idx,m){
+    const g=new THREE.Group();g.position.set(x,0,z);
+    const body=cube('mesin cuci '+idx,0,.78,0,1.18,1.56,1.02,m.broken?mat('#7a4444',.65):steel,{parent:g});
+    cube('panel kontrol cuci',0,1.38,.52,1.1,.28,.04,mat('#1e293b',.4),{parent:g});
+    cube('indikator cuci',-.32,1.38,.55,.22,.08,.02,mat(m.broken?'#ef4444':m.o?'#38bdf8':'#22c55e',.3),{parent:g,cast:false});
+    cyl('ring pintu cuci',0,.72,.52,.42,.08,chromeMat,'z',g);
+    const drum=cyl('drum cuci',0,.72,.48,.34,.08,mat(m.o?'#0ea5e9':'#1e293b',.2,.3),'z',g);
+    for(let a=0;a<3;a++){
+      const fin=cube('sirip drum',Math.cos(a*2.09)*.18,Math.sin(a*2.09)*.18,0,.06,.18,.12,white,{parent:drum,cast:false});
+    }
+    const sprMat=new THREE.SpriteMaterial({map:makeProgressCanvas(0,'Cuci #'+(idx+1),'#38bdf8'),transparent:true});
+    const spr=new THREE.Sprite(sprMat);spr.position.set(0,2.0,0);spr.scale.set(1.5,.38,1);spr.visible=!!m.o||m.broken;g.add(spr);
+    g.traverse(n=>{if(n.isMesh)n.userData.interact={type:'machine',kind:'wash',idx}});
+    machineGroup.add(g);
+    drums.push({mesh:drum,kind:'wash',idx,m});
+    progressSprites.push({spr,kind:'wash',idx});
+    activeWashCoords.push({x,z,m});
+  }
+  function buildDryer(x,z,idx,m){
+    const g=new THREE.Group();g.position.set(x,0,z);
+    cube('mesin pengering '+idx,0,.78,0,1.18,1.56,1.02,m.broken?mat('#7a4444',.65):mat('#d8ccb8',.45,.2),{parent:g});
+    cube('panel pengering',0,1.38,.52,1.1,.28,.04,mat('#3b2f26',.4),{parent:g});
+    cube('indikator pengering',-.32,1.38,.55,.22,.08,.02,mat(m.broken?'#ef4444':m.o?'#f97316':'#22c55e',.3),{parent:g,cast:false});
+    cyl('ring pintu kering',0,.72,.52,.42,.08,chromeMat,'z',g);
+    const drum=cyl('drum kering',0,.72,.48,.34,.08,mat(m.o?'#ea580c':'#292524',.2,.3),'z',g);
+    const sprMat=new THREE.SpriteMaterial({map:makeProgressCanvas(0,'Kering #'+(idx+1),'#f97316'),transparent:true});
+    const spr=new THREE.Sprite(sprMat);spr.position.set(0,2.0,0);spr.scale.set(1.5,.38,1);spr.visible=!!m.o||m.broken;g.add(spr);
+    g.traverse(n=>{if(n.isMesh)n.userData.interact={type:'machine',kind:'dry',idx}});
+    machineGroup.add(g);
+    drums.push({mesh:drum,kind:'dry',idx,m});
+    progressSprites.push({spr,kind:'dry',idx});
+    activeDryCoords.push({x,z,m});
+  }
+  function buildIronStation(x,z,idx,m){
+    const g=new THREE.Group();g.position.set(x,0,z);
+    cube('meja setrika',0,.82,0,1.45,.08,.76,m.broken?mat('#7a4444',.7):mat('#f1f5f9',.7),{parent:g});
+    for(const lx of [-.55,.55])for(const lz of [-.28,.28])cube('kaki meja setrika',lx,.4,lz,.05,.8,.05,steel,{parent:g});
+    cube('alas setrika',.45,.89,0,.38,.06,.34,mat('#334155',.4),{parent:g});
+    cube('setrika uap',.45,.98,0,.22,.14,.14,m.o?mat('#38bdf8',.25,.5):chromeMat,{parent:g});
+    if(m.o)cube('baju disetrika',-.18,.88,0,.58,.05,.46,mat('#a7f3d0',.85),{parent:g});
+    const sprMat=new THREE.SpriteMaterial({map:makeProgressCanvas(0,'Setrika #'+(idx+1),'#22c55e'),transparent:true});
+    const spr=new THREE.Sprite(sprMat);spr.position.set(0,1.65,0);spr.scale.set(1.4,.35,1);spr.visible=!!m.o||m.broken;g.add(spr);
+    g.traverse(n=>{if(n.isMesh)n.userData.interact={type:'machine',kind:'iron',idx}});
+    machineGroup.add(g);
+    progressSprites.push({spr,kind:'iron',idx});
+    activeIronCoords.push({x,z,m});
+  }
+
+  function buildHuman(shirtCol,pantsCol,hairCol,skinCol,apron=false){
+    const g=new THREE.Group();
+    const sMat=mat(skinCol,.7),shMat=mat(shirtCol,.82),pMat=mat(pantsCol,.86),hMat=mat(hairCol,.88);
+    const lLeg=new THREE.Group();lLeg.position.set(-.14,.74,0);cube('kaki L',0,-.36,0,.18,.72,.2,pMat,{parent:lLeg});g.add(lLeg);
+    const rLeg=new THREE.Group();rLeg.position.set(.14,.74,0);cube('kaki R',0,-.36,0,.18,.72,.2,pMat,{parent:rLeg});g.add(rLeg);
+    cube('badan',0,1.08,0,.48,.68,.28,shMat,{parent:g});
+    if(apron)cube('celemek',0,1.02,.15,.40,.58,.04,mat('#f8fafc',.7),{parent:g,cast:false});
+    const lArm=new THREE.Group();lArm.position.set(-.32,1.34,0);cube('tangan L',0,-.26,0,.14,.56,.16,shMat,{parent:lArm});g.add(lArm);
+    const rArm=new THREE.Group();rArm.position.set(.32,1.34,0);cube('tangan R',0,-.26,0,.14,.56,.16,shMat,{parent:rArm});g.add(rArm);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,14),sMat);head.position.set(0,1.62,0);head.castShadow=true;g.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,16,10,0,Math.PI*2,0,Math.PI*.55),hMat);hair.position.set(0,1.66,-.02);g.add(hair);
+    g.userData.rig={lLeg,rLeg,lArm,rArm};
+    return g;
+  }
+
+  let custRigs={},staffRigs=[];
+  const SKN3=["#f1c7a0","#e0a97c","#c68642","#8d5a2b","#f5d6b8"];
+  const SHI3=["#e76f51","#2a9d8f","#e9c46a","#457b9d","#9b5de5","#f4a261","#ef476f","#6a994e"];
+  const PNT3=["#264653","#3d405b","#5a4a42","#1d3557","#4a4e69"];
+  const HAR3=["#2b1d14","#5b3a1e","#111111","#a0522d","#d9b36c","#888888"];
+
+  function sync3DLayout(){
+    const dk=shopDimKey();
+    if(dk!==lastBuiltDimKey){
       buildShopShell();
+      buildWallClock();
       buildExteriorAndBranch(S.loc||'rumah');
-      lastBuiltDimKey=dimKey;
-      if(window.refreshDecor3D)window.refreshDecor3D();
+      rebuildVehicles3D();
+      lastBuiltDimKey=dk;
     }
+    while(machineGroup.children.length){const o=machineGroup.children[0];machineGroup.remove(o);disposeTree(o)}
+    while(furnGroup.children.length){const o=furnGroup.children[0];furnGroup.remove(o);disposeTree(o)}
+    while(staffGroup.children.length){const o=staffGroup.children[0];staffGroup.remove(o);disposeTree(o)}
+    drums=[];progressSprites=[];activeWashCoords=[];activeDryCoords=[];activeIronCoords=[];staffRigs=[];
 
-    while(staticFixturesGroup.children.length){const o=staticFixturesGroup.children[0];staticFixturesGroup.remove(o);disposeTree(o)}
+    const zc=computeInteriorZones();
+    zc.washPositions.forEach((p,i)=>buildWasher(p.x,p.z,i,S.wash[i]));
+    zc.dryPositions.forEach((p,i)=>buildDryer(p.x,p.z,i,S.dry[i]));
+    zc.ironPositions.forEach((p,i)=>buildIronStation(p.x,p.z,i,S.iron[i]));
 
-    // Meja Sortir & Lipat Otomatis menyesuaikan lebar gedung
-    cube('meja sortir',sortX,1.05,sortZ,sortW,.18,1.25,wood,{parent:staticFixturesGroup});
-    for(const dx of [-sortW/2+0.25,sortW/2-0.25])cube('kaki meja sortir',sortX+dx,.48,sortZ,.13,1,.13,darkwood,{parent:staticFixturesGroup});
+    cube('meja kasir',zc.cashierPos.x,.55,zc.cashierPos.z,2.35,1.1,.85,wood,{parent:furnGroup});
+    cube('top meja kasir',zc.cashierPos.x,1.12,zc.cashierPos.z,2.45,.08,.95,white,{parent:furnGroup});
+    cube('layar pos kasir',zc.cashierPos.x-.4,1.38,zc.cashierPos.z,.52,.36,.08,black,{parent:furnGroup});
+    cube('mesin edc',zc.cashierPos.x+.4,1.2,zc.cashierPos.z,.18,.08,.24,mat('#1e293b',.4),{parent:furnGroup});
 
-    // Rak Gudang Bahan menempel dinding kanan
-    cube('punggung rak gudang',rackX+0.28,1.55,rackZ,.08,2.95,rackLen+0.12,darkwood,{parent:staticFixturesGroup});
-    for(const rz of [rackZ-rackLen/2,rackZ+rackLen/2])cube('tiang samping rak gudang',rackX,1.55,rz,.64,2.95,.09,darkwood,{parent:staticFixturesGroup});
-    cube('top rak gudang',rackX,2.98,rackZ,.66,.09,rackLen+0.12,darkwood,{parent:staticFixturesGroup});
-    for(const y of [.48,1.25,2.02,2.72])cube('ambalan gudang',rackX,y,rackZ,.62,.09,rackLen,wood,{parent:staticFixturesGroup});
+    zc.seatPositions.forEach((p,i)=>{
+      cube('sofa tunggu '+i,p.x,.26,p.z,.92,.42,.62,mat('#3b82f6',.8),{parent:furnGroup});
+      cube('sandaran sofa '+i,p.x,.62,p.z+.24,.92,.54,.14,mat('#2563eb',.8),{parent:furnGroup});
+    });
 
-    // Meja Kasir & Area Penerimaan
-    cube('meja kasir',cashX,.68,cashZ,cashW,1.25,1.15,darkwood,{parent:staticFixturesGroup});
-    cube('top meja kasir',cashX,1.34,cashZ,cashW+0.15,.13,1.25,wood,{parent:staticFixturesGroup});
-    cube('monitor kasir',cashX-.45,1.95,cashZ-.35,.85,.65,.14,black,{parent:staticFixturesGroup});
-    cube('layar kasir',cashX-.45,1.96,cashZ-.44,.7,.48,.025,mat('#8ac7ce',.25),{parent:staticFixturesGroup});
-    cube('papan kasir',cashX,2.55,cashZ+.62,Math.min(cashW-0.1,2.9),.45,.08,new THREE.MeshStandardMaterial({map:makeSignTexture('KASIR • PENERIMAAN'),roughness:.7}),{parent:staticFixturesGroup});
-    const bellMesh=cyl('bel meja kasir',cashX+0.85,1.46,cashZ+0.25,.11,.08,chromeMat,'y',staticFixturesGroup);
-    bellMesh.userData.interact={type:'bell',label:'🔔 Bel Kasir: Ketuk untuk serahkan cucian siap & percepat antrean'};
-    const readyCount3D=S.orders.filter(o=>o.st==='ready').length;
-    for(let bi=0;bi<Math.min(4,readyCount3D);bi++){
-      cube('keranjang cucian siap '+bi,cashX-0.95,1.46+bi*0.16,cashZ+0.12,.52,.14,.42,mat(bi%2===0?'#f8fafc':'#bae6fd',.65),{parent:staticFixturesGroup});
-    }
-    cashier.root.position.set(cashX,0,cashZ-.85);
+    S.stf.slice(0,5).forEach((e,i)=>{
+      const g=buildHuman('#0d9488','#1e293b',HAR3[i%HAR3.length],SKN3[i%SKN3.length],true);
+      const tx=e.sk==='wash'?zc.washPositions[0]?.x||-4:e.sk==='dry'?zc.dryPositions[0]?.x||4:e.sk==='iron'?zc.ironPositions[0]?.x||4:zc.cashierPos.x;
+      const tz=e.sk==='cash'?zc.cashierPos.z+.8:zc.washPositions[0]?.z+1.3||-2;
+      g.position.set(tx+(i%2)*0.7,0,tz);
+      staffGroup.add(g);
+      staffRigs.push({mesh:g,sk:e.sk,homeX:tx,homeZ:tz,ph:i*1.7});
+    });
 
-    cube('televisi',leftWallX+3.05,2.65,backWallZ+0.23,2.1,1.15,.16,black,{parent:staticFixturesGroup});
-    cube('layar televisi',leftWallX+3.05,2.65,backWallZ+0.34,1.9,.94,.025,mat('#456c79',.18),{parent:staticFixturesGroup});
-    cube('unit AC',rightWallX-4.45,3.35,backWallZ+0.30,2.2,.42,.55,white,{parent:staticFixturesGroup});
-    cyl('jam dinding',rightWallX-1.65,3.25,backWallZ+0.27,.38,.08,white,'z',staticFixturesGroup);
+    interactMeshes=[];
+    machineGroup.traverse(n=>{if(n.isMesh&&n.userData.interact)interactMeshes.push(n)});
+    warehouseDoorGroup.traverse(n=>{if(n.isMesh){n.userData.interact={type:'whdoor'};interactMeshes.push(n)}});
+  }
+  window.sync3DLayout=sync3DLayout;
+  sync3DLayout();
 
-    function addPlantF(x,z){
-      cyl('pot tanaman',x,.32,z,.38,.62,mat('#a65f3d'),'y',staticFixturesGroup);
-      for(let i=0;i<7;i++){
-        const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.9,8),mat('#39845a'));
-        leaf.position.set(x+Math.sin(i*2.4)*.32,1.1+Math.cos(i)*.12,z+Math.cos(i*2.4)*.3);
-        leaf.rotation.z=Math.sin(i)*.5;staticFixturesGroup.add(leaf);
+  function syncCustomers3D(dt,now){
+    const zc=computeInteriorZones();
+    const alive={};
+    let wi=0,si=0,oi=0;
+    S.orders.forEach(o=>{
+      alive[o.id]=1;
+      let rig=custRigs[o.id];
+      if(!rig){
+        const g=buildHuman(SHI3[o.id%SHI3.length],PNT3[(o.id>>1)%PNT3.length],HAR3[(o.id>>2)%HAR3.length],SKN3[o.id%SKN3.length],false);
+        g.position.set((Math.random()-.5)*1.2,0,getShopBounds().hz+2.2);
+        g.traverse(n=>{if(n.isMesh)n.userData.interact={type:'order',orderId:o.id}});
+        custGroup.add(g);
+        rig={mesh:g,ph:o.id*1.3,tx:0,tz:0};
+        custRigs[o.id]=rig;
       }
+      if(o.st==='wait'||o.st==='ready'){
+        rig.tx=zc.cashierPos.x+(wi%3-1)*0.85;
+        rig.tz=zc.cashierPos.z-1.2-Math.floor(wi/3)*0.95;
+        wi++;
+      } else {
+        if(si<zc.seatPositions.length){
+          rig.tx=zc.seatPositions[si].x;
+          rig.tz=zc.seatPositions[si].z;
+          si++;
+        } else {
+          const os=zc.outdoorSeatPositions[oi%zc.outdoorSeatPositions.length];
+          rig.tx=os.x;rig.tz=os.z;oi++;
+        }
+      }
+      const dx=rig.tx-rig.mesh.position.x,dz=rig.tz-rig.mesh.position.z;
+      const dist=Math.hypot(dx,dz);
+      if(dist>0.12){
+        const sp=2.4*dt;
+        rig.mesh.position.x+=(dx/dist)*Math.min(dist,sp);
+        rig.mesh.position.z+=(dz/dist)*Math.min(dist,sp);
+        rig.mesh.rotation.y=Math.atan2(dx,dz);
+        rig.ph+=dt*9;
+        const r=rig.mesh.userData.rig;
+        r.lLeg.rotation.x=Math.sin(rig.ph)*.5;r.rLeg.rotation.x=-Math.sin(rig.ph)*.5;
+        r.lArm.rotation.x=-Math.sin(rig.ph)*.4;r.rArm.rotation.x=Math.sin(rig.ph)*.4;
+      } else {
+        const r=rig.mesh.userData.rig;
+        r.lLeg.rotation.x=0;r.rLeg.rotation.x=0;r.lArm.rotation.x=0;r.rArm.rotation.x=0;
+      }
+    });
+    for(const id in custRigs){
+      if(!alive[id]){custGroup.remove(custRigs[id].mesh);disposeTree(custRigs[id].mesh);delete custRigs[id]}
     }
-    addPlantF(rightWallX-0.95,frontWallZ-0.95);
-    addPlantF(leftWallX+0.95,frontWallZ-0.95);
-    cube('karpet masuk',0,.015,frontWallZ-0.80,3.2,.035,.8,mat('#3c7884'),{parent:staticFixturesGroup});
+  }
 
-    while(dynamicEquipGroup.children.length){const o=dynamicEquipGroup.children[0];dynamicEquipGroup.remove(o);disposeTree(o)}
-    drumSpinners=[];
+  const decorGroup=new THREE.Group();decorGroup.name='Dekorasi User';scene.add(decorGroup);
+  let placedDecorMeshes={};
+  function makeDecorMesh(id){
+    const g=new THREE.Group();
+    if(id==='sofa2'){cube('sofa',0,.28,0,1.6,.45,.7,mat('#c084fc',.8),{parent:g});cube('sandaran',0,.68,-.28,1.6,.55,.15,mat('#a855f7',.8),{parent:g})}
+    else if(id==='plant2'){cyl('pot',0,.25,0,.28,.5,mat('#b45309',.8),'y',g);const lf=new THREE.Mesh(new THREE.DodecahedronGeometry(.45,1),mat('#16a34a',.85));lf.position.y=.85;g.add(lf)}
+    else if(id==='lamp2'){cyl('tiang',0,1.1,0,.04,2.2,chromeMat,'y',g);cyl('kap',0,2.1,0,.32,.28,mat('#fde68a',.4),'y',g)}
+    else if(id==='art'){cube('bingkai',0,1.8,0,1.4,1.0,.08,darkwood,{parent:g});cube('kanvas',0,1.8,.05,1.2,.82,.04,mat('#38bdf8',.6),{parent:g})}
+    else if(id==='shelf2'){cube('rak',0,.9,0,1.2,1.8,.4,wood,{parent:g})}
+    else if(id==='coffee'){cube('meja kopi',0,.45,0,.9,.9,.55,white,{parent:g});cube('mesin kopi',0,1.1,0,.45,.42,.38,black,{parent:g})}
+    else if(id==='arcade'){cube('kabinet capit',0,1.0,0,.9,2.0,.8,mat('#ec4899',.4),{parent:g});cube('kaca capit',0,1.35,.2,0.78,.8,.45,clearGlass,{parent:g,cast:false})}
+    else if(id==='aquarium'){cube('kaki akuarium',0,.42,0,1.6,.84,.55,darkwood,{parent:g});cube('air akuarium',0,1.18,0,1.5,.68,.46,mat('#0ea5e9',.1,.2),{parent:g})}
+    else cube('dekor',0,.4,0,.7,.8,.7,wood,{parent:g});
+    g.userData.decorId=id;
+    return g;
+  }
+  function refreshDecor3D(){
+    while(decorGroup.children.length){const o=decorGroup.children[0];decorGroup.remove(o);disposeTree(o)}
+    placedDecorMeshes={};
+    const {hx,hz}=getShopBounds();
+    const obs=makeStaticObstacles();
+    (S.decorPlaced||[]).forEach((id,idx)=>{
+      const g=makeDecorMesh(id);
+      let pos=S.decorPositions[id];
+      if(!pos){
+        const cand=[
+          {x:-hx+1.8,z:0},{x:-hx+1.8,z:2.2},{x:hx-1.8,z:2.8},
+          {x:-hx+3.4,z:-hz+3.2},{x:hx-3.4,z:-hz+3.2},{x:0,z:-hz+3.2}
+        ];
+        pos=cand[idx%cand.length];
+        for(const c of cand){if(!obs.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+0.8)){pos=c;break}}
+      }
+      g.position.set(pos.x,0,pos.z);
+      g.rotation.y=((S.decorRotations[id]||0)*Math.PI)/180;
+      decorGroup.add(g);
+      placedDecorMeshes[id]=g;
+    });
+  }
+  window.refreshDecor3D=refreshDecor3D;
+  refreshDecor3D();
 
-    washPositions.forEach((wp,i)=>{
-      buildMachine3D(wp.x,wp.z,'Mesin Cuci '+(i+1),S.wash[i].broken?'#e11d48':'#2a91aa',!!S.wash[i].o&&!S.wash[i].broken,dynamicEquipGroup);
-      const grp=dynamicEquipGroup.children[dynamicEquipGroup.children.length-1];
-      if(grp)grp.userData.interact={type:'machine',kind:'wash',idx:i,label:`🌀 Mesin Cuci #${i+1} (${Math.round(S.wash[i].cond??100)}%) · Ketuk untuk cek/servis`};
-    });
-    dryPositions.forEach((dp,i)=>{
-      buildMachine3D(dp.x,dp.z,'Pengering '+(i+1),S.dry[i].broken?'#e11d48':'#d28b43',!!S.dry[i].o&&!S.dry[i].broken,dynamicEquipGroup);
-      const grp=dynamicEquipGroup.children[dynamicEquipGroup.children.length-1];
-      if(grp)grp.userData.interact={type:'machine',kind:'dry',idx:i,label:`♨️ Pengering #${i+1} (${Math.round(S.dry[i].cond??100)}%) · Ketuk untuk cek/servis`};
-    });
-    ironPositions.forEach((ip,i)=>{
-      const tbl=cube('meja setrika '+i,ip.x,.9,ip.z,1.15,.12,.72,wood,{parent:dynamicEquipGroup});
-      tbl.userData.interact={type:'machine',kind:'iron',idx:i,label:`👔 Meja Setrika #${i+1} (${Math.round(S.iron[i].cond??100)}%) · Ketuk untuk mini-game/servis`};
-      cube('papan setrika '+i,ip.x,1.0,ip.z,.95,.07,.5,mat('#657d83'),{parent:dynamicEquipGroup});
-      cube('setrika '+i,ip.x-.15,1.12,ip.z,.28,.14,.18,mat(S.iron[i].o?'#ef4444':'#d7e0e2'),{parent:dynamicEquipGroup});
-    });
-    seatPositions.forEach((sp,i)=>{
-      cube('kursi tunggu '+i,sp.x,.36,sp.z,.72,.12,.68,mat('#8b5e3c'),{parent:dynamicEquipGroup});
-      cube('sandaran kursi '+i,sp.x,.68,sp.z+.28,.72,.55,.12,mat('#a97142'),{parent:dynamicEquipGroup});
-    });
-    function addDetergentJug(x,yBase,z,col){
-      const jg=new THREE.Group();jg.position.set(x,yBase,z);
-      cube('badan jeriken deterjen',0,.17,0,.22,.34,.26,mat(col,.32,.05),{parent:jg});
-      cube('bahu jeriken deterjen',0,.36,0,.18,.05,.21,mat(col,.32,.05),{parent:jg});
-      cube('label jeriken deterjen',-.112,.18,0,.008,.16,.18,mat('#ffffff',.6),{parent:jg,cast:false});
-      cyl('tutup jeriken deterjen',0,.41,.04,.045,.06,mat('#f8fafc',.3),'y',jg);
-      dynamicEquipGroup.add(jg);
-    }
-    function addFragranceBottle(x,yBase,z,col){
-      const bg=new THREE.Group();bg.position.set(x,yBase,z);
-      cyl('badan botol pewangi',0,.15,0,.085,.30,mat(col,.28,.05),'y',bg);
-      cyl('leher botol pewangi',0,.32,0,.05,.05,mat(col,.28,.05),'y',bg);
-      cyl('label botol pewangi',0,.15,0,.088,.14,mat('#fffbeb',.65),'y',bg);
-      cyl('tutup botol pewangi',0,.37,0,.042,.06,mat('#ffffff',.25),'y',bg);
-      dynamicEquipGroup.add(bg);
-    }
-    const detCount=S.detStock>0?Math.min(14,Math.max(1,Math.ceil(S.detStock/Math.max(1,S.maxStock)*14))):0;
-    const detCols=['#1d8fd1','#2b9eb3','#0ea5e9'];
-    for(let i=0;i<detCount;i++){
-      const shelfIdx=Math.floor(i/7);
-      const slot=i%7;
-      const row=slot%2;
-      const colIdx=Math.floor(slot/2);
-      const bx=(rackX-0.12)+row*0.24;
-      const bz=(rackZ-1.25)+colIdx*0.36+(row*0.14);
-      const by=shelfIdx===0?2.065:2.765;
-      addDetergentJug(bx,by,bz,detCols[i%detCols.length]);
-    }
-    const fragCount=S.fragStock>0?Math.min(16,Math.max(1,Math.ceil(S.fragStock/Math.max(1,S.maxStock)*16))):0;
-    const fragCols=['#e87ea1','#c084fc','#f472b6','#fbbf24'];
-    for(let i=0;i<fragCount;i++){
-      const shelfIdx=Math.floor(i/8);
-      const slot=i%8;
-      const row=slot%2;
-      const colIdx=Math.floor(slot/2);
-      const bx=(rackX-0.13)+row*0.22;
-      const bz=(rackZ-1.28)+colIdx*0.32+(row*0.12);
-      const by=shelfIdx===0?1.295:0.525;
-      addFragranceBottle(bx,by,bz,fragCols[i%fragCols.length]);
-    }
-    for(const by of [1.295,2.065]){
-      cube('keranjang stok gudang',rackX-0.02,by+.11,rackZ+1.18,.44,.22,.56,mat('#64748b',.6),{parent:dynamicEquipGroup});
-      cube('isi keranjang stok',rackX-0.02,by+.22,rackZ+1.18,.38,.06,.50,mat('#e2e8f0',.8),{parent:dynamicEquipGroup,cast:false});
-    }
-    staffMeshes.forEach(s=>{dynamicPeopleGroup.remove(s.root);disposeTree(s.root)});
-    staffMeshes=[];
-    const staffPositions=staffStationsFor(zc);
-    S.stf.slice(0,5).forEach((e,idx)=>{
-      const ch=createCharacter3D('#197d78','#263746',true);
-      const pos=staffPositions[idx%staffPositions.length];
-      ch.root.position.set(pos[0],0,pos[1]);
-      dynamicPeopleGroup.add(ch.root);
-      staffMeshes.push({...ch,phase:idx*1.3,baseX:pos[0],baseZ:pos[1]});
-    });
+  let placingId=null,placingOrigPos=null,placingOrigRot=0;
+  window.startDecorPlacement=id=>{
+    if(!placedDecorMeshes[id]){toast("Pasang dekorasi dulu di toko");return}
+    placingId=id;
+    placingOrigPos=Object.assign({},S.decorPositions[id]||{x:placedDecorMeshes[id].position.x,z:placedDecorMeshes[id].position.z});
+    placingOrigRot=S.decorRotations[id]||0;
+    document.getElementById('placeToolbar').hidden=false;
+    document.getElementById('placeLabel').textContent='Atur: '+id;
+  };
+  window.rotateDecorPlacement=deg=>{
+    if(!placingId||!placedDecorMeshes[placingId])return;
+    S.decorRotations[placingId]=((S.decorRotations[placingId]||0)+deg)%360;
+    placedDecorMeshes[placingId].rotation.y=(S.decorRotations[placingId]*Math.PI)/180;
+  };
+  window.cancelDecorPlacement=save=>{
+    if(!placingId)return;
+    if(!save&&placedDecorMeshes[placingId]){
+      S.decorPositions[placingId]=placingOrigPos;
+      S.decorRotations[placingId]=placingOrigRot;
+      placedDecorMeshes[placingId].position.set(placingOrigPos.x,0,placingOrigPos.z);
+      placedDecorMeshes[placingId].rotation.y=(placingOrigRot*Math.PI)/180;
+    } else if(save){saveGame();toast("Posisi dekorasi disimpan!")}
+    placingId=null;
+    document.getElementById('placeToolbar').hidden=true;
   };
 
-  window.sync3DLayout=()=>{window._syncDirty=true};
-
-  const playerDecor=new THREE.Group();playerDecor.name="Dekorasi yang dibeli pemain";scene.add(playerDecor);
-  const decorGroups={};
-  function clearPlayerDecor(){while(playerDecor.children.length){const o=playerDecor.children[0];playerDecor.remove(o);disposeTree(o)}for(const k in decorGroups)delete decorGroups[k]}
-  function staffStationsFor(zc){return [[zc.leftWallX+2.6,zc.backWallZ+2.65],[zc.rightWallX-3.2,zc.backWallZ+2.65],[zc.ironStartX+0.8,zc.ironStartZ-0.75],[zc.cashX-1.15,zc.cashZ-0.85],[zc.sortX,zc.sortZ-0.95]]}
-  function getObstacles3D(){
-   const zc=computeInteriorZones();
-   const obs=[
-     {x:zc.sortX, z:zc.sortZ, rx:zc.sortW/2+0.45, rz:0.95},
-     {x:zc.rackX, z:zc.rackZ, rx:0.75, rz:zc.rackLen/2+0.35},
-     {x:zc.cashX, z:zc.cashZ, rx:zc.cashW/2+0.45, rz:1.05},
-     {x:0, z:zc.frontWallZ-0.9, rx:1.95, rz:1.35},
-     {x:zc.rightWallX-0.95, z:zc.frontWallZ-0.95, rx:0.85, rz:0.85},
-     {x:zc.leftWallX+0.95, z:zc.frontWallZ-0.95, rx:0.85, rz:0.85}
-   ];
-   zc.washPositions.forEach(wp=>obs.push({x:wp.x, z:wp.z, rx:0.85, rz:0.9}));
-   zc.dryPositions.forEach(dp=>obs.push({x:dp.x, z:dp.z, rx:0.85, rz:0.9}));
-   zc.ironPositions.forEach(ip=>obs.push({x:ip.x, z:ip.z, rx:0.8, rz:0.65}));
-   zc.seatPositions.forEach(sp=>obs.push({x:sp.x, z:sp.z, rx:0.6, rz:0.6}));
-   staffStationsFor(zc).slice(0,Math.min(5,(S.stf||[]).length)).forEach(p=>obs.push({x:p[0], z:p[1], rx:0.45, rz:0.45}));
-   obs.push({x:whDoorX, z:zc.backWallZ+1.3, rx:0.9, rz:1.0});
-   return obs;
-  }
-  function isSlotFree3D(x,z,occupied,obs){
-   const {hx,hz}=getShopBounds();
-   if(Math.abs(x)>hx-1.15 || Math.abs(z)>hz-1.15)return false;
-   for(const o of obs){if(Math.abs(x-o.x)<o.rx+0.65 && Math.abs(z-o.z)<o.rz+0.65)return false;}
-   for(const p of occupied){if(Math.hypot(x-p.x,z-p.z)<1.25)return false;}
-   return true;
-  }
-  function findSafeDecorSlot(id,preferred,occupied,obs){
-   const {hx,hz}=getShopBounds();
-   if(id==="art")return {x:0,z:-hz+0.42};
-   if(id==="lamp2")return preferred && Math.abs(preferred.x)<hx-1.2 && Math.abs(preferred.z)<hz-1.2 ? preferred : {x:-1.4,z:0.8};
-   if(preferred && isSlotFree3D(preferred.x,preferred.z,occupied,obs))return preferred;
-   const candidates=[
-     {x:-2.8,z:hz-1.25},{x:2.6,z:hz-1.25},{x:-2.2,z:0.4},{x:1.4,z:hz-1.25},
-     {x:-hx+2.2,z:0.4},{x:hx-2.2,z:0.2},{x:0,z:-hz+2.6},{x:-3.8,z:hz-1.25},
-     {x:3.8,z:hz-1.25},{x:-1.5,z:-hz+2.6},{x:1.8,z:-hz+2.6},{x:0,z:0.6}
-   ];
-   for(const c of candidates){
-     const cx=Math.max(-(hx-1.2),Math.min(hx-1.2,c.x));
-     const cz=Math.max(-(hz-1.2),Math.min(hz-1.2,c.z));
-     if(isSlotFree3D(cx,cz,occupied,obs))return {x:cx,z:cz};
-   }
-   for(let gx=-hx+1.6;gx<=hx-1.6;gx+=1.2){
-     for(let gz=-hz+2.2;gz<=hz-1.4;gz+=1.2){
-       if(isSlotFree3D(gx,gz,occupied,obs))return {x:Math.round(gx*4)/4,z:Math.round(gz*4)/4};
-     }
-   }
-   return {x:0,z:0.5};
-  }
-  window.refreshDecor3D=()=>{
-   clearPlayerDecor();
-   const {hx,hz}=getShopBounds();
-   const obs=getObstacles3D();
-   const occupied=[];
-   const addBox=(parent,name,x,y,z,w,h,d,color)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,.72));o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
-   const defaultPos={sofa2:{x:-2.8,z:hz-1.25},plant2:{x:2.6,z:hz-1.25},lamp2:{x:-1.4,z:0.8},art:{x:0,z:-hz+0.42},shelf2:{x:1.8,z:-hz+2.65},coffee:{x:hx-2.2,z:0.2},arcade:{x:-hx+2.2,z:0.4},aquarium:{x:0,z:-hz+2.65}};
-   S.decorPositions=S.decorPositions||{};
-   for(const id of (Array.isArray(S.decorPlaced)?S.decorPlaced:[])){
-    const grp=new THREE.Group();
-    if(id==="sofa2"){addBox(grp,"Sofa premium dudukan",0,.48,0,2.1,.48,.9,"#547f86");addBox(grp,"Sofa premium sandaran",0,.95,.4,2.1,.92,.18,"#6d9ba0");}
-    if(id==="plant2"){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.25,.31,.48,18),mat('#b87954'));pot.position.set(0,.25,0);grp.add(pot);for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,8),mat('#39845a'));leaf.position.set(Math.sin(i*2.1)*.25,.85,Math.cos(i*2.1)*.25);leaf.rotation.z=Math.sin(i)*.45;grp.add(leaf)}}
-    if(id==="lamp2"){addBox(grp,"Kabel lampu gantung",0,3.62,0,.04,1.15,.04,"#4d4d4d");const shade=new THREE.Mesh(new THREE.ConeGeometry(.42,.38,20,1,true),mat('#f6d776'));shade.position.set(0,3.0,0);grp.add(shade);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),lampPanelMat);bulb.position.set(0,2.92,0);grp.add(bulb);}
-    if(id==="art"){addBox(grp,"Bingkai lukisan",0,2.55,0,1.65,1.15,.07,"#73533a");addBox(grp,"Kanvas lukisan",0,2.55,.04,1.48,.98,.03,"#6ea4b3");}
-    if(id==="shelf2"){addBox(grp,"Rak display sisi kiri",-.58,.95,0,.07,1.9,.52,"#7b583e");addBox(grp,"Rak display sisi kanan",.58,.95,0,.07,1.9,.52,"#7b583e");for(const y of [.32,.92,1.52])addBox(grp,"Papan rak display",0,y,0,1.2,.07,.52,"#a47855");}
-    if(id==="coffee"){addBox(grp,"Meja kopi",0,.45,0,.95,.9,.62,"#60432f");addBox(grp,"Mesin kopi",0,1.12,0,.58,.46,.42,"#27343a");addBox(grp,"Lampu indikator kopi",0,1.25,.22,.22,.1,.02,"#38bdf8");}
-    if(id==="arcade"){addBox(grp,"Kabinet arcade",0,.95,0,.78,1.9,.75,"#4c1d95");addBox(grp,"Layar arcade",0,1.35,.32,.56,.44,.08,"#38bdf8");addBox(grp,"Panel tombol arcade",0,.95,.42,.68,.12,.25,"#f59e0b");}
-    if(id==="aquarium"){addBox(grp,"Kabinet akuarium",0,.45,0,1.5,.9,.55,"#334155");addBox(grp,"Kaca akuarium",0,1.22,0,1.44,.64,.48,"#38bdf8");addBox(grp,"Bingkai atas akuarium",0,1.56,0,1.48,.07,.52,"#1e293b");}
-    const pref=S.decorPositions[id]||defaultPos[id]||{x:0,z:0};
-    const safePos=findSafeDecorSlot(id,pref,occupied,obs);
-    S.decorPositions[id]=safePos;
-    if(id!=="art" && id!=="lamp2")occupied.push(safePos);
-    grp.position.set(safePos.x,0,safePos.z);
-    grp.rotation.y=(S.decorRotations&&S.decorRotations[id])||0;
-    grp.userData.decorId=id;
-    playerDecor.add(grp);decorGroups[id]=grp;
-   }
+  window.applyTheme3D=k=>{
+    if(k==='pastel'){wallMat.color.set('#fde8f1');floorMat.color.set('#e8d5de')}
+    else if(k==='neon'){wallMat.color.set('#1e1b4b');floorMat.color.set('#312e81')}
+    else if(k==='emas'){wallMat.color.set('#fef3c7');floorMat.color.set('#d4af37')}
+    else{wallMat.color.set('#eee9df');floorMat.color.set('#c9b79e')}
   };
-  window.refreshDecor3D();
+  window.applyTheme3D(S.th||'');
 
-  let placingDecorId=null;
-  const placeToolbar=document.getElementById("placeToolbar");
-  const placeLabel=document.getElementById("placeLabel");
-  function setDecorHighlight(id,on){
-   const grp=decorGroups[id];if(!grp)return;
-   grp.traverse(n=>{if(n.isMesh&&n.material&&n.material.emissive){if(on){n.material.emissive.setHex(0x285e78);n.material.emissiveIntensity=.45}else{n.material.emissive.setHex(0x000000);n.material.emissiveIntensity=0}}});
-  }
-  window.startDecorPlacement=(id)=>{
-   if(!S.decorOwned[id])return;
-   if(!S.decorPlaced.includes(id))S.decorPlaced.push(id);
-   window.refreshDecor3D();
-   if(placingDecorId)setDecorHighlight(placingDecorId,false);
-   placingDecorId=id;setDecorHighlight(id,true);
-   S.decorPositions=S.decorPositions||{};S.decorRotations=S.decorRotations||{};
-   const f=FURNITURE.find(x=>x.id===id);
-   if(placeLabel)placeLabel.textContent="Atur: "+(f?f.name:id)+" · Ketuk lantai";
-   if(placeToolbar)placeToolbar.hidden=false;
-   toast("Ketuk lantai toko untuk memindahkan "+(f?f.name:id));
-  };
-  window.rotateDecorPlacement=(deg)=>{
-   if(!placingDecorId)return;
-   S.decorRotations=S.decorRotations||{};
-   const rad=((deg||45)*Math.PI)/180;
-   S.decorRotations[placingDecorId]=((S.decorRotations[placingDecorId]||0)+rad)%(Math.PI*2);
-   if(decorGroups[placingDecorId])decorGroups[placingDecorId].rotation.y=S.decorRotations[placingDecorId];
-   saveGame();
-  };
-  window.cancelDecorPlacement=(keep)=>{
-   if(!placingDecorId)return;
-   setDecorHighlight(placingDecorId,false);
-   placingDecorId=null;
-   if(placeToolbar)placeToolbar.hidden=true;
-   if(keep){saveGame();toast("Posisi dekorasi tersimpan!")}else{toast("Pengaturan posisi selesai")}
-  };
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  let drag=false,moved=false,lx=0,ly=0;
 
-  const raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPt=new THREE.Vector3();
-  const hudTip=document.getElementById("hud3dTip");
-  let tipTimer=0;
-  function show3DTip(msg){
-    if(!hudTip)return;
-    hudTip.textContent=msg;hudTip.hidden=false;
-    clearTimeout(tipTimer);tipTimer=setTimeout(()=>{hudTip.hidden=true},2800);
-  }
-  function handleSceneTap(clientX,clientY){
-   const rect=renderer.domElement.getBoundingClientRect();
-   if(!rect.width||!rect.height)return;
-   pointerNDC.x=((clientX-rect.left)/rect.width)*2-1;
-   pointerNDC.y=-((clientY-rect.top)/rect.height)*2+1;
-   raycaster.setFromCamera(pointerNDC,camera);
-   if(placingDecorId){
-    if(raycaster.ray.intersectPlane(floorPlane,hitPt)){
-     const {hx,hz}=getShopBounds();
-     const rawX=Math.max(-(hx-1.15),Math.min(hx-1.15,Math.round(hitPt.x*4)/4));
-     const rawZ=Math.max(-(hz-1.15),Math.min(hz-1.15,Math.round(hitPt.z*4)/4));
-     const obs=getObstacles3D();
-     const others=Object.entries(S.decorPositions||{}).filter(([k])=>k!==placingDecorId && (S.decorPlaced||[]).includes(k)).map(([,v])=>v);
-     const safe=findSafeDecorSlot(placingDecorId,{x:rawX,z:rawZ},others,obs);
-     S.decorPositions=S.decorPositions||{};S.decorPositions[placingDecorId]=safe;
-     if(decorGroups[placingDecorId])decorGroups[placingDecorId].position.set(safe.x,0,safe.z);
-     saveGame();toast("Dipindah ke ("+safe.x+", "+safe.z+")");
-    }
-    return;
-   }
-   const hits=raycaster.intersectObjects([dynamicEquipGroup,playerDecor,dynamicPeopleGroup,warehouseDoorGroup],true);
-   for(const h of hits){
-     let obj=h.object;
-     while(obj){
-       if(obj.userData&&obj.userData.interact){
-         const info=obj.userData.interact;
-         if(info.type==="bell"){
-           beep(1320);
-           const rdy=S.orders.find(o=>o.st==="ready");
-           if(rdy){walkOut(rdy,true);deliver(rdy,0.05);show3DTip(`🔔 Cucian ${rdy.name} diserahkan via bel kasir!`);render();}
-           else {spawn();show3DTip('🔔 Bel kasir dibunyikan · Memanggil antrean baru');render();}
-           return;
-         }
-         if(info.type==="whdoor"){
-           whDoorWant=!whDoorWant;beep(520);
-           show3DTip(`📦 Pintu gudang ${whDoorWant?"dibuka":"ditutup"} · Deterjen ${Math.floor(S.detStock)}/${S.maxStock} · Pewangi ${Math.floor(S.fragStock)}/${S.maxStock}`);
-           return;
-         }
-         if(info.type==="machine"){
-           const m=S[info.kind]&&S[info.kind][info.idx];
-           if(m&&(m.broken||(m.cond??100)<40)){
-             repairMachine(info.kind,info.idx);
-             show3DTip(`🔧 ${SH[info.kind][1]} #${info.idx+1} diservis ke 100%`);
-           } else if(info.kind==="iron"&&m&&m.o){
-             openMiniGame(m.o);
-           } else {
-             const cand=S.orders.find(o=>
-               (info.kind==="wash"&&o.st==="wait")||
-               (info.kind==="dry"&&o.st==="w2")||
-               (info.kind==="iron"&&o.st==="d2")
-             );
-             if(cand&&assign(cand)){
-               show3DTip(`▶ ${cand.name} masuk ${SH[info.kind][1]} #${info.idx+1}`);
-               render();
-             } else {
-               show3DTip(`${info.label}`);
-             }
-           }
-           return;
-         }
-       }
-       if(obj.userData&&obj.userData.decorId){
-         window.startDecorPlacement(obj.userData.decorId);
-         return;
-       }
-       obj=obj.parent;
-     }
-   }
-  }
-
-  let drag=false,downX=0,downY=0,px=0,py=0,moved=false;
-  const scwEl=document.getElementById('scw');
-  renderer.domElement.addEventListener('pointerdown',e=>{
-   if(e.button!==0&&e.pointerType==='mouse')return;
-   drag=true;moved=false;downX=px=e.clientX;downY=py=e.clientY;
-   renderer.domElement.setPointerCapture(e.pointerId);
-   if(scwEl)scwEl.classList.add('dragging');
+  host.addEventListener('pointerdown',e=>{
+    drag=true;moved=false;lx=e.clientX;ly=e.clientY;
+    host.setPointerCapture(e.pointerId);
   });
-  renderer.domElement.addEventListener('pointermove',e=>{
-   if(!drag)return;
-   const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;
-   if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)moved=true;
-   if(scroll&&Math.abs(dy)>Math.abs(dx)&&!moved){window.scrollBy(0,-dy);return}
-   yaw-=dx*.008;pitch=Math.max(.35,Math.min(1.38,pitch+dy*.006));cam();
+  host.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;
+    if(Math.hypot(dx,dy)>4)moved=true;
+    lx=e.clientX;ly=e.clientY;
+    if(placingId&&placedDecorMeshes[placingId]){
+      const rect=renderer.domElement.getBoundingClientRect();
+      pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+      pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const hit=new THREE.Vector3();
+      if(raycaster.ray.intersectPlane(floorPlane,hit)){
+        const {hx,hz}=getShopBounds();
+        hit.x=Math.max(-hx+1.2,Math.min(hx-1.2,hit.x));
+        hit.z=Math.max(-hz+1.5,Math.min(hz-1.2,hit.z));
+        placedDecorMeshes[placingId].position.set(hit.x,0,hit.z);
+        S.decorPositions[placingId]={x:hit.x,z:hit.z};
+      }
+      return;
+    }
+    yaw-=dx*0.008;
+    pitch=Math.max(.22,Math.min(1.42,pitch+dy*0.006));
+    cam();
   });
-  const endDrag=e=>{
-   if(!drag)return;drag=false;
-   if(scwEl)scwEl.classList.remove('dragging');
-   try{renderer.domElement.releasePointerCapture(e.pointerId)}catch(_){}
-   if(!moved)handleSceneTap(e.clientX,e.clientY);
-  };
-  renderer.domElement.addEventListener('pointerup',endDrag);
-  renderer.domElement.addEventListener('pointercancel',endDrag);
-  renderer.domElement.addEventListener('wheel',e=>{
-   if(scroll)return;e.preventDefault();
-   dist=Math.max(10,Math.min(34,dist+(e.deltaY>0?1.4:-1.4)));cam();
-  },{passive:false});
-
-  document.getElementById('camPlus').onclick=()=>{dist=Math.max(10,dist-2);cam()};
-  document.getElementById('camMinus').onclick=()=>{dist=Math.min(34,dist+2);cam()};
-  document.getElementById('camReset').onclick=()=>{yaw=-.54;pitch=.82;dist=25.5;target.set(0,1.0,2.2);cam()};
-  const focusWorkBtn=document.getElementById('camFocusWork');
-  if(focusWorkBtn)focusWorkBtn.onclick=()=>{yaw=-.38;pitch=.72;dist=15.5;target.set(0,1.1,-1.6);cam();show3DTip('🌀 Fokus ke area mesin cuci, pengering & meja setrika')};
-
-  // ===== Tabrakan karakter dengan perabot & dekorasi fisik =====
-  const WALK_R=0.3;
-  function decorFootprint(id,rot){
-    const b={sofa2:[1.08,0.55],plant2:[.36,.36],shelf2:[.66,.3],coffee:[.52,.34],arcade:[.42,.42],aquarium:[.78,.3]}[id];
-    if(!b)return null;
-    const c=Math.abs(Math.cos(rot||0)),s=Math.abs(Math.sin(rot||0));
-    return {rx:c*b[0]+s*b[1],rz:s*b[0]+c*b[1]};
-  }
-  function getWalkObstacles(zc){
-    const fixed=[],decor=[];
-    fixed.push({x:zc.sortX,z:zc.sortZ,rx:zc.sortW/2+0.05,rz:0.68});
-    fixed.push({x:zc.rackX,z:zc.rackZ,rx:0.4,rz:zc.rackLen/2+0.1});
-    fixed.push({x:zc.cashX,z:zc.cashZ,rx:zc.cashW/2+0.1,rz:0.68});
-    fixed.push({x:zc.rightWallX-0.95,z:zc.frontWallZ-0.95,rx:0.4,rz:0.4});
-    fixed.push({x:zc.leftWallX+0.95,z:zc.frontWallZ-0.95,rx:0.4,rz:0.4});
-    zc.washPositions.concat(zc.dryPositions).forEach(p=>fixed.push({x:p.x,z:p.z,rx:0.68,rz:0.66}));
-    zc.ironPositions.forEach(p=>fixed.push({x:p.x,z:p.z,rx:0.6,rz:0.4}));
-    zc.seatPositions.forEach(p=>fixed.push({x:p.x,z:p.z,rx:0.4,rz:0.4}));
-    staffStationsFor(zc).slice(0,Math.min(5,(S.stf||[]).length)).forEach(p=>fixed.push({x:p[0],z:p[1],rx:0.5,rz:0.32}));
-    const pos=S.decorPositions||{},rots=S.decorRotations||{};
-    for(const id of (Array.isArray(S.decorPlaced)?S.decorPlaced:[])){
-      const p=pos[id],fp=decorFootprint(id,rots[id]);
-      if(p&&fp)decor.push({x:p.x,z:p.z,rx:fp.rx,rz:fp.rz});
-    }
-    return {fixed,decor,all:fixed.concat(decor)};
-  }
-  function walkBlocked(x,z,obs,gx,gz){
-    for(const o of obs){
-      if(Math.abs(x-o.x)<o.rx+WALK_R && Math.abs(z-o.z)<o.rz+WALK_R){
-        if(Math.abs(gx-o.x)<o.rx+WALK_R+0.05 && Math.abs(gz-o.z)<o.rz+WALK_R+0.05)continue;
-        return true;
-      }
-    }
-    return false;
-  }
-  function steerStep(cm,tx,tz,step,obs){
-    const a0=Math.atan2(tx-cm.x,tz-cm.z),pref=cm.side||1;
-    for(const k of [0,.45,.9,1.4,2.0]){
-      for(const sg of (k===0?[1]:[pref,-pref])){
-        const a=a0+sg*k,nx=cm.x+Math.sin(a)*step,nz=cm.z+Math.cos(a)*step;
-        if(!walkBlocked(nx,nz,obs,tx,tz)){if(k>0)cm.side=sg;return {x:nx,z:nz,a};}
-      }
-    }
-    return null;
-  }
-  function pushOutOfDecor(x,z,decor){
-    for(let pass=0;pass<2;pass++){
-      for(const o of decor){
-        const ox=o.rx+WALK_R,oz=o.rz+WALK_R,ddx=x-o.x,ddz=z-o.z;
-        if(Math.abs(ddx)<ox&&Math.abs(ddz)<oz){
-          if(ox-Math.abs(ddx)<oz-Math.abs(ddz))x=o.x+(ddx>=0?1:-1)*(ox+0.05);
-          else z=o.z+(ddz>=0?1:-1)*(oz+0.05);
+  host.addEventListener('pointerup',e=>{
+    drag=false;
+    if(!moved&&!placingId){
+      const rect=renderer.domElement.getBoundingClientRect();
+      pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+      pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const hits=raycaster.intersectObjects(interactMeshes,false);
+      if(hits.length){
+        const info=hits[0].object.userData.interact;
+        if(info.type==='whdoor'){
+          whDoorWant=!whDoorWant;
+          document.getElementById('phone').hidden=false;showTab('sup');render();
+          toast(whDoorWant?"🚪 Pintu gudang dibuka · Cek stok bahan":"🚪 Pintu gudang ditutup");
+        } else if(info.type==='machine'){
+          const m=S[info.kind][info.idx];
+          if(m&&m.broken){repairMachine(info.kind,info.idx);render();}
+          else if(m&&m.o){
+            const o=S.orders.find(x=>x.id===m.o);
+            if(o&&info.kind==='iron')openMiniGame(o.id);
+            else if(o)toast(SH[info.kind][1]+' #'+ (info.idx+1)+': '+o.name);
+          } else {
+            const need=info.kind==='wash'?'wait':info.kind==='dry'?'w2':'d2';
+            const cand=S.orders.find(x=>x.st===need);
+            if(cand){assign(cand);render();}
+            else toast(SH[info.kind][1]+' #'+(info.idx+1)+' siap digunakan');
+          }
         }
       }
     }
-    return [x,z];
+  });
+  host.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(10,Math.min(44,dist+e.deltaY*0.015));cam()},{passive:false});
+
+  document.getElementById('camPlus').onclick=()=>{dist=Math.max(10,dist-2.8);cam()};
+  document.getElementById('camMinus').onclick=()=>{dist=Math.min(44,dist+2.8);cam()};
+  document.getElementById('camReset').onclick=()=>{yaw=-.54;pitch=.82;dist=25.5;target.set(0,1.0,2.2);cam()};
+  document.getElementById('camFocusWork').onclick=()=>{yaw=0;pitch=.72;dist=15.5;target.set(0,1.0,-3.2);cam()};
+
+  function resize(){
+    const w=host.clientWidth||720,h=host.clientHeight||420;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;camera.updateProjectionMatrix();
   }
+  new ResizeObserver(resize).observe(host);resize();
 
-  let lastAnim=performance.now();
-  function animate3D(now){
-    const dt=Math.min(.05,(now-lastAnim)/1000);lastAnim=now;
-    const w=host.clientWidth||720,h=host.clientHeight||390;
-    if(renderer.domElement.width!==w||renderer.domElement.height!==h){
-      renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();
-    }
-    if(window._syncDirty){window._syncDirty=false;_doSync()}
+  let prev=performance.now(),lastSprUpdate=0;
+  function animate(now){
+    const dt=Math.min(0.05,(now-prev)/1000);prev=now;
 
-    const targetOpenAngle=S.shopOpen?1.25:0;
-    for(const dl of doorLeaves){
-      const cur=dl.leaf.rotation.y;
-      const desired=dl.side*targetOpenAngle;
-      dl.leaf.rotation.y+=(desired-cur)*Math.min(1,dt*6);
-    }
-    if(whLastOpen!==S.shopOpen){whLastOpen=S.shopOpen;whDoorWant=!!S.shopOpen;}
-    if(whDoor){whDoor.pivot.rotation.y+=((whDoorWant?1.5:0)-whDoor.pivot.rotation.y)*Math.min(1,dt*5);}
+    const rT=Math.min(1,Math.max(0,(S.dayT||0)/DAY));
+    const bo=S.ev.n==='blackout'&&S.ev.t>0;
+    const isNight=rT>0.72;
+    const isDusk=rT>0.52&&rT<=0.72;
+    const isRaining=seas().n==='Hujan';
+    const skyCol=bo?'#0a0f18':isNight?'#162238':isDusk?'#d98b6c':isRaining?'#8ca2b2':'#c7e1e9';
+    scene.background.set(skyCol);scene.fog.color.set(skyCol);
+    hemi.intensity=bo?0.18:isNight?0.45:isDusk?1.05:isRaining?1.15:1.75;
+    sun.intensity=bo?0.05:isNight?0.25:isDusk?1.5:isRaining?1.2:2.65;
+    const lampOn=!bo&&(isNight||isDusk||isRaining);
+    lampPanelMat.emissiveIntensity=lampOn?(isNight?1.8:0.95):0.04;
+    streetLampBulbs.forEach(b=>{b.emissiveIntensity=lampOn?2.1:0.15});
+    streetPointLights.forEach(p=>{p.intensity=lampOn?2.4:0.05});
+
     if(doorSignMesh && lastSignOpen!==S.shopOpen){
-      lastSignOpen=S.shopOpen;
       if(doorSignMesh.material.map)doorSignMesh.material.map.dispose();
       doorSignMesh.material.map=makeSignTexture(S.shopOpen?'BUKA • 08:00 - 22:00':'TUTUP • SIAP BUKA',S.shopOpen?'#1b5e3a':'#7f1d1d','#fff8e9');
-      doorSignMesh.material.needsUpdate=true;
+      doorSignMesh.material.needsUpdate=true;lastSignOpen=S.shopOpen;
     }
-
-    const zcNow=computeInteriorZones();
-    const activeWashCount=S.wash.filter(m=>m.o&&!m.broken).length;
-    const activeDryCount=S.dry.filter(m=>m.o&&!m.broken).length;
-    const activeIronCount=S.iron.filter(m=>m.o&&!m.broken).length;
-    if(activeWashCount>0 && zcNow.washPositions.length>0){
-      bubbleSpawnAcc+=dt*(10+activeWashCount*8);
-      while(bubbleSpawnAcc>=1){
-        bubbleSpawnAcc-=1;
-        const wp=zcNow.washPositions[Math.floor(Math.random()*zcNow.washPositions.length)];
-        spawnBubble(wp.x,0.9,wp.z);
-      }
-    }
-    if(activeDryCount>0||activeIronCount>0){
-      steamSpawnAcc+=dt*(6+activeDryCount*5+activeIronCount*6);
-      while(steamSpawnAcc>=1){
-        steamSpawnAcc-=1;
-        if(activeDryCount>0 && zcNow.dryPositions.length>0 && Math.random()<.55){
-          const dp=zcNow.dryPositions[Math.floor(Math.random()*zcNow.dryPositions.length)];
-          spawnSteam(dp.x,1.65,dp.z,false);
-        } else if(activeIronCount>0 && zcNow.ironPositions.length>0){
-          const ip=zcNow.ironPositions[Math.floor(Math.random()*zcNow.ironPositions.length)];
-          spawnSteam(ip.x,1.12,ip.z,true);
-        }
-      }
-    }
-    for(const p of bubblePool){
-      if(!p.active)continue;
-      p.age+=dt;
-      if(p.age>=p.life){p.active=false;p.mesh.visible=false;continue;}
-      p.mesh.position.x+=p.vx*dt+Math.sin(now*.007+p.wobble)*.0025;
-      p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;
-      const tNorm=p.age/p.life;
-      p.mesh.scale.setScalar(p.baseScale*(1+tNorm*.55));
-      p.mesh.material.opacity=0.82*(1-tNorm);
-    }
-    for(const p of steamPool){
-      if(!p.active)continue;
-      p.age+=dt;
-      if(p.age>=p.life){p.active=false;p.mesh.visible=false;continue;}
-      p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;
-      const tNorm=p.age/p.life;
-      p.mesh.scale.setScalar(p.baseScale*(1+tNorm*2.1));
-      p.mesh.material.opacity=p.maxOpacity*(1-tNorm);
-    }
-
-    drumSpinners.forEach((sp,idx)=>{sp.rotation.z+=dt*(9+idx*.7)});
-    staffMeshes.forEach(s=>{
-      const t=now*.004+s.phase;
-      s.arms[0].rotation.x=Math.sin(t)*.45;s.arms[1].rotation.x=-Math.sin(t)*.45;
-      s.legs[0].rotation.x=Math.sin(t)*.22;s.legs[1].rotation.x=-Math.sin(t)*.22;
-      s.root.position.x=s.baseX+Math.sin(t*.5)*.22;
+    doorLeaves.forEach(d=>{
+      const targetRot=S.shopOpen?(d.side*-1.25):0;
+      d.leaf.rotation.y+=(targetRot-d.leaf.rotation.y)*Math.min(1,dt*5);
     });
-    const {hx,hz}=zcNow;
-    const cashX=zcNow.cashX;
-    const cashZ=zcNow.cashZ;
-    cashier.arms[0].rotation.x=Math.sin(now*.003)*.25;
-    cashier.arms[1].rotation.x=-Math.sin(now*.003)*.25;
-
-    const curIds={};
-    let waitIdx=0,readyIdx=0,sitIdx=0;
-    const inSeats=waitingSeats();
-    const frontWallZ=hz-0.15;
-    const ordered=S.orders.slice().sort((a,b)=>a.id-b.id);
-    const walkObs=getWalkObstacles(zcNow);
-    for(const o of ordered){
-      curIds[o.id]=true;
-      if(!customerMeshes[o.id]){
-        const shirtCol=SHI[(o.id*3)%SHI.length];
-        const pantsCol=PNT[(o.id*2)%PNT.length];
-        const skinCol=SKN[(o.id*5)%SKN.length];
-        const hairCol=HAR[(o.id*7)%HAR.length];
-        const ch=createCharacter3D(shirtCol,pantsCol,false,{skin:skinCol,hair:hairCol,hairStyle:o.id%3,vip:!!o.vip,hasBasket:o.st==="wait"});
-        dynamicPeopleGroup.add(ch.root);
-        const veh=activeVehicles.find(v=>v.orderId===o.id);
-        const spawnX=veh?veh.slotX:(o.id%2===0?0.45:-0.45);
-        const spawnZ=veh?veh.slotZ:(hz+2.4);
-        customerMeshes[o.id]={...ch,x:spawnX,z:spawnZ,walkPhase:0};
-      }
-      if(customerMeshes[o.id].root.userData.basket){
-        const showBsk=(o.st==="wait" || o.st==="ready");
-        customerMeshes[o.id].root.userData.basket.visible=showBsk;
-        if(customerMeshes[o.id].root.userData.cloth)customerMeshes[o.id].root.userData.cloth.visible=showBsk;
-      }
-      const cm=customerMeshes[o.id];
-      let destX=0,destZ=hz+1.4,isOutdoorBench=false,isIndoorSeat=false;
-      if(o.st==="wait"){
-        if(!S.shopOpen){
-          destX=-0.6+(waitIdx%3)*0.6;
-          destZ=hz+1.35+Math.floor(waitIdx/3)*0.65;
-        } else {
-          destX=cashX-0.9-(waitIdx%3)*0.92;
-          destZ=cashZ+1.15+Math.floor(waitIdx/3)*0.72;
-        }
-        waitIdx++;
-      } else if(o.st==="ready"){
-        destX=cashX-0.6-(readyIdx%2)*0.85;
-        destZ=cashZ+1.05;
-        readyIdx++;
-      } else {
-        if(sitIdx<inSeats && zcNow.seatPositions[sitIdx]){
-          isIndoorSeat=true;
-          destX=zcNow.seatPositions[sitIdx].x;
-          destZ=zcNow.seatPositions[sitIdx].z;
-        } else {
-          isOutdoorBench=true;
-          const outIdx=(sitIdx-inSeats)%6;
-          const benchSide=outIdx<3?-1:1;
-          const slotInBench=outIdx%3;
-          destX=benchSide*3.3+(slotInBench-1)*0.68;
-          destZ=hz+2.05;
-        }
-        sitIdx++;
-      }
-
-      if(!isIndoorSeat && !isOutdoorBench && destZ<frontWallZ){const pd=pushOutOfDecor(destX,destZ,walkObs.decor);destX=pd[0];destZ=pd[1];}
-      const currentlyOutside = cm.z > frontWallZ;
-      const targetInside = destZ < frontWallZ;
-      let tx=destX, tz=destZ;
-      if(currentlyOutside && targetInside){
-        if(!S.shopOpen){
-          tx=Math.max(-0.6,Math.min(0.6,cm.x));
-          tz=frontWallZ+0.75;
-        } else if(Math.abs(cm.x)>0.65){
-          tx=Math.max(-0.55,Math.min(0.55,cm.x));
-          tz=frontWallZ+0.65;
-        } else {
-          tx=Math.max(-0.55,Math.min(0.55,cm.x));
-          tz=frontWallZ-0.85;
-        }
-      } else if(!currentlyOutside && !targetInside){
-        if(!S.shopOpen){
-          tx=0;
-          tz=frontWallZ-0.75;
-        } else if(Math.abs(cm.x)>0.65){
-          tx=Math.max(-0.55,Math.min(0.55,cm.x));
-          tz=frontWallZ-0.65;
-        } else {
-          tx=Math.max(-0.55,Math.min(0.55,cm.x));
-          tz=frontWallZ+0.85;
-        }
-      }
-
-      const dx=tx-cm.x, dz=tz-cm.z, distTo=Math.hypot(dx,dz);
-      if(distTo>0.08){
-        const step=Math.min(distTo,dt*2.4);
-        const mv=steerStep(cm,tx,tz,step,walkObs.all);
-        if(mv){cm.x=mv.x;cm.z=mv.z;cm.stuck=0;cm.root.rotation.y=mv.a;}
-        else{
-          cm.stuck=(cm.stuck||0)+dt;
-          if(cm.stuck>1.2){cm.x+=(dx/distTo)*step;cm.z+=(dz/distTo)*step;cm.root.rotation.y=Math.atan2(dx,dz);}
-        }
-        if(cm.z<frontWallZ-0.3){cm.x=Math.max(-hx+0.55,Math.min(hx-0.55,cm.x));cm.z=Math.max(-hz+0.7,cm.z);}
-        cm.walkPhase+=dt*10;
-        cm.legs[0].rotation.x=Math.sin(cm.walkPhase)*.55;cm.legs[1].rotation.x=-Math.sin(cm.walkPhase)*.55;
-        cm.arms[0].rotation.x=-Math.sin(cm.walkPhase)*.45;cm.arms[1].rotation.x=Math.sin(cm.walkPhase)*.45;
-        cm.root.position.set(cm.x,0,cm.z);
-      } else {
-        const seated=(isIndoorSeat || isOutdoorBench) && Math.hypot(destX-cm.x,destZ-cm.z)<=0.12;
-        if(seated){
-          cm.legs[0].rotation.x=-1.15;cm.legs[1].rotation.x=-1.15;
-          cm.arms[0].rotation.x=-0.35;cm.arms[1].rotation.x=-0.35;
-          cm.root.rotation.y=isOutdoorBench?0:Math.PI;
-          cm.root.position.set(cm.x,-0.16,cm.z);
-        } else {
-          cm.legs[0].rotation.x*=.8;cm.legs[1].rotation.x*=.8;
-          cm.arms[0].rotation.x*=.8;cm.arms[1].rotation.x*=.8;
-          cm.root.rotation.y=Math.atan2(cashX-cm.x,cashZ-cm.z);
-          cm.root.position.set(cm.x,0,cm.z);
-        }
-      }
-    }
-    for(const id of Object.keys(customerMeshes)){
-      if(!curIds[id]){
-        dynamicPeopleGroup.remove(customerMeshes[id].root);
-        disposeTree(customerMeshes[id].root);
-        delete customerMeshes[id];
-      }
+    if(whDoor){
+      if(whLastOpen!==S.shopOpen){whDoorWant=S.shopOpen;whLastOpen=S.shopOpen}
+      whDoor.pivot.rotation.y+=((whDoorWant?1.45:0)-whDoor.pivot.rotation.y)*Math.min(1,dt*5);
     }
 
-    updateDayNightAndWeather3D(dt, now);
-    syncCustomerVehicles(dt * (S.shopOpen ? Math.max(1, Number(S.simSpeed)||1) : 1));
+    drums.forEach(d=>{
+      const m=S[d.kind]&&S[d.kind][d.idx];
+      if(m&&m.o&&!m.broken&&!bo){
+        d.mesh.rotation.y+=dt*8;
+        if(Math.random()<dt*4){
+          const pos=d.kind==='wash'?activeWashCoords[d.idx]:activeDryCoords[d.idx];
+          if(pos)emitParticle(d.kind==='wash'?'bubble':'steam',pos.x,1.5,pos.z);
+        }
+      }
+    });
+    activeIronCoords.forEach(ic=>{
+      if(ic.m&&ic.m.o&&!ic.m.broken&&!bo&&Math.random()<dt*3.5)emitParticle('steam',ic.x,1.15,ic.z);
+    });
+
+    if(now-lastSprUpdate>260){
+      lastSprUpdate=now;
+      progressSprites.forEach(ps=>{
+        const m=S[ps.kind]&&S[ps.kind][ps.idx];
+        if(!m){ps.spr.visible=false;return}
+        if(m.broken){
+          ps.spr.visible=true;
+          ps.spr.material.map.dispose();
+          ps.spr.material.map=makeProgressCanvas(0,'RUSAK! Ketuk','#ef4444');
+        } else if(m.o){
+          const o=S.orders.find(x=>x.id===m.o);
+          const pct=m.t/dur(ps.kind,o?o.svc:'kilo',m,o);
+          ps.spr.visible=true;
+          ps.spr.material.map.dispose();
+          ps.spr.material.map=makeProgressCanvas(pct,Math.round(pct*100)+'%',ps.kind==='dry'?'#f97316':'#38bdf8');
+        } else ps.spr.visible=false;
+      });
+    }
+
+    updateParticles(dt);
+    updateVehiclesAndClock(dt,now);
+    syncCustomers3D(dt,now);
     renderer.render(scene,camera);
-    requestAnimationFrame(animate3D);
+    requestAnimationFrame(animate);
   }
-  _doSync();
-  requestAnimationFrame(animate3D);
- }catch(e){
-  fallback.classList.remove('three-fallback');
-  host.innerHTML='';
+  requestAnimationFrame(animate);
+ }catch(err){
+   console.error(err);
+   host.innerHTML='<div class="loadmsg">Mode 3D tidak tersedia di perangkat ini. Menggunakan tampilan 2D.</div>';
+   fallback.classList.remove('three-fallback');
  }
 })();
 </script>
