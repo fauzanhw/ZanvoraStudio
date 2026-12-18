@@ -595,7 +595,9 @@
           playLink.dataset.playNow = id;
           playLink.href = info.playUrl || "#";
           playLink.target = "_blank";
-          playLink.rel = "noopener noreferrer";
+          // Ant Kingdom perlu mempertahankan window.opener agar skor dapat dikirim
+          // kembali ke portal. Game lain tetap memakai perlindungan noopener.
+          playLink.rel = id === "antkingdom" ? "opener" : "noopener noreferrer";
           playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
@@ -1270,8 +1272,12 @@
         document.getElementById("mCtrlMobile").textContent = info.ctrlMobile;
         document.getElementById("mNotes").innerHTML = info.notes.map((n) => `<li>${n}</li>`).join("");
         const playLink = document.getElementById("mPlayLink");
-        if (info.playUrl) { playLink.style.display = "inline-flex"; playLink.href = info.playUrl; }
-        else { playLink.style.display = "none"; }
+        if (info.playUrl) {
+          playLink.style.display = "inline-flex";
+          playLink.href = info.playUrl;
+          // Samakan perilaku tombol MAIN di kartu dan modal detail.
+          playLink.rel = gameId === "antkingdom" ? "opener" : "noopener noreferrer";
+        } else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
         paintCanvasFrame(document.getElementById("mCanvas"), gameId, simTimeSec);
@@ -1699,19 +1705,26 @@
             updatedAt: Date.now()
           });
 
-          const updates = {};
-          Object.keys(leaderboardCache || {}).forEach((gId) => {
-            if (leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]) {
-              updates[`leaderboards/${gId}/${currentUser.uid}/name`] = displayName;
-              updates[`leaderboards/${gId}/${currentUser.uid}/username`] = username;
-              updates[`leaderboards/${gId}/${currentUser.uid}/badge`] = badge;
-              updates[`leaderboards/${gId}/${currentUser.uid}/photoURL`] = currentUser.photoURL || "";
-            }
-          });
-          if (Object.keys(updates).length) {
-            await update(ref(db), updates);
+          // Update only this user's existing leaderboard records, one UID path at a time.
+          // A root-level multi-location update is intentionally avoided by the owner-only rules.
+          const gameIds = Object.keys(leaderboardCache || {}).filter((gId) =>
+            leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]
+          );
+          const syncResults = await Promise.allSettled(gameIds.map((gId) =>
+            update(ref(db, `leaderboards/${gId}/${currentUser.uid}`), {
+              name: displayName,
+              username,
+              badge,
+              photoURL: currentUser.photoURL || ""
+            })
+          ));
+          const failedSyncs = syncResults.filter((result) => result.status === "rejected");
+          if (failedSyncs.length) {
+            console.warn("Some leaderboard profile records could not be synced:", failedSyncs);
+            window.zanvoraShowToast?.("Profil tersimpan. Sebagian data leaderboard akan diperbarui saat skor berikutnya dikirim.");
+          } else {
+            window.zanvoraShowToast?.("Profil & badge berhasil disimpan dan disinkronkan!");
           }
-          window.zanvoraShowToast?.("Profil & badge tersimpan & tersinkron!");
         } catch (err) {
           console.warn("Save profile error:", err);
           window.zanvoraShowToast?.(`Tersimpan lokal. Perbarui database.rules.json untuk sinkron server [${err?.code || "permission_denied"}].`);
