@@ -925,6 +925,28 @@ function confirmResetGameData(){
     }
   }catch(e){}
   persistCurrentState();
+  if(db&&uid){
+    var resetPayload={
+      name:getActiveNick(),
+      score:computePortalScore(),
+      unlocked:1,
+      totalCoins:0,
+      updatedAt:Date.now()
+    };
+    db.ref('leaderboards/rolling-ball-ultimate/'+uid).update(resetPayload).catch(function(){});
+  }
+  try{
+    if(window.parent&&window.parent!==window){
+      window.parent.postMessage({
+        source:'ZANVORA_GAME',
+        gameId:'rolling-ball-ultimate',
+        type:'submit_score',
+        score:computePortalScore(),
+        playerName:getActiveNick(),
+        reset:true
+      },'https://fauzanhw.github.io');
+    }
+  }catch(e){}
   if(apSkFn)apSkFn();
   if(renS)renS();
   closeResetConfirm();
