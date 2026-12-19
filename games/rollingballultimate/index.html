@@ -926,12 +926,14 @@ function confirmResetGameData(){
   }catch(e){}
   persistCurrentState();
   if(db&&uid){
+    var nowTs=Date.now();
     var resetPayload={
       name:getActiveNick(),
       score:computePortalScore(),
       unlocked:1,
       totalCoins:0,
-      updatedAt:Date.now()
+      resetAt:nowTs,
+      updatedAt:nowTs
     };
     db.ref('leaderboards/rolling-ball-ultimate/'+uid).update(resetPayload).catch(function(){});
   }
