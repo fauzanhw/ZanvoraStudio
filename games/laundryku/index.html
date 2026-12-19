@@ -344,6 +344,7 @@ function loadSlot(m){
 
 // === ZANVORA PORTAL LEADERBOARD & DATABASE SYNC BRIDGE (HANYA MODE KARIR) ===
 let _zvLastSentScore = 0;
+let _zvLastSentAt = 0;
 function calcLaundryCareerScore(){
   const rev = Math.max(0, Number(S.total) || 0);
   const srv = Math.max(0, Number(S.served) || 0);
@@ -352,18 +353,22 @@ function calcLaundryCareerScore(){
   const raw = Math.round(baseRev * 0.1 + srv * 25);
   return Number.isFinite(raw) ? Math.max(0, raw) : 0;
 }
+function _zvGetPortalTargets(){
+  const list = [];
+  [window.parent, window.opener].forEach((w) => {
+    if (w && w !== window && !list.includes(w)) list.push(w);
+  });
+  return list;
+}
 function _zvPostToPortal(msg){
-  const targets = [window.parent, window.opener].filter((w) => w && w !== window);
+  const targets = _zvGetPortalTargets();
+  if (!targets.length) return false;
   let sent = false;
+  const origins = Array.from(new Set([...ZV_ALLOWED_ORIGINS, window.location.origin].filter(o => o && o !== "null")));
   targets.forEach((target) => {
     let posted = false;
-    ZV_ALLOWED_ORIGINS.forEach((origin) => {
-      if (!origin || origin === "null") return;
-      try {
-        target.postMessage(msg, origin);
-        posted = true;
-        sent = true;
-      } catch (e) {}
+    origins.forEach((origin) => {
+      try { target.postMessage(msg, origin); posted = true; sent = true; } catch (e) {}
     });
     if (!posted) {
       try { target.postMessage(msg, "*"); sent = true; } catch (e) {}
@@ -371,33 +376,41 @@ function _zvPostToPortal(msg){
   });
   return sent;
 }
+function _zvRequestPortalAuth(){
+  _zvPostToPortal({
+    source: "ZANVORA_GAME",
+    type: "game_ready",
+    game: "LaundryKu",
+    gameId: "laundryku",
+    uid: _zvActiveUid || null
+  });
+}
 function _zvClearPendingForLaundry(){
   try{
-    const pk=pendingKey();
-    const list=JSON.parse(localStorage.getItem(pk)||"[]");
-    const filtered=list.filter(item=>item && item.gameId!=="laundryku");
+    const pk = pendingKey();
+    const list = JSON.parse(localStorage.getItem(pk) || "[]");
+    const filtered = list.filter(item => item && item.gameId !== "laundryku");
     localStorage.setItem(pk, JSON.stringify(filtered));
   }catch(e){}
 }
 function _zvFlushPendingScores(){
-  if(!_zvActiveUid) return;
   try{
-    const pk=pendingKey();
-    const list=JSON.parse(localStorage.getItem(pk)||"[]");
-    if(!Array.isArray(list)||!list.length) return;
-    const remain=[];
-    list.forEach(item=>{
-      if(!item || item.gameId!=="laundryku"){ remain.push(item); return; }
-      if(item.uid && item.uid!==_zvActiveUid){ remain.push(item); return; }
-      const sent=_zvPostToPortal({
-        source:"ZANVORA_GAME",
-        type:"submit_score",
-        gameId:"laundryku",
-        uid:_zvActiveUid,
-        score:Math.round(Number(item.score)||0),
-        payload:item.payload||{mode:"career",flushed:true}
+    const pk = pendingKey();
+    const list = JSON.parse(localStorage.getItem(pk) || "[]");
+    if (!Array.isArray(list) || !list.length) return;
+    const remain = [];
+    list.forEach(item => {
+      if (!item || item.gameId !== "laundryku") { remain.push(item); return; }
+      if (_zvActiveUid && item.uid && item.uid !== _zvActiveUid) { remain.push(item); return; }
+      const sent = _zvPostToPortal({
+        source: "ZANVORA_GAME",
+        type: "submit_score",
+        gameId: "laundryku",
+        uid: _zvActiveUid || item.uid || null,
+        score: Math.round(Number(item.score) || 0),
+        payload: Object.assign({}, item.payload || {}, { mode: "career", flushed: true })
       });
-      if(!sent) remain.push(item);
+      if (!sent) remain.push(item);
     });
     localStorage.setItem(pk, JSON.stringify(remain.slice(-20)));
   }catch(e){}
@@ -406,8 +419,9 @@ function zanvoraPushCareerScore(gameId, score, extraPayload = {}, force = false)
   if (S.gameMode !== "career") return false;
   const numericScore = Math.round(Number(score) || 0);
   if (numericScore <= 0) return false;
-  if (!force && numericScore <= _zvLastSentScore) return false;
+  if (!force && numericScore <= _zvLastSentScore && (Date.now() - _zvLastSentAt) < 15000) return false;
   _zvLastSentScore = Math.max(_zvLastSentScore, numericScore);
+  _zvLastSentAt = Date.now();
 
   const msg = {
     source: "ZANVORA_GAME",
@@ -431,6 +445,7 @@ function zanvoraPushCareerScore(gameId, score, extraPayload = {}, force = false)
 }
 function zanvoraPushResetToPortal(mode){
   _zvLastSentScore = 0;
+  _zvLastSentAt = 0;
   _zvClearPendingForLaundry();
   return _zvPostToPortal({
     source: "ZANVORA_GAME",
@@ -443,36 +458,48 @@ function zanvoraPushResetToPortal(mode){
   });
 }
 function _zvApplyAuthAccount(newUid){
-  const clean=(newUid||"").trim();
-  if(clean===_zvActiveUid) return;
-  _zvActiveUid=clean;
+  const clean = (newUid || "").trim();
+  if (clean === _zvActiveUid) {
+    if (clean) _zvFlushPendingScores();
+    return;
+  }
+  _zvActiveUid = clean;
   try{
-    if(clean) localStorage.setItem("zv_active_uid", clean);
+    if (clean) localStorage.setItem("zv_active_uid", clean);
     else localStorage.removeItem("zv_active_uid");
   }catch(e){}
-  _zvLastSentScore=0;
-  try{ BEST=JSON.parse(localStorage.getItem(bestKey())||"[]"); }catch(e){ BEST=[]; }
-  const mode=S.gameMode||"career";
-  const loaded=loadSlot(mode);
-  const o=S;
-  S=loaded?loaded:fresh();
-  S.snd=o.snd;S.mus=o.mus;S.dk=o.dk;S.pz=o.pz;S.fs=o.fs;
-  window._forceStartMenu=!loaded;
-  if(window.sync3DLayout)window.sync3DLayout();
-  if(window.refreshDecor3D)window.refreshDecor3D();
-  if(window.applyTheme3D)window.applyTheme3D(S.theme||"");
-  if(typeof render==="function")render();
-  if(clean) _zvFlushPendingScores();
-}
-window.addEventListener("message",(ev)=>{
-  const d=ev&&ev.data;
-  if(!d||typeof d!=="object")return;
-  if(d.type==="auth_state"||d.type==="zv_auth"||d.type==="portal_auth"||d.type==="set_user"){
-    _zvApplyAuthAccount(d.uid||(d.user&&d.user.uid)||"");
-  }else if(d.type==="logout"){
-    _zvApplyAuthAccount("");
-  }else if(d.type==="sync_ack"||d.type==="portal_ready"){
+  _zvLastSentScore = 0;
+  _zvLastSentAt = 0;
+  try{ BEST = JSON.parse(localStorage.getItem(bestKey()) || "[]"); }catch(e){ BEST = []; }
+  const mode = S.gameMode || "career";
+  const loaded = loadSlot(mode);
+  const o = S;
+  S = loaded ? loaded : fresh();
+  S.snd = o.snd; S.mus = o.mus; S.dk = o.dk; S.pz = o.pz; S.fs = o.fs;
+  window._forceStartMenu = !loaded;
+  if (window.sync3DLayout) window.sync3DLayout();
+  if (window.refreshDecor3D) window.refreshDecor3D();
+  if (window.applyTheme3D) window.applyTheme3D(S.theme || "");
+  if (typeof render === "function") render();
+  if (clean) {
     _zvFlushPendingScores();
+    if (S.gameMode === "career" && S.name) syncCareerScoreToPortal(true);
+  }
+}
+window.addEventListener("message", (ev) => {
+  const d = ev && ev.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "auth_state" || d.type === "zv_auth" || d.type === "portal_auth" || d.type === "set_user") {
+    _zvApplyAuthAccount(d.uid || (d.user && d.user.uid) || "");
+  } else if (d.type === "logout") {
+    _zvApplyAuthAccount("");
+  } else if (d.type === "sync_ack" || d.type === "portal_ready") {
+    _zvFlushPendingScores();
+    if (S.gameMode === "career" && S.name) syncCareerScoreToPortal(true);
+  } else if (d.type === "reset_game_data" || d.type === "leaderboard_reset") {
+    _zvLastSentScore = 0;
+    _zvLastSentAt = 0;
+    _zvClearPendingForLaundry();
   }
 });
 function syncCareerScoreToPortal(force = false){
@@ -488,6 +515,7 @@ function syncCareerScoreToPortal(force = false){
     }, force);
   }
 }
+window.addEventListener("load", () => { setTimeout(_zvRequestPortalAuth, 250); });
 
 function migrateState(st){
   st.loan = Math.max(0, Number(st.loan) || 0);
@@ -1205,6 +1233,7 @@ function progressContractOrder(o){
     }
   }
   if(window.sync3DLayout) window.sync3DLayout();
+  if (S.gameMode === "career") { saveBest(); syncCareerScoreToPortal(false); }
   return true;
 }
 
@@ -1320,6 +1349,7 @@ function deliver(o,x){
  logAct("Serah "+o.name+" · Omzet "+rp(g)+" (Est. Laba "+rp(profit)+")");
  toast("+"+rp(g)+" · Laba ~"+rp(profit)+(bonus>0?" (✨ Setrika Sempurna!)":tip?" (bonus tip!)":""));
  if(window.sync3DLayout)window.sync3DLayout();
+ if (S.gameMode === "career") { saveBest(); syncCareerScoreToPortal(false); }
 }
 function finish(k,m){
  const o=S.orders.find(x=>x.id===m.o);m.o=null;m.t=0;if(!o)return;
