@@ -44,6 +44,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #game{position:fixed;inset:0;z-index:1;pointer-events:none}
 .panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,7,15,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:50}
 #pBuyConfirm{z-index:70}
+#pFirstNick{z-index:65}
+#pResetConfirm{z-index:75}
 .card{background:linear-gradient(165deg,rgba(19,27,46,.95),rgba(10,15,28,.96));border:1px solid rgba(148,163,184,.24);box-shadow:0 24px 60px rgba(0,0,0,.65);border-radius:20px;padding:18px;width:min(440px,94vw);text-align:center;max-height:92vh;overflow-y:auto}
 h1{margin:0 0 6px;font-size:23px;letter-spacing:.2px}
 p{margin:0 0 10px;color:#cbd5e1;font-size:13px}
@@ -157,6 +159,16 @@ body.is-playing .zanvora-back-btn{
   <button class="btn bOut" onclick="goHome()">KELUAR KE MENU</button>
 </div></div>
 
+<!-- Modal Wajib Isi Nama Pemain Sebelum Main -->
+<div id="pFirstNick" class="panel hidden"><div class="card">
+  <div style="font-size:38px">👤</div>
+  <h1>Masukkan Nama Pemain</h1>
+  <p>Tulis nama pemain / panggilan yang diinginkan sebelum mulai bermain agar tersinkron ke Leaderboard Global.</p>
+  <input id="firstNickInp" class="inp" maxlength="16" placeholder="Nama panggilan (maks 16 huruf)" autocomplete="off">
+  <button class="btn b1" onclick="submitFirstNick()">SIMPAN & MULAI MAIN</button>
+  <button class="btn b2" onclick="closeFirstNick()">BATAL</button>
+</div></div>
+
 <div id="menu" class="panel"><div class="card">
   <div style="font-size:38px">🎱</div><h1>Rolling Ball Ultimate</h1><p>1000 Level Realistis! Kumpulkan koin, beli skin, & kejar Leaderboard!</p>
   <button class="btn b1" onclick="playNow()">LANJUT LEVEL <span id="cLv">1</span></button>
@@ -188,6 +200,21 @@ body.is-playing .zanvora-back-btn{
   <button class="btn b2" onclick="goHome()">KEMBALI</button>
 </div></div>
 
+<!-- Modal Konfirmasi Reset Data Game -->
+<div id="pResetConfirm" class="panel hidden"><div class="card">
+  <div style="font-size:38px">⚠️</div>
+  <h1>Reset Data Game?</h1>
+  <p>Tindakan ini akan mengembalikan <b>Level ke 1</b>, <b>Koin ke 0</b>, <b>Skin ke Emas Klasik</b>, dan <b>Hadiah Harian</b> khusus untuk akun/perangkat ini.</p>
+  <div class="cfmBox" style="border-color:rgba(244,63,94,.45)">
+    <div class="cfmRow"><span>Akun / Pemain</span><b id="rstNick">-</b></div>
+    <div class="cfmRow"><span>Progres Saat Ini</span><b id="rstCur" style="color:#facc15">Lv.1 • 0 Koin</b></div>
+    <div class="cfmRow"><span>Hasil Reset</span><b style="color:#fda4af">Lv.1 • 0 Koin</b></div>
+  </div>
+  <p style="font-size:11px;color:#94a3b8;margin-bottom:10px">Progres akun lain di browser ini tidak akan terpengaruh. Data tidak bisa dikembalikan setelah direset.</p>
+  <button class="btn bOut" id="bConfirmReset" onclick="confirmResetGameData()">YA, RESET DATA</button>
+  <button class="btn b2" onclick="closeResetConfirm()">BATAL</button>
+</div></div>
+
 <!-- Modal Konfirmasi Pembelian Skin -->
 <div id="pBuyConfirm" class="panel hidden"><div class="card">
   <div id="cfmDot" class="skDot" style="width:42px;height:42px"></div>
@@ -213,7 +240,9 @@ body.is-playing .zanvora-back-btn{
   <h1>Nama Pemain</h1>
   <p id="uidInf" style="font-size:12px;color:#6ee7b7">Progres otomatis tersimpan di perangkat ini.</p>
   <input id="nickInp" class="inp" maxlength="16" placeholder="Nama panggilan (maks 16 huruf)">
-  <button class="btn b1" onclick="saveNick()">SIMPAN NAMA</button><button class="btn b2" onclick="goHome()">KEMBALI</button>
+  <button class="btn b1" onclick="saveNick()">SIMPAN NAMA</button>
+  <button class="btn bOut" style="margin-top:10px" onclick="openResetConfirm()">RESET DATA GAME</button>
+  <button class="btn b2" onclick="goHome()">KEMBALI</button>
 </div></div>
 
 <div id="pHow" class="panel hidden"><div class="card">
@@ -358,6 +387,7 @@ function formatFbError(err){
 
 var db=null,usr=null,portalAuthUser=null,apSkFn=null,anonSigningIn=false;
 var rtdbListeners=[],authGen=0,lastBoundUid='';
+var pendingStartLv=null;
 
 function getActiveUid(){
   if(portalAuthUser&&portalAuthUser.uid)return String(portalAuthUser.uid);
@@ -369,6 +399,19 @@ function getScopeKey(uid){
   var clean=String(uid||'').trim();
   if(!clean)return 'guest';
   return 'u_'+clean;
+}
+
+function sanitizeNick(raw){
+  return String(raw||'').replace(/[<>]/g,'').trim().slice(0,16);
+}
+
+function getActiveNick(){
+  var ownNick=sanitizeNick(ST.nick);
+  if(ownNick)return ownNick;
+  var authName=sanitizeNick((portalAuthUser&&portalAuthUser.displayName)||(usr&&usr.displayName)||'');
+  if(authName)return authName;
+  var activeId=getActiveLeaderboardId();
+  return activeId?('Pemain-'+String(activeId).slice(0,5)):'Pemain';
 }
 
 function bindLbListener(gen){
@@ -422,9 +465,25 @@ function flushPendingScoreForUid(uid){
   }catch(e){}
 }
 
+function syncNickFromRemote(uid){
+  if(!uid||!db)return;
+  var expectedUid=String(uid);
+  var genNow=authGen;
+  db.ref('leaderboards/rolling-ball-ultimate/'+expectedUid+'/name').once('value').then(function(snap){
+    if(genNow!==authGen||getActiveUid()!==expectedUid)return;
+    var remoteName=sanitizeNick(snap.val());
+    if(remoteName&&remoteName.indexOf('Pemain-')!==0&&!sanitizeNick(ST.nick)){
+      ST.nick=remoteName;
+      persistCurrentState();
+      updUI();
+    }
+  }).catch(function(){});
+}
+
 function loadStateForUid(uid){
-  var prefix='rbu_'+getScopeKey(uid)+'_';
-  var hasScoped=(gS(prefix+'unlocked','')!=='');
+  var cleanUid=String(uid||'').trim();
+  var prefix='rbu_'+getScopeKey(cleanUid)+'_';
+  var hasScoped=(gS(prefix+'unlocked','')!==''||gS(prefix+'nick','')!=='');
   if(hasScoped){
     var skinSet={'classic':1};
     try{
@@ -434,32 +493,39 @@ function loadStateForUid(uid){
     var ownList=Object.keys(skinSet);
     var eq=gS(prefix+'equipped','classic')||'classic';
     if(ownList.indexOf(eq)<0)eq='classic';
+    var scopedNick=sanitizeNick(gS(prefix+'nick',''));
     return{
       unl:Math.min(1000,Math.max(1,+gS(prefix+'unlocked',1)||1)),
       co:Math.max(0,+gS(prefix+'coins',0)||0),
       own:ownList,
       eq:eq,
-      nick:String(gS(prefix+'nick','')||'').replace(/[<>]/g,'').slice(0,16),
+      nick:scopedNick,
       str:Math.max(0,+gS(prefix+'streak',0)||0),
       lst:Math.max(0,+gS(prefix+'last_claim',0)||0)
     };
   }
   // If this is the very first account on this device and legacy data hasn't been claimed yet, migrate it safely.
   var claimedOwner=gS('rbu_legacy_owner','');
-  if(!claimedOwner && (!uid || claimedOwner==='')){
+  if(!claimedOwner){
     var leg=loadLegacyProgress();
-    if(uid && (leg.unl>1 || leg.co>0 || (leg.own && leg.own.length>1))){
-      sS('rbu_legacy_owner',uid);
+    if(cleanUid && (leg.unl>1 || leg.co>0 || (leg.own && leg.own.length>1) || leg.nick)){
+      sS('rbu_legacy_owner',cleanUid);
     }
     return leg;
   }
-  // Otherwise, this is a NEW account in the same browser -> start clean so leaderboard scores DO NOT overlap!
+  // Otherwise, this is a DIFFERENT Google account in the same browser -> isolate progress AND nickname cleanly!
+  var fallbackGoogleName='';
+  if(portalAuthUser&&portalAuthUser.uid===cleanUid&&portalAuthUser.displayName){
+    fallbackGoogleName=sanitizeNick(portalAuthUser.displayName);
+  }else if(usr&&usr.uid===cleanUid&&usr.displayName){
+    fallbackGoogleName=sanitizeNick(usr.displayName);
+  }
   return{
     unl:1,
     co:0,
     own:['classic'],
     eq:'classic',
-    nick:(portalAuthUser&&portalAuthUser.displayName)?String(portalAuthUser.displayName).replace(/[<>]/g,'').slice(0,16):'',
+    nick:fallbackGoogleName,
     str:0,
     lst:0
   };
@@ -471,9 +537,11 @@ function applyAccountState(uid){
   ST.co=next.co;
   ST.own=next.own;
   ST.eq=next.eq;
-  ST.nick=next.nick;
+  ST.nick=sanitizeNick(next.nick);
   ST.str=next.str;
   ST.lst=next.lst;
+  if($('nickInp'))$('nickInp').value=ST.nick;
+  if($('firstNickInp'))$('firstNickInp').value=ST.nick;
   if(apSkFn)apSkFn();
   persistCurrentState();
   updUI();
@@ -492,28 +560,35 @@ window.addEventListener('message',function(ev){
     applyAccountState('');
   }else if(d.type==='zanvora_auth_changed'&&d.payload&&d.payload.uid){
     var incomingUid=String(d.payload.uid);
+    var incomingName=sanitizeNick(d.payload.displayName||'');
     portalAuthUser=d.payload;
     if(incomingUid!==lastBoundUid){
       detachRtdbListeners();
       lastBoundUid=incomingUid;
       applyAccountState(incomingUid);
-      if(d.payload.displayName&&!ST.nick){
-        ST.nick=String(d.payload.displayName).replace(/[<>]/g,'').slice(0,16);
+      if(incomingName&&!sanitizeNick(ST.nick)){
+        ST.nick=incomingName;
         persistCurrentState();
       }
       if(db){
         bindLbListener(authGen);
+        syncNickFromRemote(incomingUid);
         flushPendingScoreForUid(incomingUid);
       }
+      updUI();
     }else{
+      if(incomingName&&!sanitizeNick(ST.nick)){
+        ST.nick=incomingName;
+        persistCurrentState();
+      }
       updUI();
     }
   }
 });
 
 function getPlayerId(){
-  if(portalAuthUser&&portalAuthUser.uid)return portalAuthUser.uid;
-  if(usr&&usr.uid)return usr.uid;
+  if(portalAuthUser&&portalAuthUser.uid)return String(portalAuthUser.uid);
+  if(usr&&usr.uid)return String(usr.uid);
   var pid=gS('rbu_player_id',gS('rbu_guest_id',''));
   if(!pid){
     pid='player_'+Math.random().toString(36).slice(2,10);
@@ -582,7 +657,7 @@ function loadLegacyProgress(){
     co:Math.max(0,bestCo),
     own:ownList,
     eq:bestEq,
-    nick:String(bestNick||'').replace(/[<>]/g,'').slice(0,16),
+    nick:sanitizeNick(bestNick),
     str:Math.max(0,bestStr),
     lst:Math.max(0,bestLst)
   };
@@ -595,17 +670,17 @@ function persistCurrentState(){
   sS(prefix+'coins',ST.co);
   sS(prefix+'skins',JSON.stringify(ST.own||['classic']));
   sS(prefix+'equipped',ST.eq||'classic');
-  sS(prefix+'nick',ST.nick||'');
+  sS(prefix+'nick',sanitizeNick(ST.nick));
   sS(prefix+'streak',ST.str||0);
   sS(prefix+'last_claim',ST.lst||0);
 
-  // Keep global keys updated only for guest/unclaimed legacy compatibility
+  // Keep global keys updated only for guest/unclaimed legacy owner so other accounts never inherit a previous account's nickname or score.
   if(!uid || gS('rbu_legacy_owner','')===uid){
     sS('rbu_unlocked',ST.unl);
     sS('rbu_coins',ST.co);
     sS('rbu_owned_skins',JSON.stringify(ST.own||['classic']));
     sS('rbu_equipped_skin',ST.eq||'classic');
-    sS('rbu_nickname',ST.nick||'');
+    sS('rbu_nickname',sanitizeNick(ST.nick));
     sS('rbu_streak',ST.str||0);
     sS('rbu_last_claim',ST.lst||0);
   }
@@ -619,7 +694,7 @@ var ST={
   co:legacy.co,
   own:legacy.own,
   eq:legacy.eq,
-  nick:legacy.nick,
+  nick:sanitizeNick(legacy.nick),
   str:legacy.str,
   lst:legacy.lst,
   snd:true,
@@ -717,6 +792,45 @@ function confirmPurchaseSkin(){
   if(renS)renS();
 }
 
+function promptFirstNick(targetLv){
+  pendingStartLv=Math.min(Math.max(1,Number(targetLv)||1),1000);
+  if($('firstNickInp')){
+    $('firstNickInp').value=sanitizeNick(ST.nick||(portalAuthUser&&portalAuthUser.displayName)||(usr&&usr.displayName)||'');
+  }
+  show('pFirstNick',true);
+  setTimeout(function(){if($('firstNickInp'))$('firstNickInp').focus()},80);
+}
+function closeFirstNick(){
+  pendingStartLv=null;
+  show('pFirstNick',false);
+}
+function submitFirstNick(){
+  var inp=$('firstNickInp');
+  var v=inp?sanitizeNick(inp.value):'';
+  if(!v){
+    toast('Tulis nama pemain terlebih dahulu!');
+    if(inp)inp.focus();
+    return;
+  }
+  ST.nick=v;
+  sS('rbu_has_played','1');
+  persistCurrentState();
+  syncFb();
+  updUI();
+  show('pFirstNick',false);
+  var lv=pendingStartLv||Math.min(ST.unl,1000);
+  pendingStartLv=null;
+  if(ST.rdy)startG(lv);else{ST.pend=lv;toast('Menunggu Render Realistis selesai dimuat...')}
+}
+
+function requireNickBeforePlay(lv){
+  if(!sanitizeNick(ST.nick)){
+    promptFirstNick(lv);
+    return false;
+  }
+  return true;
+}
+
 var SPECIAL_ARENAS=[
   {key:'ICE',label:'SALJU & ES',bg:0x0b1d2e,fog:0x112b42,plat:0x2563eb,accent:0xe0f2fe,secondary:0x1e3a5f,farCol:0x172d47,light:0xf0f9ff,fxCol:0xe2e8f0,texBg:'#1b3650',texLine:'rgba(224,242,254,0.22)'},
   {key:'DESERT',label:'GURUN PASIR',bg:0x2c1608,fog:0x3d1e0b,plat:0xb45309,accent:0xfef3c7,secondary:0x6b3817,farCol:0x7c411b,light:0xfffbeb,fxCol:0xfde68a,texBg:'#6e3812',texLine:'rgba(254,243,199,0.2)'},
@@ -751,7 +865,7 @@ function updUI(){
   $('pInf').textContent='Progress: Level '+Math.min(ST.unl,1000)+' / 1000 - '+ST.co+' Koin';
   $('uLvInf').textContent='Terbuka sampai Level '+ST.unl;
   $('sWal').textContent='Dompet: '+ST.co+' Koin';
-  $('uInf').textContent='Pemain: '+(ST.nick||(portalAuthUser&&portalAuthUser.displayName)||'Pemain');
+  $('uInf').textContent='Pemain: '+getActiveNick();
   syncSoundButtons();syncSensitivityUI();
   var b=$('bDaily');if(canD()){b.textContent='KLAIM HADIAH HARIAN (+'+DRW[ST.str%7]+' Koin)';b.className='btn b6'}else{b.textContent='HADIAH HARIAN (SUDAH KLAIM)';b.className='btn b2'}
 }
@@ -763,10 +877,71 @@ function openP(id){
   if(id==='pLv')renG();
   if(id==='pShop')renS();
   if(id==='pLb')loadLb();
-  if(id==='pAcc')$('nickInp').value=ST.nick;
+  if(id==='pAcc')$('nickInp').value=sanitizeNick(ST.nick);
+}
+function openResetConfirm(){
+  if($('rstNick'))$('rstNick').textContent=getActiveNick();
+  if($('rstCur'))$('rstCur').textContent='Lv.'+ST.unl+' • '+ST.co+' Koin';
+  show('pResetConfirm',true);
+}
+function closeResetConfirm(){
+  show('pResetConfirm',false);
+}
+function confirmResetGameData(){
+  var uid=getActiveUid();
+  var prefix='rbu_'+getScopeKey(uid)+'_';
+  var keptNick=sanitizeNick(ST.nick);
+  ST.unl=1;
+  ST.co=0;
+  ST.own=['classic'];
+  ST.eq='classic';
+  ST.str=0;
+  ST.lst=0;
+  ST.lastWon=1;
+  ST.nick=keptNick;
+  try{
+    localStorage.removeItem(prefix+'unlocked');
+    localStorage.removeItem(prefix+'coins');
+    localStorage.removeItem(prefix+'skins');
+    localStorage.removeItem(prefix+'equipped');
+    localStorage.removeItem(prefix+'streak');
+    localStorage.removeItem(prefix+'last_claim');
+    if(!uid || gS('rbu_legacy_owner','')===uid){
+      localStorage.removeItem('rbu_unlocked');
+      localStorage.removeItem('rbu_coins');
+      localStorage.removeItem('rbu_owned_skins');
+      localStorage.removeItem('rbu_equipped_skin');
+      localStorage.removeItem('rbu_streak');
+      localStorage.removeItem('rbu_last_claim');
+    }
+    var pendingRaw=localStorage.getItem('zanvora_pending_scores_v1');
+    if(pendingRaw){
+      var all=JSON.parse(pendingRaw)||{};
+      var scope=uid||'guest';
+      if(all[scope]&&typeof all[scope]==='object'){
+        delete all[scope]['rolling-ball-ultimate'];
+        localStorage.setItem('zanvora_pending_scores_v1',JSON.stringify(all));
+      }
+    }
+  }catch(e){}
+  persistCurrentState();
+  if(apSkFn)apSkFn();
+  if(renS)renS();
+  closeResetConfirm();
+  playing=false;
+  paused=false;
+  document.body.classList.remove('is-playing');
+  ['pDaily','pLv','pShop','pLb','pAcc','pHow','pWin','pPause','pBuyConfirm'].forEach(function(x){show(x,false)});
+  $('hud').style.display='none';
+  $('joy').style.display='none';
+  $('btnJmp').style.display='none';
+  show('menu',true);
+  updUI();
+  tone(280,'triangle',.2);
+  toast('Data game berhasil direset ke awal!');
 }
 function goHome(){
-  closeBuyConfirm();playing=false;paused=false;
+  closeBuyConfirm();closeFirstNick();closeResetConfirm();playing=false;paused=false;
   document.body.classList.remove('is-playing');
   ['pDaily','pLv','pShop','pLb','pAcc','pHow','pWin','pPause'].forEach(function(x){show(x,false)});
   $('hud').style.display='none';$('joy').style.display='none';$('btnJmp').style.display='none';
@@ -774,8 +949,10 @@ function goHome(){
   updUI();
 }
 function playNow(){
-  sS('rbu_has_played','1');initA();
+  initA();
   var lv=Math.min(ST.unl,1000);
+  if(!requireNickBeforePlay(lv))return;
+  sS('rbu_has_played','1');
   if(ST.rdy)startG(lv);else{ST.pend=lv;toast('Menunggu Render Realistis selesai dimuat...')}
 }
 
@@ -841,10 +1018,10 @@ function getDif(n){
 }
 function renG(){
   var g=$('lvGrid');g.innerHTML='';var s=(pg-1)*50+1,e=pg*50;$('pgInf').textContent='Halaman '+pg+' / 20';$('tLbl').textContent=getDif(s).t+' ('+s+'-'+e+')';
-  for(var i=s;i<=e;i++){var b=document.createElement('button'),lk=i>ST.unl;b.className='btn '+(lk?'b4':i===ST.unl?'b1':'b3');b.textContent=lk?'X '+i:i;(function(lv,l){b.onclick=function(){if(l)toast('Selesaikan Level '+(lv-1)+' dulu!');else if(ST.rdy)startG(lv)}})(i,lk);g.appendChild(b)}
+  for(var i=s;i<=e;i++){var b=document.createElement('button'),lk=i>ST.unl;b.className='btn '+(lk?'b4':i===ST.unl?'b1':'b3');b.textContent=lk?'X '+i:i;(function(lv,l){b.onclick=function(){if(l)toast('Selesaikan Level '+(lv-1)+' dulu!');else if(!requireNickBeforePlay(lv))return;else if(ST.rdy)startG(lv)}})(i,lk);g.appendChild(b)}
 }
 function chPg(d){if(pg+d>=1&&pg+d<=20){pg+=d;renG()}}
-function goLv(v){v=+v;if(v>=1&&v<=1000){pg=Math.ceil(v/50);renG();if(v<=ST.unl&&ST.rdy)startG(v)}}
+function goLv(v){v=+v;if(v>=1&&v<=1000){pg=Math.ceil(v/50);renG();if(v<=ST.unl&&requireNickBeforePlay(v)&&ST.rdy)startG(v)}}
 
 (function(){
   var j=$('joy'),k=$('knob'),jb=$('btnJmp'),joyId=null;
@@ -887,7 +1064,7 @@ function parseScoreEntry(d){
   var co=typeof d.totalCoins==='number'&&isFinite(d.totalCoins)?Math.max(0,Math.floor(d.totalCoins)):(sc>0?sc%1000:0);
   if(sc===0&&(unl>1||co>0))sc=(unl*1000)+co;
   return{
-    name:String(d.name||'Pemain').replace(/[<>]/g,'').slice(0,16)||'Pemain',
+    name:sanitizeNick(d.name||'Pemain')||'Pemain',
     score:sc,
     unlocked:unl,
     totalCoins:co,
@@ -899,9 +1076,8 @@ function executeSync(id,onDone){
   var safeUnl=Math.max(1,Math.min(1000,Math.floor(Number(ST.unl)||1)));
   var safeCo=Math.max(0,Math.min(999999,Math.floor(Number(ST.co)||0)));
   var safeScore=computePortalScore();
-  var fallbackName='Pemain-'+String(id).slice(0,5);
   var authUser=(window.firebase&&firebase.auth)?firebase.auth().currentUser:usr;
-  var safeName=(ST.nick||(portalAuthUser&&portalAuthUser.displayName)||(authUser&&authUser.displayName)||fallbackName).replace(/[<>]/g,'').slice(0,16)||fallbackName;
+  var safeName=getActiveNick();
   var photo=(authUser&&typeof authUser.photoURL==='string'&&authUser.photoURL.length<=500)?authUser.photoURL:'';
   var ref=db.ref('leaderboards/rolling-ball-ultimate/'+id);
 
@@ -936,7 +1112,8 @@ function syncFb(onDone){
         source:'ZANVORA_GAME',
         gameId:'rolling-ball-ultimate',
         type:'submit_score',
-        score:sc
+        score:sc,
+        playerName:getActiveNick()
       },'https://fauzanhw.github.io');
     }
   }catch(e){}
@@ -953,7 +1130,7 @@ function syncFb(onDone){
 function saveNick(){
   var inp=$('nickInp');
   if(!inp)return;
-  var v=inp.value.trim().replace(/[<>]/g,'').slice(0,16);
+  var v=sanitizeNick(inp.value);
   if(!v)return toast('Nama kosong!');
   ST.nick=v;
   persistCurrentState();
@@ -969,7 +1146,7 @@ function renderLbSnapshot(s){
   var l=$('lbList');
   var myId=getActiveLeaderboardId();
   var myScore=computePortalScore();
-  var myName=(ST.nick||('Pemain-'+String(myId).slice(0,5))).replace(/[<>]/g,'').slice(0,16)||'Pemain';
+  var myName=getActiveNick();
   var localEntry='<div class="lbRow me"><span><b>#1</b> '+myName+' (Kamu)</span><span>Lv.'+ST.unl+' • '+myScore.toLocaleString('id-ID')+' pts</span></div>';
   var a=[];
   s.forEach(function(c){
@@ -984,7 +1161,8 @@ function renderLbSnapshot(s){
   var top10=a.slice(0,10);
   l.innerHTML=top10.map(function(x,i){
     var me=x.uid===myId;
-    return'<div class="lbRow'+(me?' me':'')+'"><span><b>#'+(i+1)+'</b> '+x.name+(me?' (Kamu)':'')+'</span><span>Lv.'+x.unlocked+' • '+x.score.toLocaleString('id-ID')+' pts</span></div>';
+    var displayName=me?myName:x.name;
+    return'<div class="lbRow'+(me?' me':'')+'"><span><b>#'+(i+1)+'</b> '+displayName+(me?' (Kamu)':'')+'</span><span>Lv.'+x.unlocked+' • '+x.score.toLocaleString('id-ID')+' pts</span></div>';
   }).join('')||localEntry;
 }
 
@@ -992,7 +1170,7 @@ function loadLb(){
   var l=$('lbList');
   var myId=getActiveLeaderboardId();
   var myScore=computePortalScore();
-  var myName=(ST.nick||('Pemain-'+String(myId).slice(0,5))).replace(/[<>]/g,'').slice(0,16)||'Pemain';
+  var myName=getActiveNick();
   var localEntry='<div class="lbRow me"><span><b>#1</b> '+myName+' (Kamu)</span><span>Lv.'+ST.unl+' • '+myScore.toLocaleString('id-ID')+' pts</span></div>';
 
   if(!db){
@@ -1028,7 +1206,7 @@ addScr('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',funct
         });
         db=firebase.database();
         firebase.auth().onAuthStateChanged(function(u){
-          var nextUid=u&&u.uid?u.uid:'';
+          var nextUid=u&&u.uid?String(u.uid):'';
           if(nextUid!==lastBoundUid){
             detachRtdbListeners();
             lastBoundUid=nextUid;
@@ -1036,6 +1214,7 @@ addScr('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',funct
               usr=u;
               applyAccountState(nextUid);
               bindLbListener(authGen);
+              syncNickFromRemote(nextUid);
               flushPendingScoreForUid(nextUid);
             }else{
               usr=null;
@@ -1690,9 +1869,10 @@ function boot3D(){
     show('pPause',false);
   };
   startG=function(lv){
+    if(!requireNickBeforePlay(lv))return;
     initA();paused=false;cLv=lv;build(lv);playing=true;
     document.body.classList.add('is-playing');
-    ['menu','pLv','pHow','pWin','pDaily','pPause','pBuyConfirm'].forEach(function(x){show(x,false)});
+    ['menu','pLv','pHow','pWin','pDaily','pPause','pBuyConfirm','pFirstNick'].forEach(function(x){show(x,false)});
     $('hud').style.display='flex';$('joy').style.display='block';$('btnJmp').style.display='flex';
   };
   restartLv=function(){if(!ST.rdy)return;tone(330,'sine',.1);toast('Ulang Level '+cLv);startG(cLv)};
