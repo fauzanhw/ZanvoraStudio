@@ -20,7 +20,7 @@
       margin: 0; color: var(--text); background:
         radial-gradient(ellipse at 15% 0%, rgba(42,105,255,.19), transparent 34rem),
         radial-gradient(ellipse at 90% 28%, rgba(142,62,255,.14), transparent 32rem), var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
       min-height: 100vh;
     }
     a { color: inherit; text-decoration: none; }
@@ -43,12 +43,29 @@
     .btn-auth:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-auth.secondary { background: #ffffff0a; color: var(--text); border-color: var(--line); }
 
+    /* Verified Checkmark khas Zanvora */
     .z-verified {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 15px; height: 15px; flex: none; vertical-align: middle;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      flex: none;
+      vertical-align: middle;
       filter: drop-shadow(0 0 6px rgba(56, 200, 255, 0.58));
     }
 
+    
+    /* Emoji Font Lock — menjaga emoji game tetap tampil di semua browser */
+    .z-emoji {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif !important;
+      font-style: normal !important;
+      font-weight: 400 !important;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    /* Badges */
     .z-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 850; letter-spacing: .04em; border: 1px solid #4bbfff55; background: #0d2744; color: #9fe5ff; white-space: nowrap; vertical-align: middle; }
     .z-badge-mark { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 4px; font-size: 8.5px; font-weight: 1000; font-style: italic; color: #051120; background: linear-gradient(135deg,#71dcff,#9b5cff); }
     .z-badge.b-og { background: linear-gradient(135deg, rgba(56,200,255,.22), rgba(155,92,255,.26)); border-color: #67d4ff88; color: #e4f7ff; }
@@ -162,6 +179,7 @@
     .modal-foot { margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
     .modal-foot .btn { flex:1 1 auto; padding:11px 16px; font-size:13px; }
 
+    /* Profile Form */
     .profile-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
     .profile-field label { font-size:12px; font-weight:700; color:#d7e2f8; }
     .profile-field input { padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#081020; color:var(--text); font:inherit; font-size:13.5px; outline:none; }
@@ -183,8 +201,15 @@
       .btn, .game { transition: none; }
       .btn:hover, .game:hover { transform: none; }
     }
-    @media(max-width:960px) { .games { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-    @media(max-width:520px) { .game-tools { align-items:stretch; } .search-box { width:100%; } .ctrl-grid, .badge-grid { grid-template-columns:1fr; } }
+
+    @media(max-width:960px) {
+      .games { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:520px) {
+      .game-tools { align-items:stretch; }
+      .search-box { width:100%; }
+      .ctrl-grid, .badge-grid { grid-template-columns:1fr; }
+    }
     @media(max-width:700px) {
       .wrap { width:min(100% - 28px,1120px); }
       .nav { min-height:66px; }
@@ -335,7 +360,7 @@
       <div class="modal-head">
         <div class="modal-visual" aria-hidden="true"><canvas id="mCanvas"></canvas></div>
         <div>
-          <h3 id="mTitle">🎱 Rolling Ball Ultimate</h3>
+          <h3 id="mTitle"><span class="z-emoji">🎱</span> Rolling Ball Ultimate</h3>
           <div class="modal-sub" id="mSub">Oleh Zanvora Studio • 3D Arcade</div>
         </div>
       </div>
@@ -467,7 +492,7 @@
             "Toko skin menyediakan pilihan skin premium dan edisi terbatas.",
             "Login Google dikelola terpusat di portal Zanvora Studio."
           ],
-          playUrl: `${GAMES_DIR}/rollingballultimate/index.html`
+          playUrl: `${GAMES_DIR}/rollingballultimate/index.html?auth=portal&hideLogin=1`
         },
         "laundryku": {
           title: "LaundryKu",
@@ -580,7 +605,9 @@
           playLink.dataset.playNow = id;
           playLink.href = info.playUrl || "#";
           playLink.target = "_blank";
-          playLink.rel = id === "antkingdom" ? "opener" : "noopener noreferrer";
+          // Ant Kingdom perlu mempertahankan window.opener agar skor dapat dikirim
+          // kembali ke portal. Game lain tetap memakai perlindungan noopener.
+          playLink.rel = (id === "antkingdom" || id === "rolling-ball-ultimate") ? "opener" : "noopener noreferrer";
           playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
@@ -648,74 +675,385 @@
 
       function drawTrackScene(ctx, w, h, t) {
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-        sky.addColorStop(0, "#0b1a36"); sky.addColorStop(0.38, "#1b4378"); sky.addColorStop(0.75, "#4c89c2"); sky.addColorStop(1, "#a9d2f2");
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+        sky.addColorStop(0, "#0b1a36");
+        sky.addColorStop(0.38, "#1b4378");
+        sky.addColorStop(0.75, "#4c89c2");
+        sky.addColorStop(1, "#a9d2f2");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
 
         const sx = w * 0.76, sy = h * 0.2;
         const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, h * 0.45);
-        halo.addColorStop(0, "rgba(255,250,220,0.95)"); halo.addColorStop(0.18, "rgba(255,220,150,0.45)"); halo.addColorStop(0.5, "rgba(120,190,255,0.12)"); halo.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
+        halo.addColorStop(0, "rgba(255,250,220,0.95)");
+        halo.addColorStop(0.18, "rgba(255,220,150,0.45)");
+        halo.addColorStop(0.5, "rgba(120,190,255,0.12)");
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
 
         ctx.fillStyle = "rgba(255,255,255,0.16)";
         for (let i = 0; i < 4; i++) {
           const cx = ((i * w * 0.34 + t * (6 + i * 2)) % (w + 140)) - 70;
           const cy = h * (0.18 + (i % 2) * 0.08);
-          ctx.beginPath(); ctx.ellipse(cx, cy, 46, 13, 0, 0, Math.PI * 2); ctx.ellipse(cx + 22, cy - 5, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 46, 13, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 22, cy - 5, 30, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         ctx.fillStyle = "#1a3350";
         ctx.beginPath();
-        ctx.moveTo(0, h * 0.62); ctx.lineTo(w * 0.14, h * 0.42); ctx.lineTo(w * 0.29, h * 0.54); ctx.lineTo(w * 0.48, h * 0.37); ctx.lineTo(w * 0.68, h * 0.55); ctx.lineTo(w * 0.86, h * 0.4); ctx.lineTo(w, h * 0.52); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        ctx.moveTo(0, h * 0.62);
+        ctx.lineTo(w * 0.14, h * 0.42);
+        ctx.lineTo(w * 0.29, h * 0.54);
+        ctx.lineTo(w * 0.48, h * 0.37);
+        ctx.lineTo(w * 0.68, h * 0.55);
+        ctx.lineTo(w * 0.86, h * 0.4);
+        ctx.lineTo(w, h * 0.52);
+        ctx.lineTo(w, h); ctx.lineTo(0, h);
+        ctx.closePath(); ctx.fill();
+
+        const mist = ctx.createLinearGradient(0, h * 0.48, 0, h * 0.72);
+        mist.addColorStop(0, "rgba(180,218,248,0)");
+        mist.addColorStop(1, "rgba(180,218,248,0.28)");
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, h * 0.48, w, h * 0.24);
 
         const sway = Math.sin(t * 0.65) * w * 0.018;
         const txL = w * 0.39 + sway, txR = w * 0.61 + sway, ty = h * 0.47;
         const bxL = w * 0.05, bxR = w * 0.95;
 
+        ctx.fillStyle = "rgba(4,9,18,0.45)";
+        ctx.beginPath();
+        ctx.moveTo(txL - 4, ty + 8); ctx.lineTo(txR + 4, ty + 8);
+        ctx.lineTo(bxR + 12, h); ctx.lineTo(bxL - 12, h);
+        ctx.closePath(); ctx.fill();
+
         const deckGrad = ctx.createLinearGradient(0, ty, 0, h);
-        deckGrad.addColorStop(0, "#7084a1"); deckGrad.addColorStop(0.45, "#36465f"); deckGrad.addColorStop(1, "#121a29");
+        deckGrad.addColorStop(0, "#7084a1");
+        deckGrad.addColorStop(0.45, "#36465f");
+        deckGrad.addColorStop(1, "#121a29");
         ctx.fillStyle = deckGrad;
-        ctx.beginPath(); ctx.moveTo(txL, ty); ctx.lineTo(txR, ty); ctx.lineTo(bxR, h); ctx.lineTo(bxL, h); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(txL, ty); ctx.lineTo(txR, ty);
+        ctx.lineTo(bxR, h); ctx.lineTo(bxL, h);
+        ctx.closePath(); ctx.fill();
+
+        const segCount = 9;
+        for (let i = 0; i < segCount; i++) {
+          const p = ((i + (t * 1.65) % 1) / segCount);
+          const py = ty + (h - ty) * Math.pow(p, 1.55);
+          const lX = txL + (bxL - txL) * Math.pow(p, 1.55);
+          const rX = txR + (bxR - txR) * Math.pow(p, 1.55);
+          ctx.strokeStyle = `rgba(190,225,255,${0.12 + p * 0.25})`;
+          ctx.lineWidth = 1 + p * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lX, py); ctx.lineTo(rX, py);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(56,200,255,${0.35 + p * 0.5})`;
+          ctx.lineWidth = 1.2 + p * 1.8;
+          ctx.beginPath();
+          ctx.moveTo(lX + 3, py); ctx.lineTo(lX + 10 * (0.4 + p), py);
+          ctx.moveTo(rX - 3, py); ctx.lineTo(rX - 10 * (0.4 + p), py);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = "#b8cde6";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(txL, ty); ctx.lineTo(bxL, h);
+        ctx.moveTo(txR, ty); ctx.lineTo(bxR, h);
+        ctx.stroke();
 
         const ballX = w * 0.5 + Math.sin(t * 1.15) * (w * 0.085);
         const ballBounce = Math.abs(Math.sin(t * 2.3)) * 5;
         const ballY = h * 0.72 - ballBounce;
         const ballR = Math.min(w, h) * 0.145;
 
+        ctx.fillStyle = "rgba(0,0,0,0.52)";
+        ctx.beginPath();
+        ctx.ellipse(ballX, h * 0.72 + ballR * 0.88, ballR * (1.05 - ballBounce * 0.03), ballR * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.save();
-        ctx.beginPath(); ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2); ctx.clip();
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.clip();
         const chrome = ctx.createRadialGradient(ballX - ballR * 0.35, ballY - ballR * 0.35, ballR * 0.05, ballX, ballY, ballR);
-        chrome.addColorStop(0, "#ffffff"); chrome.addColorStop(0.2, "#b5dcff"); chrome.addColorStop(0.5, "#1b365d"); chrome.addColorStop(0.78, "#0e192d"); chrome.addColorStop(1, "#4d86c2");
-        ctx.fillStyle = chrome; ctx.fillRect(ballX - ballR, ballY - ballR, ballR * 2, ballR * 2);
+        chrome.addColorStop(0, "#ffffff");
+        chrome.addColorStop(0.2, "#b5dcff");
+        chrome.addColorStop(0.5, "#1b365d");
+        chrome.addColorStop(0.78, "#0e192d");
+        chrome.addColorStop(1, "#4d86c2");
+        ctx.fillStyle = chrome;
+        ctx.fillRect(ballX - ballR, ballY - ballR, ballR * 2, ballR * 2);
+
+        const stripeX = ballX + Math.sin(t * 2.4) * ballR * 0.7;
+        ctx.strokeStyle = "rgba(80,220,255,0.45)";
+        ctx.lineWidth = ballR * 0.16;
+        ctx.beginPath();
+        ctx.ellipse(stripeX, ballY, ballR * 0.28, ballR * 1.15, 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,245,215,0.22)";
+        ctx.fillRect(ballX - ballR, ballY - 2, ballR * 2, 5);
+
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.beginPath();
+        ctx.ellipse(ballX - ballR * 0.36, ballY - ballR * 0.38, ballR * 0.3, ballR * 0.14, -0.58, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
+
+        ctx.strokeStyle = "rgba(130,220,255,0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       function drawLaundryScene(ctx, w, h, t) {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        wallGrad.addColorStop(0, "#1c2a3f"); wallGrad.addColorStop(1, "#2f435e");
-        ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, w, h);
+        wallGrad.addColorStop(0, "#1c2a3f");
+        wallGrad.addColorStop(1, "#2f435e");
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h * 0.74); ctx.stroke();
+        }
+        for (let y = 0; y < h * 0.74; y += 22) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const lx = w * 0.5, ly = h * 0.03;
+        const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly + h * 0.15, h * 0.75);
+        glow.addColorStop(0, "rgba(255,244,214,0.34)");
+        glow.addColorStop(0.55, "rgba(130,205,255,0.09)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
         const floorY = h * 0.72;
-        ctx.fillStyle = "#162030"; ctx.fillRect(0, floorY, w, h - floorY);
-        const cols = 3, gap = Math.max(8, w * 0.028), totalW = w * 0.76, startX = (w - totalW) * 0.5;
-        const unitW = (totalW - gap * (cols - 1)) / cols, unitH = h * 0.56, startY = floorY - unitH + 2;
+        const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+        floorGrad.addColorStop(0, "#1e2938");
+        floorGrad.addColorStop(1, "#0d131d");
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        ctx.strokeStyle = "rgba(160,200,240,0.09)";
+        for (let i = -3; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * (0.1 + i * 0.14), floorY);
+          ctx.lineTo(w * (0.0 + i * 0.2), h);
+          ctx.stroke();
+        }
+
+        const cols = 3, gap = Math.max(8, w * 0.028);
+        const totalW = w * 0.76, startX = (w - totalW) * 0.5;
+        const unitW = (totalW - gap * (cols - 1)) / cols;
+        const unitH = h * 0.56, startY = floorY - unitH + 2;
+
         for (let i = 0; i < cols; i++) {
           const x = startX + i * (unitW + gap);
+          ctx.fillStyle = "rgba(90,170,255,0.08)";
+          ctx.fillRect(x + 2, floorY, unitW - 4, h * 0.14);
+
+          const bodyGrad = ctx.createLinearGradient(x, startY, x + unitW, startY + unitH);
+          bodyGrad.addColorStop(0, "#d8e4f2");
+          bodyGrad.addColorStop(0.45, "#9bb0c9");
+          bodyGrad.addColorStop(1, "#5c708a");
           drawRoundedRect(ctx, x, startY, unitW, unitH, 7);
-          ctx.fillStyle = "#9bb0c9"; ctx.fill();
-          const cx = x + unitW * 0.5, cy = startY + unitH * 0.61, dr = Math.min(unitW, unitH) * 0.31;
-          ctx.beginPath(); ctx.arc(cx, cy, dr, 0, Math.PI * 2); ctx.fillStyle = "#15578f"; ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,0.65)";
-          ctx.beginPath(); ctx.arc(cx + Math.cos(t * 2.5 + i) * dr * 0.3, cy + Math.sin(t * 2.5 + i) * dr * 0.3, dr * 0.16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.38)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          drawRoundedRect(ctx, x + 3, startY + 3, unitW - 6, unitH * 0.18, 4);
+          ctx.fillStyle = "#162235";
+          ctx.fill();
+
+          ctx.fillStyle = i === 1 ? "#50e6b1" : "#38c8ff";
+          ctx.fillRect(x + 8, startY + 8, unitW * 0.32, 4);
+          ctx.beginPath();
+          ctx.arc(x + unitW - 11, startY + 10, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffd042";
+          ctx.fill();
+
+          const cx = x + unitW * 0.5, cy = startY + unitH * 0.61;
+          const dr = Math.min(unitW, unitH) * 0.31;
+
+          const chromeRing = ctx.createLinearGradient(cx - dr, cy - dr, cx + dr, cy + dr);
+          chromeRing.addColorStop(0, "#f2f8ff");
+          chromeRing.addColorStop(0.5, "#3a4d66");
+          chromeRing.addColorStop(1, "#cfe2f5");
+          ctx.beginPath(); ctx.arc(cx, cy, dr, 0, Math.PI * 2);
+          ctx.fillStyle = chromeRing; ctx.fill();
+
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cx, cy, dr * 0.8, 0, Math.PI * 2); ctx.clip();
+
+          const water = ctx.createLinearGradient(cx, cy - dr, cx, cy + dr);
+          water.addColorStop(0, "#0b2442");
+          water.addColorStop(0.5, "#15578f");
+          water.addColorStop(1, "#2bb3eb");
+          ctx.fillStyle = water;
+          ctx.fillRect(cx - dr, cy - dr, dr * 2, dr * 2);
+
+          const speed = (i === 1 ? 3.2 : 2.1) * (i % 2 === 0 ? 1 : -1);
+          const angle = t * speed + i * 1.9;
+          const fabricColors = ["#ff7a9e", "#ffd45e", "#76f2c7"];
+          ctx.fillStyle = fabricColors[i % fabricColors.length];
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(angle) * dr * 0.32, cy + Math.sin(angle) * dr * 0.25, dr * 0.34, dr * 0.22, angle, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          for (let b = 0; b < 5; b++) {
+            const ba = angle * 1.15 + b * 1.25;
+            const br = dr * (0.24 + (b % 3) * 0.14);
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br, dr * (0.1 + (b % 2) * 0.06), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "rgba(255,255,255,0.34)";
+          ctx.beginPath();
+          ctx.ellipse(cx - dr * 0.26, cy - dr * 0.28, dr * 0.42, dr * 0.15, -0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let s = 0; s < 6; s++) {
+          const prog = (t * 0.45 + s * 0.17) % 1;
+          const sx = w * (0.22 + (s % 3) * 0.28) + Math.sin(t * 1.5 + s) * 8;
+          const sy = startY - prog * h * 0.18;
+          ctx.fillStyle = `rgba(220,245,255,${(1 - prog) * 0.22})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4 + prog * 9, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
       function drawColonyScene(ctx, w, h, t) {
         const grassH = h * 0.2;
-        ctx.fillStyle = "#2f5f43"; ctx.fillRect(0, 0, w, grassH);
-        ctx.fillStyle = "#3d2514"; ctx.fillRect(0, grassH, w, h - grassH);
-        ctx.strokeStyle = "#120a05"; ctx.lineWidth = Math.max(16, h * 0.14);
-        ctx.beginPath(); ctx.moveTo(w * 0.14, grassH + 4); ctx.bezierCurveTo(w * 0.18, h * 0.44, w * 0.36, h * 0.36, w * 0.52, h * 0.54); ctx.stroke();
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, grassH);
+        skyGrad.addColorStop(0, "#1d3d35");
+        skyGrad.addColorStop(1, "#437d57");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, grassH);
+
+        const soilGrad = ctx.createLinearGradient(0, grassH, 0, h);
+        soilGrad.addColorStop(0, "#5c3b22");
+        soilGrad.addColorStop(0.45, "#3d2514");
+        soilGrad.addColorStop(1, "#1e1108");
+        ctx.fillStyle = soilGrad;
+        ctx.fillRect(0, grassH, w, h - grassH);
+
+        ctx.fillStyle = "#5ea84f";
+        ctx.fillRect(0, grassH - 3, w, 7);
+        for (let gx = 4; gx < w; gx += 12) {
+          const sway = Math.sin(t * 1.8 + gx * 0.1) * 2;
+          ctx.strokeStyle = gx % 24 === 0 ? "#85d66b" : "#4a9440";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(gx, grassH);
+          ctx.lineTo(gx + sway, grassH - 9 - (gx % 3) * 3);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(255,220,180,0.08)";
+        for (let i = 0; i < 22; i++) {
+          const px = (i * 53) % w;
+          const py = grassH + 14 + ((i * 37) % Math.max(20, h - grassH - 20));
+          ctx.beginPath();
+          ctx.ellipse(px, py, 3 + (i % 3), 2, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const drawTunnelPath = (width, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.14, grassH + 4);
+          ctx.bezierCurveTo(w * 0.18, h * 0.44, w * 0.36, h * 0.36, w * 0.52, h * 0.54);
+          ctx.bezierCurveTo(w * 0.66, h * 0.7, w * 0.78, h * 0.52, w * 0.88, h * 0.64);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(w * 0.3, h * 0.42);
+          ctx.quadraticCurveTo(w * 0.25, h * 0.74, w * 0.46, h * 0.82);
+          ctx.stroke();
+        };
+        drawTunnelPath(Math.max(24, h * 0.19), "#1f120a");
+        drawTunnelPath(Math.max(18, h * 0.14), "#0d0704");
+
+        ctx.fillStyle = "#0e0805";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.52, h * 0.55, w * 0.12, h * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let e = 0; e < 5; e++) {
+          ctx.fillStyle = "#f2e7cb";
+          ctx.beginPath();
+          ctx.ellipse(w * 0.49 + e * 6, h * 0.57 + (e % 2) * 3, 4.2, 2.8, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const floodY = h * (0.8 - Math.sin(t * 1.1) * 0.02);
+        ctx.fillStyle = "rgba(56,184,255,0.42)";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.45, floodY, w * 0.16, h * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(180,235,255,0.6)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.45, floodY, w * 0.13, h * 0.032, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const drawAnt = (ax, ay, dir, bodyColor, carryLeaf) => {
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.scale(dir, 1);
+
+          const legSwing = Math.sin(t * 14 + ax * 0.1) * 2.2;
+          ctx.strokeStyle = bodyColor;
+          ctx.lineWidth = 1.1;
+          for (let l = -1; l <= 1; l++) {
+            ctx.beginPath();
+            ctx.moveTo(l * 3, 1);
+            ctx.lineTo(l * 4 + legSwing * (l === 0 ? -1 : 1), 5);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath(); ctx.ellipse(-6, 0, 4.6, 3.2, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(0, 0.2, 2.8, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(5, -0.4, 2.8, 2.4, 0.1, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "rgba(255,255,255,0.4)";
+          ctx.beginPath(); ctx.arc(-6.5, -1, 1, 0, Math.PI * 2); ctx.fill();
+
+          if (carryLeaf) {
+            ctx.fillStyle = "#76d658";
+            ctx.beginPath();
+            ctx.ellipse(7, -5, 4.5, 2.4, -0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
         const p1 = (t * 0.14) % 1;
-        ctx.fillStyle = "#f2e7cb"; ctx.beginPath(); ctx.ellipse(w * (0.25 + p1 * 0.4), h * 0.55, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        drawAnt(w * (0.18 + p1 * 0.62), h * (0.43 + Math.sin(p1 * Math.PI) * 0.12), 1, "#222a33", true);
+        const p2 = ((t * 0.17) + 0.5) % 1;
+        drawAnt(w * (0.82 - p2 * 0.55), h * (0.62 - Math.sin(p2 * Math.PI) * 0.1), -1, "#d94136", false);
+        const p3 = (t * 0.12 + 0.3) % 1;
+        drawAnt(w * (0.28 + p3 * 0.15), h * (0.48 + p3 * 0.25), 1, "#e6b835", false);
       }
 
       function drawRealisticScene(ctx, w, h, t, info) {
@@ -734,8 +1072,12 @@
         const cssW = Math.max(80, Math.round(rect.width || canvas.parentElement?.clientWidth || 320));
         const cssH = Math.max(50, Math.round(rect.height || canvas.parentElement?.clientHeight || 180));
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const targetW = Math.round(cssW * dpr), targetH = Math.round(cssH * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
         return { cssW, cssH, dpr };
       }
 
@@ -802,6 +1144,7 @@
         if (prefersReducedMotion) { renderActiveCanvasesNow(); return; }
         if (rafId === null) { lastRealNow = null; rafId = requestAnimationFrame(tickArtLoop); }
       }
+
       if (reducedMotionQuery) {
         reducedMotionQuery.addEventListener("change", (event) => {
           prefersReducedMotion = Boolean(event.matches);
@@ -824,10 +1167,15 @@
       const mClose = document.getElementById("mClose");
       const mBackBtn = document.getElementById("mBackBtn");
       const mFollowBtn = document.getElementById("mFollowBtn");
+
       let lastTriggerEl = null;
 
-      function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } }
-      function writeJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+      function readJson(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+      }
+      function writeJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
 
       function getRecentMap() { return readJson(RECENT_KEY, {}); }
       function setRecent(gameId, statusText) {
@@ -842,13 +1190,9 @@
         const key = String(gameId || "").toLowerCase();
         const num = Number(score);
         if (!key || !Number.isFinite(num) || num < 0) return;
-        const activeUser = typeof window.zanvoraGetAuthUser === "function" ? window.zanvoraGetAuthUser() : null;
-        const uidScope = activeUser?.uid || "guest";
         const map = readJson(PENDING_SCORE_KEY, {});
-        const bucket = (map[uidScope] && typeof map[uidScope] === "object") ? map[uidScope] : {};
-        const prev = Number(bucket[key] ?? 0);
-        bucket[key] = Math.max(prev, Math.round(num));
-        map[uidScope] = bucket;
+        const prev = Number(map[key] ?? 0);
+        map[key] = Math.max(prev, Math.round(num));
         writeJson(PENDING_SCORE_KEY, map);
       }
       window.zanvoraQueuePendingScore = queuePendingScore;
@@ -863,7 +1207,11 @@
         }
       }
 
-      function getFollowedSet() { const list = readJson(FOLLOWED_KEY, []); return new Set(Array.isArray(list) ? list : []); }
+      function getFollowedSet() {
+        const list = readJson(FOLLOWED_KEY, []);
+        return new Set(Array.isArray(list) ? list : []);
+      }
+
       function toggleFollow(gameId) {
         const set = getFollowedSet();
         if (set.has(gameId)) set.delete(gameId); else set.add(gameId);
@@ -890,8 +1238,12 @@
         document.querySelectorAll("[data-recent-for]").forEach((el) => {
           const key = el.getAttribute("data-recent-for");
           const item = map[key] || map[key.toLowerCase()];
-          if (item && item.statusText) { el.hidden = false; el.textContent = `Aktivitas: ${item.statusText} (${item.updatedAt})`; }
-          else { el.hidden = true; }
+          if (item && item.statusText) {
+            el.hidden = false;
+            el.textContent = `Aktivitas: ${item.statusText} (${item.updatedAt})`;
+          } else {
+            el.hidden = true;
+          }
         });
       }
 
@@ -933,7 +1285,8 @@
         if (info.playUrl) {
           playLink.style.display = "inline-flex";
           playLink.href = info.playUrl;
-          playLink.rel = gameId === "antkingdom" ? "opener" : "noopener noreferrer";
+          // Samakan perilaku tombol MAIN di kartu dan modal detail.
+          playLink.rel = (gameId === "antkingdom" || gameId === "rolling-ball-ultimate") ? "opener" : "noopener noreferrer";
         } else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
@@ -971,9 +1324,17 @@
         } catch {}
       }
 
+      function normalizeGameId(rawId) {
+        const key = String(rawId || "").toLowerCase().trim();
+        if (key === "rollingball" || key === "rollingballultimate" || key === "rolling_ball" || key === "rolling-ball") {
+          return "rolling-ball-ultimate";
+        }
+        return key;
+      }
+
       function handleBackToPortalMessage(msg) {
         const rawGameId = String(msg.gameId || msg.game || "laundryku");
-        const gameId = rawGameId.toLowerCase();
+        const gameId = normalizeGameId(rawGameId);
         const payload = (msg.payload && typeof msg.payload === "object") ? msg.payload : msg;
         const scoreVal = Number(payload.score ?? msg.score);
         if (gameId === "laundryku") {
@@ -993,7 +1354,9 @@
         } else {
           setRecent(gameId, "Kembali ke studio");
         }
-        if (Number.isFinite(scoreVal) && scoreVal >= 0) submitOrQueueScore(gameId, scoreVal);
+        if (Number.isFinite(scoreVal) && scoreVal >= 0) {
+          submitOrQueueScore(gameId, scoreVal);
+        }
         if (modal.classList.contains("open")) closeModal();
         document.getElementById("games")?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
         window.dispatchEvent(new CustomEvent("zanvora:back-to-portal", { detail: { gameId, payload, raw: msg } }));
@@ -1009,13 +1372,11 @@
         const isScoreEvent = msg.type === "leaderboard_score" || msg.action === "score_update" || msg.type === "submit_score";
         const isDirectBackMessage = msg.type === "back_to_portal" && (msg.game || msg.gameId);
         if (!isStudioGameMessage && !isScoreEvent && !isDirectBackMessage) return;
-        const gameId = String(msg.gameId || msg.game || "").toLowerCase();
+        const gameId = normalizeGameId(msg.gameId || msg.game || "");
         if (!gameId) return;
 
-        if (msg.type === "game_loaded") {
-          setRecent(gameId, "Baru dibuka");
-          if (typeof window.zanvoraBroadcastAuth === "function") window.zanvoraBroadcastAuth();
-        } else if (msg.type === "level_complete") {
+        if (msg.type === "game_loaded") setRecent(gameId, "Baru dibuka");
+        else if (msg.type === "level_complete") {
           const scoreVal = Number(msg.payload?.score);
           setRecent(gameId, `Level ${msg.payload?.level ?? "-"} • Skor ${Number.isFinite(scoreVal) ? scoreVal : 0}`);
           if (Number.isFinite(scoreVal)) submitOrQueueScore(gameId, scoreVal);
@@ -1051,8 +1412,11 @@
         const btn = e.target.closest("#googleLoginBtn, #lbLoginBtn");
         if (!btn) return;
         e.preventDefault();
-        if (typeof window.zanvoraLoginGoogle === "function") window.zanvoraLoginGoogle();
-        else showToast("Memuat modul Firebase Auth...");
+        if (typeof window.zanvoraLoginGoogle === "function") {
+          window.zanvoraLoginGoogle();
+        } else {
+          showToast("Memuat modul Firebase Auth...");
+        }
       });
 
       renderFollowButtons();
@@ -1065,22 +1429,47 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
-      setPersistence, browserLocalPersistence, signOut, onAuthStateChanged
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      setPersistence,
+      browserLocalPersistence,
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      update,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    const firebaseConfig = window.firebaseConfig || window.ZANVORA_FIREBASE_CONFIG;
+    const firebaseConfig = window.firebaseConfig || window.ZANVORA_FIREBASE_CONFIG || {
+      apiKey: "AIzaSyC43H1HHCDf7nNbMCKq0mRLgaXzrJq-Ack",
+      authDomain: "zanvora-studio.firebaseapp.com",
+      databaseURL: "https://zanvora-studio-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "zanvora-studio",
+      storageBucket: "zanvora-studio.firebasestorage.app",
+      messagingSenderId: "128484477828",
+      appId: "1:128484477828:web:40ce5d260b4b5d816c2bd1",
+      measurementId: "G-V64V13DT0Z"
+    };
     const cfg = firebaseConfig;
     const gameDetails = window.ZANVORA_GAME_DETAILS || {};
     const isConfigured = Boolean(
-      cfg && cfg.apiKey && cfg.databaseURL &&
+      cfg.apiKey &&
+      cfg.databaseURL &&
       !String(cfg.apiKey).startsWith("ISI_") &&
       !String(cfg.projectId || "").startsWith("ISI_") &&
       !String(cfg.databaseURL).includes("ISI_")
     );
 
     const PROFILE_LOCAL_KEY = "zanvora_profile_cache_v1";
+
     const BADGES = {
       zanvora_og: { id: "zanvora_og", label: "Zanvora OG", desc: "Lencana logo resmi Z", cls: "b-og", zMark: true },
       pro_player: { id: "pro_player", label: "Pro Player", desc: "Pemain kompetitif", cls: "b-pro", zMark: false },
@@ -1108,22 +1497,37 @@
     const pPreviewBadge = document.getElementById("pPreviewBadge");
     const pPreviewHandle = document.getElementById("pPreviewHandle");
 
-    let currentUser = null, currentProfile = null, selectedBadgeDraft = "zanvora_og";
-    let activeTab = "global", leaderboardCache = {}, auth = null, db = null, provider = null;
-    let verifiedUsersMap = {}, isLoggingIn = false;
-    let portalAuthGen = 0, lastPortalUid = "", detachPortalListeners = [];
+    let currentUser = null;
+    let currentProfile = null;
+    let selectedBadgeDraft = "zanvora_og";
+    let activeTab = "global";
+    let leaderboardCache = {};
+    let auth = null, db = null, provider = null;
+    let verifiedUsersMap = {};
+    let isLoggingIn = false;
 
     const ZANVORA_VERIFIED_SVG = `
       <span class="z-verified" title="Akun Google Terverifikasi Zanvora" aria-label="Verified">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
-          <defs><linearGradient id="zvVerGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38c8ff"/><stop offset="55%" stop-color="#397cff"/><stop offset="100%" stop-color="#9b5cff"/></linearGradient></defs>
+          <defs>
+            <linearGradient id="zvVerGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38c8ff"/>
+              <stop offset="55%" stop-color="#397cff"/>
+              <stop offset="100%" stop-color="#9b5cff"/>
+            </linearGradient>
+          </defs>
           <path d="M12 2l2.4 2.1 3.1-.3 1 3 2.7 1.6-1 3 1 3-2.7 1.6-1 3-3.1-.3L12 22l-2.4-2.1-3.1.3-1-3-2.7-1.6 1-3-1-3 2.7-1.6 1-3 3.1.3L12 2z" fill="url(#zvVerGrad)"/>
           <path d="M8.5 12.2l2.3 2.3 4.8-5" stroke="#071326" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>`;
 
-    function isVerifiedUid(uid) { return Boolean(uid && verifiedUsersMap && verifiedUsersMap[uid] === true); }
-    function renderVerifiedHtml(uid) { return isVerifiedUid(uid) ? ZANVORA_VERIFIED_SVG : ""; }
+    function isVerifiedUid(uid) {
+      return Boolean(uid && verifiedUsersMap && verifiedUsersMap[uid] === true);
+    }
+
+    function renderVerifiedHtml(uid) {
+      return isVerifiedUid(uid) ? ZANVORA_VERIFIED_SVG : "";
+    }
 
     const TAB_ITEMS = [
       { id: "global", label: "Global (Semua Game)" },
@@ -1131,16 +1535,29 @@
     ];
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
     }
+
     function sanitizeUsername(raw) {
-      return String(raw || "").toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._]/g, "").slice(0, 20);
+      return String(raw || "")
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9._]/g, "")
+        .slice(0, 20);
     }
+
     function defaultUsernameFromUser(user) {
       const base = (user?.email?.split("@")[0] || user?.displayName || "player");
       const clean = sanitizeUsername(base);
       return clean.length >= 3 ? clean : `player_${String(user?.uid || "zv").slice(0, 5).toLowerCase()}`;
     }
+
     function renderBadgeHtml(badgeId) {
       const b = BADGES[badgeId] || BADGES.zanvora_og;
       const mark = b.zMark ? `<span class="z-badge-mark" aria-hidden="true">Z</span>` : "";
@@ -1148,11 +1565,18 @@
     }
 
     function readProfileCache(uid) {
-      try { const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}"); return uid && all[uid] ? all[uid] : null; } catch { return null; }
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}");
+        return uid && all[uid] ? all[uid] : null;
+      } catch { return null; }
     }
     function writeProfileCache(uid, profile) {
       if (!uid || !profile) return;
-      try { const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}"); all[uid] = profile; localStorage.setItem(PROFILE_LOCAL_KEY, JSON.stringify(all)); } catch {}
+      try {
+        const all = JSON.parse(localStorage.getItem(PROFILE_LOCAL_KEY) || "{}");
+        all[uid] = profile;
+        localStorage.setItem(PROFILE_LOCAL_KEY, JSON.stringify(all));
+      } catch {}
     }
 
     function getActiveProfile() {
@@ -1165,57 +1589,6 @@
       };
     }
 
-    function broadcastAuthToGames(type, payload) {
-      const msg = { source: "ZANVORA_PORTAL", type, payload: payload || {} };
-      try {
-        document.querySelectorAll("iframe").forEach((fr) => {
-          try { fr.contentWindow?.postMessage(msg, "https://fauzanhw.github.io"); } catch {}
-        });
-        if (window.opener && !window.opener.closed) {
-          try { window.opener.postMessage(msg, "https://fauzanhw.github.io"); } catch {}
-        }
-      } catch {}
-    }
-    window.zanvoraBroadcastAuth = function () {
-      const u = window.zanvoraGetAuthUser();
-      if (u) broadcastAuthToGames("zanvora_auth_changed", u);
-      else broadcastAuthToGames("zanvora_session_cleared", {});
-    };
-
-    function detachPortalRtdbListeners() {
-      portalAuthGen += 1;
-      while (detachPortalListeners.length > 0) {
-        const fn = detachPortalListeners.pop();
-        try { fn(); } catch {}
-      }
-      verifiedUsersMap = {};
-      leaderboardCache = {};
-    }
-
-    function bindPortalRtdbListeners(gen) {
-      if (!db) return;
-      const verRef = ref(db, "verifiedUsers");
-      const unsubVer = onValue(verRef, (snap) => {
-        if (gen !== portalAuthGen) return;
-        verifiedUsersMap = snap.exists() ? (snap.val() || {}) : {};
-        updateAuthUI();
-        renderLeaderboardTable();
-        if (profileModal.classList.contains("open")) updateProfilePreview();
-      }, (err) => console.warn("verifiedUsers listener:", err?.code || err?.message));
-
-      const lbRef = ref(db, "leaderboards");
-      const unsubLb = onValue(lbRef, (snap) => {
-        if (gen !== portalAuthGen) return;
-        leaderboardCache = snap.exists() ? snap.val() : {};
-        renderLeaderboardTable();
-      }, (err) => {
-        if (gen !== portalAuthGen) return;
-        renderLeaderboardTable(`Gagal memuat peringkat: ${err?.code || err?.message}`);
-      });
-
-      detachPortalListeners.push(unsubVer, unsubLb);
-    }
-
     async function loadAndSyncProfile(user) {
       if (!user) { currentProfile = null; updateAuthUI(); return; }
       const cached = readProfileCache(user.uid);
@@ -1226,6 +1599,7 @@
         photoURL: user.photoURL || ""
       };
       updateAuthUI();
+
       if (!db) return;
       try {
         const userRef = ref(db, `users/${user.uid}`);
@@ -1252,7 +1626,7 @@
         updateAuthUI();
         renderLeaderboardTable();
       } catch (err) {
-        console.warn("Profile sync skipped:", err?.code || err?.message);
+        console.warn("Profile sync skipped (check database.rules.json for /users):", err?.code || err?.message);
       }
     }
 
@@ -1262,8 +1636,12 @@
       pPreviewName.innerHTML = `${escapeHtml(name)}${renderVerifiedHtml(currentUser?.uid)}`;
       pPreviewHandle.textContent = `@${uname}`;
       pPreviewBadge.innerHTML = renderBadgeHtml(selectedBadgeDraft);
-      if (currentUser?.photoURL) { pPreviewAvatar.src = currentUser.photoURL; pPreviewAvatar.style.display = "block"; }
-      else { pPreviewAvatar.style.display = "none"; }
+      if (currentUser?.photoURL) {
+        pPreviewAvatar.src = currentUser.photoURL;
+        pPreviewAvatar.style.display = "block";
+      } else {
+        pPreviewAvatar.style.display = "none";
+      }
     }
 
     function renderBadgePicker() {
@@ -1273,22 +1651,35 @@
         btn.type = "button";
         btn.className = `badge-opt${selectedBadgeDraft === b.id ? " active" : ""}`;
         btn.innerHTML = `<div>${renderBadgeHtml(b.id)}<span class="badge-opt-desc">${escapeHtml(b.desc)}</span></div>`;
-        btn.addEventListener("click", () => { selectedBadgeDraft = b.id; renderBadgePicker(); updateProfilePreview(); });
+        btn.addEventListener("click", () => {
+          selectedBadgeDraft = b.id;
+          renderBadgePicker();
+          updateProfilePreview();
+        });
         pBadgeGrid.appendChild(btn);
       });
     }
 
     function openProfileModal() {
-      if (!currentUser) { window.zanvoraShowToast?.("Login Google terlebih dahulu untuk mengatur username & badge."); return; }
+      if (!currentUser) {
+        window.zanvoraShowToast?.("Login Google terlebih dahulu untuk mengatur username & badge.");
+        return;
+      }
       const p = getActiveProfile();
       pDisplayName.value = p.displayName;
       pUsername.value = p.username;
       selectedBadgeDraft = BADGES[p.badge] ? p.badge : "zanvora_og";
-      renderBadgePicker(); updateProfilePreview();
-      profileModal.classList.add("open"); profileModal.setAttribute("aria-hidden", "false");
+      renderBadgePicker();
+      updateProfilePreview();
+      profileModal.classList.add("open");
+      profileModal.setAttribute("aria-hidden", "false");
       pDisplayName.focus();
     }
-    function closeProfileModal() { profileModal.classList.remove("open"); profileModal.setAttribute("aria-hidden", "true"); }
+
+    function closeProfileModal() {
+      profileModal.classList.remove("open");
+      profileModal.setAttribute("aria-hidden", "true");
+    }
 
     pDisplayName.addEventListener("input", updateProfilePreview);
     pUsername.addEventListener("input", () => {
@@ -1307,28 +1698,54 @@
       const displayName = pDisplayName.value.trim().slice(0, 28);
       const username = sanitizeUsername(pUsername.value);
       const badge = BADGES[selectedBadgeDraft] ? selectedBadgeDraft : "zanvora_og";
-      if (displayName.length < 2) { window.zanvoraShowToast?.("Nama pemain minimal 2 karakter."); return; }
-      if (username.length < 3) { window.zanvoraShowToast?.("Username minimal 3 karakter."); return; }
+
+      if (displayName.length < 2) {
+        window.zanvoraShowToast?.("Nama pemain minimal 2 karakter.");
+        return;
+      }
+      if (username.length < 3) {
+        window.zanvoraShowToast?.("Username minimal 3 karakter (huruf kecil/angka/_/.).");
+        return;
+      }
 
       currentProfile = { displayName, username, badge, photoURL: currentUser.photoURL || "" };
       writeProfileCache(currentUser.uid, currentProfile);
-      updateAuthUI(); renderLeaderboardTable();
-      broadcastAuthToGames("zanvora_auth_changed", window.zanvoraGetAuthUser());
+      updateAuthUI();
+      renderLeaderboardTable();
 
       if (db) {
         try {
-          const payload = { displayName, username, badge, updatedAt: Date.now() };
-          if (currentUser.photoURL) payload.photoURL = currentUser.photoURL;
-          await set(ref(db, `users/${currentUser.uid}`), payload);
-          const gameIds = Object.keys(leaderboardCache || {}).filter((gId) => leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]);
-          await Promise.allSettled(gameIds.map((gId) => {
-            const lbPatch = { name: displayName, username, badge };
-            if (currentUser.photoURL) lbPatch.photoURL = currentUser.photoURL;
-            return update(ref(db, `leaderboards/${gId}/${currentUser.uid}`), lbPatch);
-          }));
-          window.zanvoraShowToast?.("Profil & badge berhasil disimpan dan disinkronkan!");
+          await set(ref(db, `users/${currentUser.uid}`), {
+            displayName,
+            username,
+            badge,
+            photoURL: currentUser.photoURL || "",
+            updatedAt: Date.now()
+          });
+
+          // Update only this user's existing leaderboard records, one UID path at a time.
+          // A root-level multi-location update is intentionally avoided by the owner-only rules.
+          const gameIds = Object.keys(leaderboardCache || {}).filter((gId) =>
+            leaderboardCache[gId] && leaderboardCache[gId][currentUser.uid]
+          );
+          const syncResults = await Promise.allSettled(gameIds.map((gId) =>
+            update(ref(db, `leaderboards/${gId}/${currentUser.uid}`), {
+              name: displayName,
+              username,
+              badge,
+              photoURL: currentUser.photoURL || ""
+            })
+          ));
+          const failedSyncs = syncResults.filter((result) => result.status === "rejected");
+          if (failedSyncs.length) {
+            console.warn("Some leaderboard profile records could not be synced:", failedSyncs);
+            window.zanvoraShowToast?.("Profil tersimpan. Sebagian data leaderboard akan diperbarui saat skor berikutnya dikirim.");
+          } else {
+            window.zanvoraShowToast?.("Profil & badge berhasil disimpan dan disinkronkan!");
+          }
         } catch (err) {
-          window.zanvoraShowToast?.(`Tersimpan lokal [${err?.code || "permission_denied"}].`);
+          console.warn("Save profile error:", err);
+          window.zanvoraShowToast?.(`Tersimpan lokal. Perbarui database.rules.json untuk sinkron server [${err?.code || "permission_denied"}].`);
         }
       }
       closeProfileModal();
@@ -1341,7 +1758,11 @@
         btn.type = "button";
         btn.className = `lb-tab${activeTab === t.id ? " active" : ""}`;
         btn.textContent = t.label;
-        btn.addEventListener("click", () => { activeTab = t.id; renderTabs(); renderLeaderboardTable(); });
+        btn.addEventListener("click", () => {
+          activeTab = t.id;
+          renderTabs();
+          renderLeaderboardTable();
+        });
         lbTabs.appendChild(btn);
       });
     }
@@ -1354,7 +1775,14 @@
           if (!perGame || typeof perGame !== "object") return;
           Object.entries(perGame).forEach(([uid, entry]) => {
             if (!entry || typeof entry.score !== "number") return;
-            const prev = totals.get(uid) || { uid, name: entry.name || "Pemain Google", username: entry.username || "", badge: entry.badge || "zanvora_og", photoURL: entry.photoURL || "", score: 0 };
+            const prev = totals.get(uid) || {
+              uid,
+              name: entry.name || "Pemain Google",
+              username: entry.username || "",
+              badge: entry.badge || "zanvora_og",
+              photoURL: entry.photoURL || "",
+              score: 0
+            };
             prev.score += entry.score;
             if (entry.name) prev.name = entry.name;
             if (entry.username) prev.username = entry.username;
@@ -1367,48 +1795,99 @@
       }
       const perGame = gamesMap[tabId] || {};
       return Object.entries(perGame)
-        .map(([uid, entry]) => ({ uid, name: entry?.name || "Pemain Google", username: entry?.username || "", badge: entry?.badge || "zanvora_og", photoURL: entry?.photoURL || "", score: Number(entry?.score || 0) }))
+        .map(([uid, entry]) => ({
+          uid,
+          name: entry?.name || "Pemain Google",
+          username: entry?.username || "",
+          badge: entry?.badge || "zanvora_og",
+          photoURL: entry?.photoURL || "",
+          score: Number(entry?.score || 0)
+        }))
         .sort((a, b) => b.score - a.score);
     }
 
     function renderLeaderboardTable(errorMsg) {
-      if (errorMsg) { lbBody.innerHTML = `<tr><td colspan="3" class="lb-empty">${escapeHtml(errorMsg)}</td></tr>`; return; }
-      if (!isConfigured) { lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>firebaseConfig</code> terlebih dahulu.</td></tr>'; return; }
+      if (errorMsg) {
+        lbBody.innerHTML = `<tr><td colspan="3" class="lb-empty">${escapeHtml(errorMsg)}</td></tr>`;
+        return;
+      }
+      if (!isConfigured) {
+        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Isi <code>firebaseConfig</code> terlebih dahulu untuk mengaktifkan Login Google & Peringkat Realtime.</td></tr>';
+        return;
+      }
       const rows = computeRows(activeTab).slice(0, 20);
-      if (!rows.length) { lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Belum ada skor dari pemain yang login Google.</td></tr>'; return; }
+      if (!rows.length) {
+        lbBody.innerHTML = '<tr><td colspan="3" class="lb-empty">Belum ada skor dari pemain yang login Google.</td></tr>';
+        return;
+      }
       lbBody.innerHTML = rows.map((row, idx) => {
         const isMe = currentUser && row.uid === currentUser.uid && currentProfile;
         const displayName = isMe ? currentProfile.displayName : row.name;
         const username = isMe ? currentProfile.username : row.username;
         const badgeId = isMe ? currentProfile.badge : (row.badge || "zanvora_og");
+
         const safeName = escapeHtml(displayName);
         const safeHandle = username ? `<span class="lb-handle">@${escapeHtml(username)}</span>` : "";
         const badgeHtml = renderBadgeHtml(badgeId);
-        const avatar = row.photoURL ? `<img class="lb-avatar" src="${escapeHtml(row.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="lb-avatar" aria-hidden="true"></span>`;
-        return `<tr><td>#${idx + 1}</td><td><div class="lb-player">${avatar}<div class="lb-player-info"><div class="lb-player-top"><span>${safeName}</span>${renderVerifiedHtml(row.uid)}${badgeHtml}</div>${safeHandle}</div></div></td><td class="lb-score">${Math.round(row.score).toLocaleString("id-ID")}</td></tr>`;
+        const avatar = row.photoURL
+          ? `<img class="lb-avatar" src="${escapeHtml(row.photoURL)}" alt="" referrerpolicy="no-referrer">`
+          : `<span class="lb-avatar" aria-hidden="true"></span>`;
+
+        return `<tr>
+          <td>#${idx + 1}</td>
+          <td>
+            <div class="lb-player">
+              ${avatar}
+              <div class="lb-player-info">
+                <div class="lb-player-top"><span>${safeName}</span>${renderVerifiedHtml(row.uid)}${badgeHtml}</div>
+                ${safeHandle}
+              </div>
+            </div>
+          </td>
+          <td class="lb-score">${Math.round(row.score).toLocaleString("id-ID")}</td>
+        </tr>`;
       }).join("");
     }
 
     async function loginGoogle() {
       if (isLoggingIn) return;
-      if (!isConfigured || !auth || !provider) { window.zanvoraShowToast?.("Firebase belum siap."); return; }
+      if (!isConfigured || !auth || !provider) {
+        window.zanvoraShowToast?.("Firebase belum siap. Periksa konfigurasi dan koneksi internet.");
+        return;
+      }
+
       isLoggingIn = true;
       provider.setCustomParameters({ prompt: "select_account" });
+
       try {
         await signInWithPopup(auth, provider);
         window.zanvoraShowToast?.("Login Google berhasil. Profil & peringkat aktif!");
       } catch (err) {
         const code = err?.code || "unknown";
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          try { await signInWithRedirect(auth, provider); return; } catch (redirectErr) { window.zanvoraShowToast?.(`Login redirect gagal [${redirectErr?.code || "redirect"}].`); }
+        console.error("Google Sign-In Error:", err);
+
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          try {
+            window.zanvoraShowToast?.("Popup diblokir. Mencoba login melalui redirect...");
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Google Redirect Error:", redirectErr);
+            window.zanvoraShowToast?.(`Login redirect gagal [${redirectErr?.code || "redirect"}]: ${redirectErr?.message || "Coba Chrome terbaru."}`);
+          }
         } else if (code === "auth/unauthorized-domain") {
-          window.zanvoraShowToast?.("Tambahkan fauzanhw.github.io ke Authorized domains Firebase.");
+          window.zanvoraShowToast?.("Tambahkan fauzanhw.github.io ke Firebase Authentication > Settings > Authorized domains.");
         } else if (code === "auth/popup-closed-by-user") {
           window.zanvoraShowToast?.("Jendela login Google ditutup sebelum selesai.");
         } else {
-          window.zanvoraShowToast?.(`Login gagal [${code}].`);
+          window.zanvoraShowToast?.(`Login gagal [${code}]: ${err?.message || "Periksa pengaturan Firebase."}`);
         }
-      } finally { isLoggingIn = false; }
+      } finally {
+        isLoggingIn = false;
+      }
     }
     window.zanvoraLoginGoogle = loginGoogle;
 
@@ -1419,21 +1898,18 @@
         const safeHandle = escapeHtml(p.username);
         const avatar = currentUser.photoURL ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">` : "";
         authBox.innerHTML = `
-          <span class="auth-user">${avatar}<span class="auth-user-meta"><span class="auth-user-name-row"><span>${safeName}</span>${renderVerifiedHtml(currentUser.uid)}${renderBadgeHtml(p.badge)}</span><span class="auth-user-handle">@${safeHandle}</span></span></span>
+          <span class="auth-user">
+            ${avatar}
+            <span class="auth-user-meta">
+              <span class="auth-user-name-row"><span>${safeName}</span>${renderVerifiedHtml(currentUser.uid)}${renderBadgeHtml(p.badge)}</span>
+              <span class="auth-user-handle">@${safeHandle}</span>
+            </span>
+          </span>
           <button class="btn-auth secondary" type="button" id="editProfileBtn">Edit Profil</button>
           <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
         `;
         document.getElementById("editProfileBtn")?.addEventListener("click", openProfileModal);
-        document.getElementById("googleLogoutBtn")?.addEventListener("click", async () => {
-          broadcastAuthToGames("zanvora_session_cleared", {});
-          detachPortalRtdbListeners();
-          lastPortalUid = "";
-          currentUser = null;
-          currentProfile = null;
-          updateAuthUI();
-          renderLeaderboardTable();
-          await signOut(auth).catch(() => {});
-        });
+        document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
         lbBanner.classList.remove("guest");
         lbBannerText.textContent = `Login Google aktif (${p.displayName} • @${p.username}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
         lbBanner.querySelector("#lbLoginBtn")?.remove();
@@ -1443,89 +1919,153 @@
         lbBanner.classList.add("guest");
         lbBannerText.textContent = "Mode Tamu: Anda tetap bisa bermain & menyimpan progres lokal, tetapi tidak dapat mengatur username/badge maupun masuk peringkat. Login Google untuk membuka Profil & Papan Peringkat.";
         let lbBtn = document.getElementById("lbLoginBtn");
-        if (!lbBtn) { lbBtn = document.createElement("button"); lbBtn.className = "btn-auth"; lbBtn.type = "button"; lbBtn.id = "lbLoginBtn"; lbBtn.textContent = "Login Google"; lbBanner.appendChild(lbBtn); }
+        if (!lbBtn) {
+          lbBtn = document.createElement("button");
+          lbBtn.className = "btn-auth";
+          lbBtn.type = "button";
+          lbBtn.id = "lbLoginBtn";
+          lbBtn.textContent = "Login Google";
+          lbBanner.appendChild(lbBtn);
+        }
         lbBtn.onclick = loginGoogle;
       }
     }
 
     window.zanvoraSubmitScore = async function (gameId, score) {
       const normalizedId = String(gameId || "").toLowerCase();
-      if (!currentUser) { window.zanvoraQueuePendingScore?.(normalizedId, score); return { ok: false, reason: "guest" }; }
-      if (!isConfigured || !db || !gameDetails[normalizedId]) return { ok: false, reason: "unconfigured" };
+      if (!currentUser) {
+        window.zanvoraQueuePendingScore?.(normalizedId, score);
+        window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
+        return { ok: false, reason: "guest" };
+      }
+      if (!isConfigured || !db || !gameDetails[normalizedId]) {
+        return { ok: false, reason: "unconfigured" };
+      }
       const numericScore = Number(score);
-      if (!Number.isFinite(numericScore) || numericScore < 0) return { ok: false, reason: "invalid_score" };
+      if (!Number.isFinite(numericScore) || numericScore < 0) {
+        return { ok: false, reason: "invalid_score" };
+      }
 
       const p = getActiveProfile();
       const scoreRef = ref(db, `leaderboards/${normalizedId}/${currentUser.uid}`);
+
       try {
         const snap = await get(scoreRef);
         const oldValue = snap.exists() ? snap.val() : null;
         const prevScore = Number(oldValue?.score ?? oldValue ?? 0);
         const bestScore = Math.max(0, Number.isFinite(prevScore) ? prevScore : 0, Math.round(numericScore));
-        const payload = { name: p.displayName, username: p.username, badge: p.badge, score: bestScore, updatedAt: Date.now() };
-        if (typeof currentUser.photoURL === "string" && /^https?:\/\//i.test(currentUser.photoURL)) payload.photoURL = currentUser.photoURL;
-        await set(scoreRef, payload);
+        const safePhotoURL = (typeof currentUser.photoURL === "string" && /^https?:\/\//i.test(currentUser.photoURL)) ? currentUser.photoURL : "";
+
+        await set(scoreRef, {
+          name: p.displayName,
+          username: p.username,
+          badge: p.badge,
+          photoURL: safePhotoURL,
+          score: bestScore,
+          updatedAt: Date.now()
+        });
+        window.zanvoraShowToast?.(`Skor ${gameDetails[normalizedId].title} tersimpan ke peringkat.`);
         return { ok: true, score: bestScore };
       } catch (err) {
-        return { ok: false, reason: err?.code || err?.message || "permission_denied" };
+        const msg = err?.code || err?.message || "permission_denied";
+        window.zanvoraShowToast?.(`Gagal simpan skor: ${msg}`);
+        return { ok: false, reason: msg };
       }
     };
 
     window.zanvoraGetAuthUser = function () {
       if (!currentUser) return null;
       const p = getActiveProfile();
-      return { uid: currentUser.uid, displayName: p.displayName, username: p.username, badge: p.badge, verified: isVerifiedUid(currentUser.uid), photoURL: currentUser.photoURL };
+      return {
+        uid: currentUser.uid,
+        displayName: p.displayName,
+        username: p.username,
+        badge: p.badge,
+        verified: isVerifiedUid(currentUser.uid),
+        photoURL: currentUser.photoURL
+      };
     };
 
-    renderTabs(); updateAuthUI(); renderLeaderboardTable();
+    renderTabs();
+    updateAuthUI();
+    renderLeaderboardTable();
 
     if (isConfigured) {
       (async () => {
-        try {
-          const app = initializeApp(cfg);
-          auth = getAuth(app); db = getDatabase(app); provider = new GoogleAuthProvider();
-          try { await setPersistence(auth, browserLocalPersistence); } catch {}
-          getRedirectResult(auth).catch(() => {});
+      try {
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getDatabase(app);
+        provider = new GoogleAuthProvider();
 
-          onAuthStateChanged(auth, async (user) => {
-            const nextUid = user?.uid || "";
-            if (nextUid !== lastPortalUid) {
-              detachPortalRtdbListeners();
-              lastPortalUid = nextUid;
-              currentUser = user || null;
-              currentProfile = null;
-              if (nextUid) {
-                bindPortalRtdbListeners(portalAuthGen);
-                await loadAndSyncProfile(currentUser);
-                broadcastAuthToGames("zanvora_auth_changed", window.zanvoraGetAuthUser());
-                try {
-                  const allPending = JSON.parse(localStorage.getItem("zanvora_pending_scores_v1") || "{}");
-                  const bucket = allPending?.[nextUid];
-                  if (bucket && typeof bucket === "object") {
-                    for (const [gId, val] of Object.entries(bucket)) {
-                      const num = Number(val);
-                      if (gameDetails[gId] && Number.isFinite(num) && num >= 0) {
-                        const res = await window.zanvoraSubmitScore(gId, num);
-                        if (res?.ok) delete bucket[gId];
-                      }
-                    }
-                    allPending[nextUid] = bucket;
-                    localStorage.setItem("zanvora_pending_scores_v1", JSON.stringify(allPending));
-                  }
-                } catch {}
-              } else {
-                updateAuthUI();
-                renderLeaderboardTable();
-                broadcastAuthToGames("zanvora_session_cleared", {});
-              }
-              window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (persistenceError) {
+          console.warn("Firebase persistence fallback:", persistenceError);
+        }
+
+        getRedirectResult(auth)
+          .then((res) => {
+            if (res?.user) {
+              window.zanvoraShowToast?.(`Redirect sukses: ${res.user.displayName || "Pemain Google"}`);
+            }
+          })
+          .catch((err) => {
+            if (err?.code) {
+              console.error("Google Redirect Error:", err);
+              window.zanvoraShowToast?.(`Redirect gagal [${err.code}]: ${err.message || ""}`);
             }
           });
-        } catch (err) {
-          const msg = `Error init Firebase: ${err?.code || err?.message || "unknown"}`;
-          renderLeaderboardTable(msg);
-          window.zanvoraShowToast?.(msg);
-        }
+
+        onAuthStateChanged(auth, async (user) => {
+          currentUser = user || null;
+          await loadAndSyncProfile(currentUser);
+          window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+          if (currentUser) {
+            try {
+              const pending = JSON.parse(localStorage.getItem("zanvora_pending_scores_v1") || "{}");
+              for (const [gId, val] of Object.entries(pending || {})) {
+                const num = Number(val);
+                if (gameDetails[gId] && Number.isFinite(num) && num >= 0) {
+                  const res = await window.zanvoraSubmitScore(gId, num);
+                  if (res?.ok) {
+                    delete pending[gId];
+                    localStorage.setItem("zanvora_pending_scores_v1", JSON.stringify(pending));
+                  }
+                }
+              }
+            } catch {}
+          }
+        });
+
+        onValue(
+          ref(db, "verifiedUsers"),
+          (snap) => {
+            verifiedUsersMap = snap.exists() ? (snap.val() || {}) : {};
+            updateAuthUI();
+            renderLeaderboardTable();
+            if (profileModal.classList.contains("open")) updateProfilePreview();
+          },
+          (err) => {
+            console.warn("verifiedUsers listener:", err?.code || err?.message);
+          }
+        );
+
+        onValue(
+          ref(db, "leaderboards"),
+          (snap) => {
+            leaderboardCache = snap.exists() ? snap.val() : {};
+            renderLeaderboardTable();
+          },
+          (err) => {
+            renderLeaderboardTable(`Gagal memuat peringkat: ${err?.code || err?.message}`);
+          }
+        );
+      } catch (err) {
+        const msg = `Error init Firebase: ${err?.code || err?.message || "unknown"}`;
+        renderLeaderboardTable(msg);
+        window.zanvoraShowToast?.(msg);
+      }
       })();
     }
   </script>
