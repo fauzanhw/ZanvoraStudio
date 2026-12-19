@@ -331,12 +331,8 @@ function loadSlot(m){
   try{
     const k=modeKey(m);
     let r=localStorage.getItem(k);
-    // Migrasi otomatis satu kali dari save lama jika akun ini belum punya save ter-scope
-    if(!r && _zvActiveUid && !localStorage.getItem(_zvScopeKey("laundryMigratedV35"))){
-      const legacyKey=m==="sandbox"?KEY_SANDBOX:KEY;
-      const legacy=localStorage.getItem(legacyKey);
-      if(legacy){ r=legacy; }
-    }
+    // Hanya muat save ter-scope per UID jika login aktif agar akun Google lain di browser yang sama tidak mewarisi save lama.
+    // Save lama tanpa UID tetap aman tersimpan di key legacy saat tidak ada UID aktif.
     if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.wash))return Object.assign(fresh(),d,{gameMode:m||d.gameMode||"career"})}
   }catch(e){}
   return null;
@@ -483,7 +479,8 @@ function _zvApplyAuthAccount(newUid){
   if (typeof render === "function") render();
   if (clean) {
     _zvFlushPendingScores();
-    if (S.gameMode === "career" && S.name) syncCareerScoreToPortal(true);
+    // Hanya kirim skor bila slot akun baru ini benar-benar sudah memiliki progres tersimpan
+    if (loaded && S.gameMode === "career" && S.name) syncCareerScoreToPortal(true);
   }
 }
 window.addEventListener("message", (ev) => {
