@@ -605,9 +605,8 @@
           playLink.dataset.playNow = id;
           playLink.href = info.playUrl || "#";
           playLink.target = "_blank";
-          // Ant Kingdom perlu mempertahankan window.opener agar skor dapat dikirim
-          // kembali ke portal. Game lain tetap memakai perlindungan noopener.
-          playLink.rel = (id === "antkingdom" || id === "rolling-ball-ultimate") ? "opener" : "noopener noreferrer";
+          // Game yang mengirim skor / reset kembali ke portal perlu mempertahankan window.opener.
+          playLink.rel = (id === "antkingdom" || id === "rolling-ball-ultimate" || id === "laundryku") ? "opener" : "noopener noreferrer";
           playLink.hidden = !info.playUrl;
           playLink.innerHTML = `${PLAY_ICON_SVG}<span>MAIN</span>`;
 
@@ -1197,6 +1196,17 @@
       }
       window.zanvoraQueuePendingScore = queuePendingScore;
 
+      function clearPendingScore(gameId) {
+        const key = String(gameId || "").toLowerCase();
+        if (!key) return;
+        const map = readJson(PENDING_SCORE_KEY, {});
+        if (key in map) {
+          delete map[key];
+          writeJson(PENDING_SCORE_KEY, map);
+        }
+      }
+      window.zanvoraClearPendingScore = clearPendingScore;
+
       function submitOrQueueScore(gameId, score) {
         const key = String(gameId || "").toLowerCase();
         const num = Number(score);
@@ -1286,7 +1296,7 @@
           playLink.style.display = "inline-flex";
           playLink.href = info.playUrl;
           // Samakan perilaku tombol MAIN di kartu dan modal detail.
-          playLink.rel = (gameId === "antkingdom" || gameId === "rolling-ball-ultimate") ? "opener" : "noopener noreferrer";
+          playLink.rel = (gameId === "antkingdom" || gameId === "rolling-ball-ultimate" || gameId === "laundryku") ? "opener" : "noopener noreferrer";
         } else { playLink.style.display = "none"; }
         renderFollowButtons();
         modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
@@ -1354,7 +1364,7 @@
         } else {
           setRecent(gameId, "Kembali ke studio");
         }
-        if (Number.isFinite(scoreVal) && scoreVal >= 0) {
+        if (Number.isFinite(scoreVal) && scoreVal > 0) {
           submitOrQueueScore(gameId, scoreVal);
         }
         if (modal.classList.contains("open")) closeModal();
@@ -1362,7 +1372,7 @@
         window.dispatchEvent(new CustomEvent("zanvora:back-to-portal", { detail: { gameId, payload, raw: msg } }));
       }
 
-      window.addEventListener("message", (event) => {
+      window.addEventListener("message", async (event) => {
         const isLocalFile = window.location.protocol === "file:";
         if (event.origin && event.origin !== "null" && !ALLOWED_ORIGINS.has(event.origin)) return;
         if (!isLocalFile && event.origin === "null") return;
@@ -1370,10 +1380,34 @@
         if (!msg || typeof msg !== "object") return;
         const isStudioGameMessage = msg.source === "ZANVORA_GAME";
         const isScoreEvent = msg.type === "leaderboard_score" || msg.action === "score_update" || msg.type === "submit_score";
+        const isResetEvent = msg.type === "reset_game_data" || msg.action === "reset_game_data";
         const isDirectBackMessage = msg.type === "back_to_portal" && (msg.game || msg.gameId);
-        if (!isStudioGameMessage && !isScoreEvent && !isDirectBackMessage) return;
+        if (!isStudioGameMessage && !isScoreEvent && !isResetEvent && !isDirectBackMessage) return;
         const gameId = normalizeGameId(msg.gameId || msg.game || "");
-        if (!gameId) return;
+        if (!gameId || !GAME_DETAILS[gameId]) return;
+
+        const targetOrigin = (event.origin && ALLOWED_ORIGINS.has(event.origin)) ? event.origin : (window.location.origin && window.location.origin !== "null" ? window.location.origin : "");
+
+        if (isResetEvent) {
+          clearPendingScore(gameId);
+          setRecent(gameId, "Data game direset");
+          let res = { ok: false, reason: "unconfigured" };
+          if (typeof window.zanvoraResetGameData === "function") {
+            res = await window.zanvoraResetGameData(gameId);
+          }
+          if (targetOrigin) {
+            try {
+              event.source?.postMessage({
+                source: "ZANVORA_PORTAL",
+                type: "sync_ack",
+                action: "reset_game_data",
+                gameId,
+                ...res
+              }, targetOrigin);
+            } catch {}
+          }
+          return;
+        }
 
         if (msg.type === "game_loaded") setRecent(gameId, "Baru dibuka");
         else if (msg.type === "level_complete") {
@@ -1445,6 +1479,7 @@
       set,
       get,
       update,
+      remove,
       onValue
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -1505,6 +1540,46 @@
     let auth = null, db = null, provider = null;
     let verifiedUsersMap = {};
     let isLoggingIn = false;
+    let authGeneration = 0;
+    let dbUnsubscribers = [];
+
+    function detachDbListeners() {
+      dbUnsubscribers.forEach((unsub) => {
+        try { if (typeof unsub === "function") unsub(); } catch (_) {}
+      });
+      dbUnsubscribers = [];
+    }
+
+    function attachDbListeners() {
+      if (!db) return;
+      detachDbListeners();
+
+      const unsubVerified = onValue(
+        ref(db, "verifiedUsers"),
+        (snap) => {
+          verifiedUsersMap = snap.exists() ? (snap.val() || {}) : {};
+          updateAuthUI();
+          renderLeaderboardTable();
+          if (profileModal.classList.contains("open")) updateProfilePreview();
+        },
+        (err) => {
+          console.warn("verifiedUsers listener:", err?.code || err?.message);
+        }
+      );
+
+      const unsubLb = onValue(
+        ref(db, "leaderboards"),
+        (snap) => {
+          leaderboardCache = snap.exists() ? snap.val() : {};
+          renderLeaderboardTable();
+        },
+        (err) => {
+          renderLeaderboardTable(`Gagal memuat peringkat: ${err?.code || err?.message}`);
+        }
+      );
+
+      dbUnsubscribers.push(unsubVerified, unsubLb);
+    }
 
     const ZANVORA_VERIFIED_SVG = `
       <span class="z-verified" title="Akun Google Terverifikasi Zanvora" aria-label="Verified">
@@ -1589,7 +1664,7 @@
       };
     }
 
-    async function loadAndSyncProfile(user) {
+    async function loadAndSyncProfile(user, gen) {
       if (!user) { currentProfile = null; updateAuthUI(); return; }
       const cached = readProfileCache(user.uid);
       currentProfile = {
@@ -1604,6 +1679,7 @@
       try {
         const userRef = ref(db, `users/${user.uid}`);
         const snap = await get(userRef);
+        if (typeof gen === "number" && gen !== authGeneration) return;
         if (snap.exists()) {
           const remote = snap.val();
           currentProfile = {
@@ -1909,7 +1985,16 @@
           <button class="btn-auth secondary" type="button" id="googleLogoutBtn">Keluar</button>
         `;
         document.getElementById("editProfileBtn")?.addEventListener("click", openProfileModal);
-        document.getElementById("googleLogoutBtn")?.addEventListener("click", () => signOut(auth));
+        document.getElementById("googleLogoutBtn")?.addEventListener("click", async () => {
+          authGeneration += 1;
+          detachDbListeners();
+          try {
+            await signOut(auth);
+            window.zanvoraShowToast?.("Berhasil keluar dari akun Google.");
+          } catch (err) {
+            window.zanvoraShowToast?.(`Gagal keluar: ${err?.code || err?.message || "unknown"}`);
+          }
+        });
         lbBanner.classList.remove("guest");
         lbBannerText.textContent = `Login Google aktif (${p.displayName} • @${p.username}). Skor terbaik dari game yang terhubung akan masuk ke peringkat.`;
         lbBanner.querySelector("#lbLoginBtn")?.remove();
@@ -1932,7 +2017,8 @@
     }
 
     window.zanvoraSubmitScore = async function (gameId, score) {
-      const normalizedId = String(gameId || "").toLowerCase();
+      const rawId = String(gameId || "").toLowerCase().trim();
+      const normalizedId = (rawId === "rollingball" || rawId === "rollingballultimate" || rawId === "rolling_ball" || rawId === "rolling-ball") ? "rolling-ball-ultimate" : rawId;
       if (!currentUser) {
         window.zanvoraQueuePendingScore?.(normalizedId, score);
         window.zanvoraShowToast?.("Login Google di portal untuk menyimpan skor ke peringkat.");
@@ -1946,11 +2032,14 @@
         return { ok: false, reason: "invalid_score" };
       }
 
+      const gen = authGeneration;
+      const uid = currentUser.uid;
       const p = getActiveProfile();
-      const scoreRef = ref(db, `leaderboards/${normalizedId}/${currentUser.uid}`);
+      const scoreRef = ref(db, `leaderboards/${normalizedId}/${uid}`);
 
       try {
         const snap = await get(scoreRef);
+        if (gen !== authGeneration) return { ok: false, reason: "auth_changed" };
         const oldValue = snap.exists() ? snap.val() : null;
         const prevScore = Number(oldValue?.score ?? oldValue ?? 0);
         const bestScore = Math.max(0, Number.isFinite(prevScore) ? prevScore : 0, Math.round(numericScore));
@@ -1964,11 +2053,45 @@
           score: bestScore,
           updatedAt: Date.now()
         });
+        window.zanvoraClearPendingScore?.(normalizedId);
         window.zanvoraShowToast?.(`Skor ${gameDetails[normalizedId].title} tersimpan ke peringkat.`);
         return { ok: true, score: bestScore };
       } catch (err) {
         const msg = err?.code || err?.message || "permission_denied";
         window.zanvoraShowToast?.(`Gagal simpan skor: ${msg}`);
+        return { ok: false, reason: msg };
+      }
+    };
+
+    window.zanvoraResetGameData = async function (gameId) {
+      const rawId = String(gameId || "").toLowerCase().trim();
+      const normalizedId = (rawId === "rollingball" || rawId === "rollingballultimate" || rawId === "rolling_ball" || rawId === "rolling-ball") ? "rolling-ball-ultimate" : rawId;
+      window.zanvoraClearPendingScore?.(normalizedId);
+
+      if (!currentUser) {
+        return { ok: false, reason: "guest" };
+      }
+      if (!isConfigured || !db || !gameDetails[normalizedId]) {
+        return { ok: false, reason: "unconfigured" };
+      }
+
+      const gen = authGeneration;
+      const uid = currentUser.uid;
+      const scoreRef = ref(db, `leaderboards/${normalizedId}/${uid}`);
+      const now = Date.now();
+
+      try {
+        await remove(scoreRef);
+        if (gen !== authGeneration) return { ok: false, reason: "auth_changed" };
+        if (leaderboardCache && leaderboardCache[normalizedId]) {
+          delete leaderboardCache[normalizedId][uid];
+        }
+        renderLeaderboardTable();
+        window.zanvoraShowToast?.(`Data peringkat ${gameDetails[normalizedId].title} berhasil direset.`);
+        return { ok: true, uid, resetAt: now };
+      } catch (err) {
+        const msg = err?.code || err?.message || "permission_denied";
+        window.zanvoraShowToast?.(`Gagal reset data: ${msg}`);
         return { ok: false, reason: msg };
       }
     };
@@ -2018,8 +2141,13 @@
           });
 
         onAuthStateChanged(auth, async (user) => {
+          authGeneration += 1;
+          const gen = authGeneration;
           currentUser = user || null;
-          await loadAndSyncProfile(currentUser);
+          detachDbListeners();
+          attachDbListeners();
+          await loadAndSyncProfile(currentUser, gen);
+          if (gen !== authGeneration) return;
           window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
           if (currentUser) {
             try {
@@ -2037,30 +2165,6 @@
             } catch {}
           }
         });
-
-        onValue(
-          ref(db, "verifiedUsers"),
-          (snap) => {
-            verifiedUsersMap = snap.exists() ? (snap.val() || {}) : {};
-            updateAuthUI();
-            renderLeaderboardTable();
-            if (profileModal.classList.contains("open")) updateProfilePreview();
-          },
-          (err) => {
-            console.warn("verifiedUsers listener:", err?.code || err?.message);
-          }
-        );
-
-        onValue(
-          ref(db, "leaderboards"),
-          (snap) => {
-            leaderboardCache = snap.exists() ? snap.val() : {};
-            renderLeaderboardTable();
-          },
-          (err) => {
-            renderLeaderboardTable(`Gagal memuat peringkat: ${err?.code || err?.message}`);
-          }
-        );
       } catch (err) {
         const msg = `Error init Firebase: ${err?.code || err?.message || "unknown"}`;
         renderLeaderboardTable(msg);
