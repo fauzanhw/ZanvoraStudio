@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>LaundryKu V35 - by Zanvora Studio</title>
+<title>LaundryKu - by Zanvora Studio</title>
 <meta name="claude:search" content="Game simulasi bisnis laundry 3D lengkap. Pemain mengelola mesin cuci, pengering, setrika, stok deterjen/pewangi, layanan cuci sepatu & karpet, mini-game lipat/setrika, karyawan, cabang, efek partikel gelembung & uap 3D, log aktivitas harian, riwayat transaksi, serta penempatan & rotasi furnitur 3D bebas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -113,7 +113,7 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 <body>
 <div class="top">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-  <h1>🧺 <span id="ttl">LaundryKu - by Zanvora Studio</span> <small style="font-size:11px;color:var(--mu)">V35</small></h1>
+  <h1>🧺 <span id="ttl">LaundryKu - by Zanvora Studio</span></h1>
   <div class="spd-pill" id="spdCtrl" title="Kecepatan Waktu Game">
     <button type="button" data-spd="0" id="spd0">⏸️</button>
     <button type="button" data-spd="1" id="spd1" class="on">1x</button>
@@ -221,10 +221,10 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 <div class="sh row"><span>🔠 Ukuran huruf</span><button class="s" id="fs"></button></div>
 <div class="sh"><b>💾 Data permainan</b><div class="mu" id="savestatus">Autosave aktif setiap 5 detik.</div><div class="row" style="margin-top:8px"><button class="s" id="saveNow">Simpan sekarang</button><button class="s" id="backup">Ekspor backup</button></div><div style="margin-top:8px"><label class="mu" for="restoreFile">Pulihkan backup (.json)</label><input id="restoreFile" type="file" accept="application/json,.json" style="width:100%;margin-top:5px"></div></div>
 <div class="sh row"><span class="mu" id="ach"></span><button id="rst" style="background:var(--bad)">Reset game</button></div>
-<details class="sh gd"><summary><b>📖 Panduan singkat V35</b></summary><ol>
+<details class="sh gd"><summary><b>📖 Panduan singkat</b></summary><ol>
 <li><b>Mode Bermain & Portal Zanvora Studio:</b> pilih <b>Mode Karir</b> (modal awal Rp100.000, tantangan bisnis penuh &amp; <b>masuk papan peringkat Zanvora</b>) atau <b>Mode Sandbox</b> (modal awal Rp50.000.000, bebas eksperimen &amp; tidak masuk peringkat) dengan slot simpanan terpisah. Gunakan tombol <b>🏠 Portal</b> untuk kembali ke Portal Zanvora Studio tanpa kehilangan progres.</li>
 <li><b>Sistem Langganan Korporat / Kontrak Rutin:</b> buka tab <b>📑 Kontrak</b> di HP untuk menerima kontrak cucian bervolume besar dari <b>Kos-kosan (Kampus)</b>, <b>Hotel/Tenant (Mal)</b>, atau <b>Maskapai/Kru (Bandara)</b>. Selesaikan sebelum jam tenggat untuk bayaran besar, atau kena penalti denda & turun reputasi jika telat.</li><li><b>Pencahayaan Siang-Malam & Lampu Indoor Otomatis:</b> langit berubah dari pagi (08:00), sore jingga, hingga malam (22:00). Menjelang malam (sekitar <b>16:00–18:00</b>) <b>lampu plafon toko</b>, lampu gudang, papan nama, dan lampu jalan menyala bertahap otomatis; saat hujan lebat lampu ikut redup-menyala, dan padam total saat <b>Blackout</b>. Hujan hanya di area luar tanpa membasahi interior.</li>
-<li><b>Gudang Belakang & Pintu Akses (baru V35):</b> pintu gudang kini terlihat jelas di dinding belakang toko (celah di antara mesin cuci &amp; pengering), lengkap dengan plakat <b>GUDANG STOK</b>. Pintu terbuka otomatis saat toko buka; <b>ketuk pintu</b> di tampilan 3D untuk buka/tutup sekaligus cek stok deterjen &amp; pewangi. Upgrade <b>Rak Gudang</b> memperbesar ruangan gudang.</li><li><b>Jam Operasional, Arus Pelanggan, Parkir & Cuaca:</b> buka toko pukul <b>08:00</b> hingga tutup <b>22:00</b>. Jam yang berjalan memengaruhi arus kunjungan (ramai di <b>Pagi 08:30–10:30</b>, <b>Siang 12:00–14:00</b>, dan puncak <b>Sore 16:30–20:00</b>; lengang di sore/malam), lengkap dengan animasi mobil & motor keluar-masuk area parkir khusus, hujan di luar toko saat musim hujan tanpa membasahi interior, serta jam dinding 3D yang berdetak sesuai waktu permainan.</li>
+<li><b>Gudang Belakang & Pintu Akses:</b> pintu gudang kini terlihat jelas di dinding belakang toko (celah di antara mesin cuci &amp; pengering), lengkap dengan plakat <b>GUDANG STOK</b>. Pintu terbuka otomatis saat toko buka; <b>ketuk pintu</b> di tampilan 3D untuk buka/tutup sekaligus cek stok deterjen &amp; pewangi. Upgrade <b>Rak Gudang</b> memperbesar ruangan gudang.</li><li><b>Jam Operasional, Arus Pelanggan, Parkir & Cuaca:</b> buka toko pukul <b>08:00</b> hingga tutup <b>22:00</b>. Jam yang berjalan memengaruhi arus kunjungan (ramai di <b>Pagi 08:30–10:30</b>, <b>Siang 12:00–14:00</b>, dan puncak <b>Sore 16:30–20:00</b>; lengang di sore/malam), lengkap dengan animasi mobil & motor keluar-masuk area parkir khusus, hujan di luar toko saat musim hujan tanpa membasahi interior, serta jam dinding 3D yang berdetak sesuai waktu permainan.</li>
 <li><b>Alur Layanan & Mini-Game Setrika:</b> ketuk kartu antrean atau mesin 3D: <b>Cuci</b> (deterjen) → <b>Keringkan</b> (pewangi) → <b>Setrika</b> (otomatis atau <b>⚡ Setrika</b> untuk mini-game instan + bonus tip) → <b>Serahkan</b>.</li>
 <li><b>Keausan, Kerusakan & Servis:</b> kondisi mesin cuci, pengering, dan meja setrika menurun saat dipakai. Di bawah <b>40%</b> unit berisiko <b>💥 RUSAK</b> dan wajib diservis (🔧) sebelum bisa digunakan lagi.</li>
 <li><b>Tata Ruang 3D & Dekorasi Anti-Tabrakan:</b> upgrade <b>Gedung</b> & <b>Ruang Tunggu</b> memperluas toko 3D serta membuka <b>slot dekorasi fisik</b> di lantai & dinding. Dekorasi otomatis bergeser ke slot kosong aman tanpa menabrak mesin, kursi, staf, jalur pintu gudang, atau kaca/pintu. <b>Pelanggan kini berjalan memutar</b> dekorasi, mesin, kasir, dan meja, tidak lagi menembus perabot fisik.</li>
@@ -261,7 +261,7 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 
 <div id="start" style="position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px">
   <div class="box" style="max-width:380px;width:100%">
-    <h1 style="margin-bottom:4px">🧺 LaundryKu V35 - by Zanvora Studio</h1>
+    <h1 style="margin-bottom:4px">🧺 LaundryKu - by Zanvora Studio</h1>
     <p class="mu" style="margin-top:0">Pilih mode bermain atau lanjutkan progres yang tersimpan.</p>
     <div id="resumeBox" class="sh" style="display:none;border-left:4px solid var(--ok);margin-bottom:10px">
       <div class="row" style="margin-bottom:6px"><b>💾 Slot Progres Tersimpan</b><span class="mu">Terpisah per mode</span></div>
@@ -347,18 +347,27 @@ let _zvLastSentScore = 0;
 function calcLaundryCareerScore(){
   const rev = Math.max(0, Number(S.total) || 0);
   const srv = Math.max(0, Number(S.served) || 0);
-  return Math.round(rev * 0.1 + srv * 25);
+  const bestPrev = Math.max(0, ...(Array.isArray(BEST) ? BEST.map(b => Number(b.total) || 0) : []));
+  const baseRev = Math.max(rev, bestPrev);
+  const raw = Math.round(baseRev * 0.1 + srv * 25);
+  return Number.isFinite(raw) ? Math.max(0, raw) : 0;
 }
 function _zvPostToPortal(msg){
   const targets = [window.parent, window.opener].filter((w) => w && w !== window);
   let sent = false;
   targets.forEach((target) => {
+    let posted = false;
     ZV_ALLOWED_ORIGINS.forEach((origin) => {
+      if (!origin || origin === "null") return;
       try {
         target.postMessage(msg, origin);
+        posted = true;
         sent = true;
       } catch (e) {}
     });
+    if (!posted) {
+      try { target.postMessage(msg, "*"); sent = true; } catch (e) {}
+    }
   });
   return sent;
 }
@@ -616,7 +625,7 @@ function returnToZanvoraPortal(){
   saveGame();
   try{
     if(window.parent && window.parent!==window){
-      window.parent.postMessage({type:"back_to_portal",game:"LaundryKu"},"*");
+      window.parent.postMessage({source:"ZANVORA_GAME",type:"back_to_portal",game:"LaundryKu",gameId:"laundryku",uid:_zvActiveUid||null,score:S.gameMode==="career"?calcLaundryCareerScore():0},"*");
       toast("🏠 Kembali ke Portal Zanvora Studio...");
       return;
     }
@@ -898,9 +907,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let BEST=[];try{BEST=JSON.parse(localStorage.getItem(bestKey())||"[]")}catch(e){}
 function saveBest(){
   if(S.gameMode!=="career"||!S.name||!S.total)return;
+  const tot=Math.max(0,Math.round(Number(S.total)||0));
   const e=BEST.find(x=>x.id===S.rid);
-  if(e){e.total=Math.round(S.total);e.day=S.day}
-  else BEST.push({id:S.rid,n:S.name,total:Math.round(S.total),day:S.day});
+  if(e){e.total=Math.max(Number(e.total)||0,tot);e.day=Math.max(Number(e.day)||0,S.day)}
+  else BEST.push({id:S.rid,n:S.name,total:tot,day:S.day});
   BEST.sort((a,b)=>b.total-a.total);BEST=BEST.slice(0,5);
   try{localStorage.setItem(bestKey(),JSON.stringify(BEST))}catch(e){}
 }
@@ -2119,7 +2129,7 @@ document.getElementById("fs").onclick=()=>{const a=[.9,1,1.15,1.3],i=a.indexOf(S
 document.addEventListener("click",()=>{if(S.mus&&!MT)startMus()});
 function saveGame(){try{if(!S.name)return true;localStorage.setItem(modeKey(S.gameMode),JSON.stringify(S));if(_zvActiveUid)localStorage.setItem(_zvScopeKey("laundryMigratedV35"),"1");const e=document.getElementById("savestatus");if(e)e.textContent="Tersimpan ("+(S.gameMode==="sandbox"?"Sandbox":"Karir")+") · "+new Date().toLocaleTimeString("id-ID");return true}catch(e){toast("Penyimpanan gagal: ruang browser mungkin penuh");return false}}
 document.getElementById("saveNow").onclick=()=>{if(saveGame())toast("💾 Game berhasil disimpan")};
-document.getElementById("backup").onclick=()=>{try{const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="laundryku-v35-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup berhasil diekspor") }catch(e){toast("Gagal membuat backup")}};
+document.getElementById("backup").onclick=()=>{try{const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="laundryku-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup berhasil diekspor") }catch(e){toast("Gagal membuat backup")}};
 document.getElementById("restoreFile").onchange=e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  const r=new FileReader();
@@ -2166,7 +2176,7 @@ render();
 <script type="module">
 (async()=>{
  const host=document.getElementById('threeScene'),fallback=document.getElementById('scene');
- host.innerHTML='<div class="loadmsg">Memuat interior 3D LaundryKu V35…</div>';
+ host.innerHTML='<div class="loadmsg">Memuat interior 3D LaundryKu…</div>';
  try{
   let THREE;
   try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
