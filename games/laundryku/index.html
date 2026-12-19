@@ -306,23 +306,92 @@ button.g{background:#1a7f55}button.w{background:#a96300}button.d{background:#b83
 <script>
 const KEY="laundryTycoonV1";
 const KEY_SANDBOX="laundryTycoonV1_sandbox";
-const modeKey=m=>m==="sandbox"?KEY_SANDBOX:KEY;
+const BEST_KEY_BASE="laundryBest";
+const ZV_ALLOWED_ORIGINS = [window.location.origin, "https://fauzanhw.github.io"];
+const ZV_PENDING_KEY = "zanvora_pending_scores_v1";
+
+// === ZANVORA MULTI-ACCOUNT UID ISOLATION ===
+function _zvReadInitialUid(){
+  try{
+    const qs=new URLSearchParams(window.location.search);
+    const qUid=(qs.get("uid")||qs.get("zv_uid")||"").trim();
+    if(qUid) return qUid;
+    return (localStorage.getItem("zv_active_uid")||"").trim();
+  }catch(e){return "";}
+}
+let _zvActiveUid = _zvReadInitialUid();
+function _zvScopeKey(base){
+  return _zvActiveUid ? `${base}__u_${_zvActiveUid}` : base;
+}
+const modeKey=m=>_zvScopeKey(m==="sandbox"?KEY_SANDBOX:KEY);
+const bestKey=()=>_zvScopeKey(BEST_KEY_BASE);
+const pendingKey=()=>_zvScopeKey(ZV_PENDING_KEY);
+
 function loadSlot(m){
   try{
-    const r=localStorage.getItem(modeKey(m));
+    const k=modeKey(m);
+    let r=localStorage.getItem(k);
+    // Migrasi otomatis satu kali dari save lama jika akun ini belum punya save ter-scope
+    if(!r && _zvActiveUid && !localStorage.getItem(_zvScopeKey("laundryMigratedV35"))){
+      const legacyKey=m==="sandbox"?KEY_SANDBOX:KEY;
+      const legacy=localStorage.getItem(legacyKey);
+      if(legacy){ r=legacy; }
+    }
     if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.wash))return Object.assign(fresh(),d,{gameMode:m||d.gameMode||"career"})}
   }catch(e){}
   return null;
 }
 
-// === ZANVORA PORTAL LEADERBOARD BRIDGE (HANYA MODE KARIR) ===
-const ZV_ALLOWED_ORIGINS = [window.location.origin, "https://fauzanhw.github.io"];
-const ZV_PENDING_KEY = "zanvora_pending_scores_v1";
+// === ZANVORA PORTAL LEADERBOARD & DATABASE SYNC BRIDGE (HANYA MODE KARIR) ===
 let _zvLastSentScore = 0;
 function calcLaundryCareerScore(){
   const rev = Math.max(0, Number(S.total) || 0);
   const srv = Math.max(0, Number(S.served) || 0);
   return Math.round(rev * 0.1 + srv * 25);
+}
+function _zvPostToPortal(msg){
+  const targets = [window.parent, window.opener].filter((w) => w && w !== window);
+  let sent = false;
+  targets.forEach((target) => {
+    ZV_ALLOWED_ORIGINS.forEach((origin) => {
+      try {
+        target.postMessage(msg, origin);
+        sent = true;
+      } catch (e) {}
+    });
+  });
+  return sent;
+}
+function _zvClearPendingForLaundry(){
+  try{
+    const pk=pendingKey();
+    const list=JSON.parse(localStorage.getItem(pk)||"[]");
+    const filtered=list.filter(item=>item && item.gameId!=="laundryku");
+    localStorage.setItem(pk, JSON.stringify(filtered));
+  }catch(e){}
+}
+function _zvFlushPendingScores(){
+  if(!_zvActiveUid) return;
+  try{
+    const pk=pendingKey();
+    const list=JSON.parse(localStorage.getItem(pk)||"[]");
+    if(!Array.isArray(list)||!list.length) return;
+    const remain=[];
+    list.forEach(item=>{
+      if(!item || item.gameId!=="laundryku"){ remain.push(item); return; }
+      if(item.uid && item.uid!==_zvActiveUid){ remain.push(item); return; }
+      const sent=_zvPostToPortal({
+        source:"ZANVORA_GAME",
+        type:"submit_score",
+        gameId:"laundryku",
+        uid:_zvActiveUid,
+        score:Math.round(Number(item.score)||0),
+        payload:item.payload||{mode:"career",flushed:true}
+      });
+      if(!sent) remain.push(item);
+    });
+    localStorage.setItem(pk, JSON.stringify(remain.slice(-20)));
+  }catch(e){}
 }
 function zanvoraPushCareerScore(gameId, score, extraPayload = {}, force = false){
   if (S.gameMode !== "career") return false;
@@ -335,31 +404,68 @@ function zanvoraPushCareerScore(gameId, score, extraPayload = {}, force = false)
     source: "ZANVORA_GAME",
     type: "submit_score",
     gameId,
+    uid: _zvActiveUid || null,
     score: numericScore,
-    payload: extraPayload
+    payload: Object.assign({}, extraPayload, { uid: _zvActiveUid || null, syncedAt: Date.now() })
   };
 
-  const targets = [window.parent, window.opener].filter((w) => w && w !== window);
-  let sent = false;
-
-  targets.forEach((target) => {
-    ZV_ALLOWED_ORIGINS.forEach((origin) => {
-      try {
-        target.postMessage(msg, origin);
-        sent = true;
-      } catch (e) {}
-    });
-  });
-
+  const sent = _zvPostToPortal(msg);
   if (!sent) {
     try {
-      const list = JSON.parse(localStorage.getItem(ZV_PENDING_KEY) || "[]");
-      list.push({ gameId, score: numericScore, savedAt: Date.now() });
-      localStorage.setItem(ZV_PENDING_KEY, JSON.stringify(list.slice(-20)));
+      const pk = pendingKey();
+      const list = JSON.parse(localStorage.getItem(pk) || "[]");
+      list.push({ gameId, uid: _zvActiveUid || null, score: numericScore, payload: msg.payload, savedAt: Date.now() });
+      localStorage.setItem(pk, JSON.stringify(list.slice(-20)));
     } catch (e) {}
   }
   return sent;
 }
+function zanvoraPushResetToPortal(mode){
+  _zvLastSentScore = 0;
+  _zvClearPendingForLaundry();
+  return _zvPostToPortal({
+    source: "ZANVORA_GAME",
+    type: "reset_game_data",
+    gameId: "laundryku",
+    uid: _zvActiveUid || null,
+    mode: mode || "all",
+    score: 0,
+    resetAt: Date.now()
+  });
+}
+function _zvApplyAuthAccount(newUid){
+  const clean=(newUid||"").trim();
+  if(clean===_zvActiveUid) return;
+  _zvActiveUid=clean;
+  try{
+    if(clean) localStorage.setItem("zv_active_uid", clean);
+    else localStorage.removeItem("zv_active_uid");
+  }catch(e){}
+  _zvLastSentScore=0;
+  try{ BEST=JSON.parse(localStorage.getItem(bestKey())||"[]"); }catch(e){ BEST=[]; }
+  const mode=S.gameMode||"career";
+  const loaded=loadSlot(mode);
+  const o=S;
+  S=loaded?loaded:fresh();
+  S.snd=o.snd;S.mus=o.mus;S.dk=o.dk;S.pz=o.pz;S.fs=o.fs;
+  window._forceStartMenu=!loaded;
+  if(window.sync3DLayout)window.sync3DLayout();
+  if(window.refreshDecor3D)window.refreshDecor3D();
+  if(window.applyTheme3D)window.applyTheme3D(S.theme||"");
+  if(typeof render==="function")render();
+  if(clean) _zvFlushPendingScores();
+}
+window.addEventListener("message",(ev)=>{
+  const d=ev&&ev.data;
+  if(!d||typeof d!=="object")return;
+  if(d.type==="auth_state"||d.type==="zv_auth"||d.type==="portal_auth"||d.type==="set_user"){
+    _zvApplyAuthAccount(d.uid||(d.user&&d.user.uid)||"");
+  }else if(d.type==="logout"){
+    _zvApplyAuthAccount("");
+  }else if(d.type==="sync_ack"||d.type==="portal_ready"){
+    _zvFlushPendingScores();
+  }
+});
 function syncCareerScoreToPortal(force = false){
   if (S.gameMode !== "career" || !S.name) return;
   const sc = calcLaundryCareerScore();
@@ -789,14 +895,14 @@ window.locPanelHTML=function(){
 const THEMES=[["","Klasik","🧺",0],["pastel","Pastel","🌸",150000],["neon","Neon","🌌",400000],["emas","Emas","✨",1000000]];
 const OK_THEMES=["","pastel","neon","emas"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let BEST=[];try{BEST=JSON.parse(localStorage.getItem("laundryBest")||"[]")}catch(e){}
+let BEST=[];try{BEST=JSON.parse(localStorage.getItem(bestKey())||"[]")}catch(e){}
 function saveBest(){
   if(S.gameMode!=="career"||!S.name||!S.total)return;
   const e=BEST.find(x=>x.id===S.rid);
   if(e){e.total=Math.round(S.total);e.day=S.day}
   else BEST.push({id:S.rid,n:S.name,total:Math.round(S.total),day:S.day});
   BEST.sort((a,b)=>b.total-a.total);BEST=BEST.slice(0,5);
-  try{localStorage.setItem("laundryBest",JSON.stringify(BEST))}catch(e){}
+  try{localStorage.setItem(bestKey(),JSON.stringify(BEST))}catch(e){}
 }
 const FURNITURE=[
  {id:"sofa2",name:"Sofa Premium",icon:"🛋️",price:180000,reqB:1,desc:"Sofa tambahan untuk ruang tunggu."},
@@ -1806,8 +1912,25 @@ document.addEventListener("click",e=>{
 });
 
 document.getElementById("rst").onclick=()=>{
- if(!window._cf){window._cf=1;toast("Tekan Reset sekali lagi untuk mereset mode aktif");setTimeout(()=>window._cf=0,3000);return}
- window._cf=0;saveBest();const o=S,m=o.gameMode;try{localStorage.removeItem(modeKey(m))}catch(e){};S=fresh();S.snd=o.snd;S.mus=o.mus;S.dk=o.dk;S.pz=o.pz;S.fs=o.fs;window._forceStartMenu=true;if(window.sync3DLayout)window.sync3DLayout();if(window.refreshDecor3D)window.refreshDecor3D();if(window.applyTheme3D)window.applyTheme3D("");render();
+ if(!window._cf){window._cf=1;toast("Tekan Reset sekali lagi untuk reset data mode aktif & sinkron ke database");setTimeout(()=>window._cf=0,3500);return}
+ window._cf=0;
+ const o=S,m=o.gameMode;
+ try{
+   localStorage.removeItem(modeKey(m));
+   if(m==="career"){
+     localStorage.removeItem(bestKey());
+     BEST=[];
+   }
+   localStorage.setItem(_zvScopeKey("laundryMigratedV35"),"1");
+ }catch(e){}
+ if(m==="career") zanvoraPushResetToPortal("career");
+ S=fresh();S.snd=o.snd;S.mus=o.mus;S.dk=o.dk;S.pz=o.pz;S.fs=o.fs;
+ window._forceStartMenu=true;
+ if(window.sync3DLayout)window.sync3DLayout();
+ if(window.refreshDecor3D)window.refreshDecor3D();
+ if(window.applyTheme3D)window.applyTheme3D("");
+ toast(m==="career"?"🔄 Data Karir direset & disinkronkan ke database/leaderboard!":"🔄 Data Sandbox direset!");
+ render();
 };
 
 const CV=document.getElementById("scene"),X=CV.getContext("2d"),K=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||2)));
@@ -1994,7 +2117,7 @@ document.getElementById("dk").onclick=()=>{S.dk=S.dk==="auto"?"light":S.dk==="li
 document.getElementById("pz").onclick=()=>{S.pz=S.pz?0:1;render()};
 document.getElementById("fs").onclick=()=>{const a=[.9,1,1.15,1.3],i=a.indexOf(S.fs||1);S.fs=a[(i+1)%4];render()};
 document.addEventListener("click",()=>{if(S.mus&&!MT)startMus()});
-function saveGame(){try{if(!S.name)return true;localStorage.setItem(modeKey(S.gameMode),JSON.stringify(S));const e=document.getElementById("savestatus");if(e)e.textContent="Tersimpan ("+(S.gameMode==="sandbox"?"Sandbox":"Karir")+") · "+new Date().toLocaleTimeString("id-ID");return true}catch(e){toast("Penyimpanan gagal: ruang browser mungkin penuh");return false}}
+function saveGame(){try{if(!S.name)return true;localStorage.setItem(modeKey(S.gameMode),JSON.stringify(S));if(_zvActiveUid)localStorage.setItem(_zvScopeKey("laundryMigratedV35"),"1");const e=document.getElementById("savestatus");if(e)e.textContent="Tersimpan ("+(S.gameMode==="sandbox"?"Sandbox":"Karir")+") · "+new Date().toLocaleTimeString("id-ID");return true}catch(e){toast("Penyimpanan gagal: ruang browser mungkin penuh");return false}}
 document.getElementById("saveNow").onclick=()=>{if(saveGame())toast("💾 Game berhasil disimpan")};
 document.getElementById("backup").onclick=()=>{try{const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="laundryku-v35-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup berhasil diekspor") }catch(e){toast("Gagal membuat backup")}};
 document.getElementById("restoreFile").onchange=e=>{
