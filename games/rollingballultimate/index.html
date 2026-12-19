@@ -97,7 +97,7 @@ p{margin:0 0 10px;color:#cbd5e1;font-size:13px}
 .dGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .dDay{background:#0b101d;border:1px solid #1e293b;border-radius:12px;padding:7px 4px;font-size:11px}
 .dDay.cl{background:#09291d;border-color:#10b981;color:#6ee7b7}
-.dDay.td{background:#291f09;border:2px solid #facc15;color:#fde047;font-weight:800}
+.dDay.td{background:#291f09;border-color:#facc15;color:#fde047;font-weight:800}
 .setBox{background:#0b101d;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;margin:8px 0 12px;text-align:left}
 .setTop{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;color:#e2e8f0}
 .rng{width:100%;accent-color:#facc15;cursor:pointer}
@@ -241,11 +241,9 @@ body.is-playing .zanvora-back-btn{
 
 <script>
 (function () {
-  // URL portal dan folder game memakai huruf kecil sesuai struktur GitHub Pages.
   var PORTAL_URL = "https://fauzanhw.github.io/ZanvoraStudio/";
   var PORTAL_ORIGIN = "https://fauzanhw.github.io";
   var GAME_PATH = "/ZanvoraStudio/games/rollingballultimate/";
-  // ID leaderboard sengaja dipertahankan agar data dan progres online lama tidak berubah.
   var GAME_ID = "rolling-ball-ultimate";
 
   function notifyPortal(type, payload) {
@@ -267,8 +265,6 @@ body.is-playing .zanvora-back-btn{
   }
 
   function returnToStudio() {
-    // Simpan aktivitas langsung agar tetap terbaca portal meskipun game dibuka
-    // melalui tab baru dengan rel="noopener".
     try {
       var activityKey = "zanvora_recent_activity_v1";
       var activityMap = {};
@@ -298,10 +294,8 @@ body.is-playing .zanvora-back-btn{
       localStorage.setItem(activityKey, JSON.stringify(activityMap));
     } catch (e) {}
 
-    // Tetap kirim bridge untuk mode iframe/opener yang mengizinkan komunikasi.
     notifyPortal("back_to_portal");
 
-    // Navigasi langsung ke portal.
     try {
       if (window.top) {
         window.top.location.href = PORTAL_URL;
@@ -363,6 +357,39 @@ function formatFbError(err){
 }
 
 var db=null,usr=null,apSkFn=null,anonSigningIn=false;
+var rtdbListeners=[],authGen=0,lastBoundUid='';
+
+function bindLbListener(gen){
+  if(!db)return;
+  var ref=db.ref('leaderboards/rolling-ball-ultimate').orderByChild('score').limitToLast(20);
+  var cb=function(s){
+    if(gen!==authGen)return;
+    if(!$('pLb').classList.contains('hidden'))renderLbSnapshot(s);
+  };
+  var onErr=function(){};
+  ref.on('value',cb,onErr);
+  rtdbListeners.push({ref:ref,ev:'value',cb:cb});
+}
+
+function detachRtdbListeners(){
+  authGen+=1;
+  while(rtdbListeners.length>0){
+    var item=rtdbListeners.pop();
+    try{item.ref.off(item.ev,item.cb)}catch(e){}
+  }
+}
+
+window.addEventListener('message',function(ev){
+  var d=ev&&ev.data;
+  if(!d||typeof d!=='object')return;
+  if(d.type==='zanvora_session_cleared'){
+    detachRtdbListeners();
+    lastBoundUid='';
+    usr=null;
+    try{localStorage.removeItem('zanvora_active_session')}catch(e){}
+    try{sessionStorage.removeItem('zanvora_active_session')}catch(e){}
+  }
+});
 
 function getPlayerId(){
   if(usr&&usr.uid)return usr.uid;
@@ -397,7 +424,6 @@ function loadLegacyProgress(){
   }
   mergeSkins(gS('rbu_owned_skins','["classic"]'));
 
-  // Gabungkan progres lama dari format rbu_g_* atau rbu_u_* agar tidak ada yang hilang
   try{
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i)||'';
@@ -741,24 +767,29 @@ function executeSync(id,onDone){
   var fallbackName='Pemain-'+String(id).slice(0,5);
   var authUser=(window.firebase&&firebase.auth)?firebase.auth().currentUser:usr;
   var safeName=(ST.nick||(authUser&&authUser.displayName)||fallbackName).replace(/[<>]/g,'').slice(0,16)||fallbackName;
-  var lbPayload={
-    name:safeName,
-    score:safeScore,
-    unlocked:safeUnl,
-    totalCoins:safeCo,
-    photoURL:(authUser&&typeof authUser.photoURL==='string')?authUser.photoURL:'',
-    updatedAt:Date.now()
-  };
-  try{
-    db.ref('leaderboards/rolling-ball-ultimate/'+id).set(lbPayload).then(function(){
-      if(!$('pLb').classList.contains('hidden'))loadLb();
-      if(onDone)onDone(true,'',null);
-    }).catch(function(err){
-      if(onDone)onDone(false,formatFbError(err),err);
-    });
-  }catch(e){
-    if(onDone)onDone(false,formatFbError(e),e);
-  }
+  var photo=(authUser&&typeof authUser.photoURL==='string'&&authUser.photoURL.length<=500)?authUser.photoURL:'';
+  var ref=db.ref('leaderboards/rolling-ball-ultimate/'+id);
+
+  ref.once('value').then(function(snap){
+    var prev=snap.val()||{};
+    var prevScore=typeof prev.score==='number'&&isFinite(prev.score)?prev.score:0;
+    var bestScore=Math.max(prevScore,safeScore);
+    var bestUnl=Math.max(typeof prev.unlocked==='number'?prev.unlocked:1,safeUnl);
+    var bestCo=bestScore>prevScore?safeCo:Math.max(typeof prev.totalCoins==='number'?prev.totalCoins:0,safeCo);
+    var lbPayload={
+      name:safeName,
+      score:bestScore,
+      unlocked:bestUnl,
+      totalCoins:bestCo,
+      updatedAt:Date.now()
+    };
+    if(photo)lbPayload.photoURL=photo;
+    return ref.update(lbPayload);
+  }).then(function(){
+    if(onDone)onDone(true,'',null);
+  }).catch(function(err){
+    if(onDone)onDone(false,formatFbError(err),err);
+  });
 }
 
 function syncFb(onDone){
@@ -799,6 +830,29 @@ function saveNick(){
   goHome();
 }
 
+function renderLbSnapshot(s){
+  var l=$('lbList');
+  var myId=getActiveLeaderboardId();
+  var myScore=computePortalScore();
+  var myName=(ST.nick||('Pemain-'+String(myId).slice(0,5))).replace(/[<>]/g,'').slice(0,16)||'Pemain';
+  var localEntry='<div class="lbRow me"><span><b>#1</b> '+myName+' (Kamu)</span><span>Lv.'+ST.unl+' • '+myScore.toLocaleString('id-ID')+' pts</span></div>';
+  var a=[];
+  s.forEach(function(c){
+    var d=c.val();
+    if(d){
+      var p=parseScoreEntry(d);
+      p.uid=c.key;
+      a.push(p);
+    }
+  });
+  a.sort(function(x,y){return(y.score-x.score)||(y.unlocked-x.unlocked)||(y.totalCoins-x.totalCoins)});
+  var top10=a.slice(0,10);
+  l.innerHTML=top10.map(function(x,i){
+    var me=x.uid===myId;
+    return'<div class="lbRow'+(me?' me':'')+'"><span><b>#'+(i+1)+'</b> '+x.name+(me?' (Kamu)':'')+'</span><span>Lv.'+x.unlocked+' • '+x.score.toLocaleString('id-ID')+' pts</span></div>';
+  }).join('')||localEntry;
+}
+
 function loadLb(){
   var l=$('lbList');
   var myId=getActiveLeaderboardId();
@@ -812,21 +866,7 @@ function loadLb(){
   }
   l.innerHTML='<p>Memuat...</p>';
   db.ref('leaderboards/rolling-ball-ultimate').orderByChild('score').limitToLast(20).once('value').then(function(s){
-    var a=[];
-    s.forEach(function(c){
-      var d=c.val();
-      if(d){
-        var p=parseScoreEntry(d);
-        p.uid=c.key;
-        a.push(p);
-      }
-    });
-    a.sort(function(x,y){return(y.score-x.score)||(y.unlocked-x.unlocked)||(y.totalCoins-x.totalCoins)});
-    var top10=a.slice(0,10);
-    l.innerHTML=top10.map(function(x,i){
-      var me=x.uid===myId;
-      return'<div class="lbRow'+(me?' me':'')+'"><span><b>#'+(i+1)+'</b> '+x.name+(me?' (Kamu)':'')+'</span><span>Lv.'+x.unlocked+' • '+x.score.toLocaleString('id-ID')+' pts</span></div>';
-    }).join('')||localEntry;
+    renderLbSnapshot(s);
   }).catch(function(err){
     var detail=formatFbError(err);
     l.innerHTML='<p style="font-size:12px;color:#fbbf24">Gagal memuat online ('+detail+'). Data lokal:</p>'+localEntry;
@@ -853,7 +893,20 @@ addScr('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',funct
         });
         db=firebase.database();
         firebase.auth().onAuthStateChanged(function(u){
-          if(u){usr=u;}else{ensureSilentAuth();}
+          var nextUid=u&&u.uid?u.uid:'';
+          if(nextUid!==lastBoundUid){
+            detachRtdbListeners();
+            lastBoundUid=nextUid;
+            if(nextUid){
+              usr=u;
+              bindLbListener(authGen);
+            }else{
+              usr=null;
+              ensureSilentAuth();
+            }
+          }else if(u){
+            usr=u;
+          }
         });
       }catch(e){}
     });
