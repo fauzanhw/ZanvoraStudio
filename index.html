@@ -366,7 +366,10 @@ dialog :is(input,textarea,select){display:block;width:100%;padding:10px;margin-t
 dialog button.btn{background:#693be2;color:white}
 dialog .dismiss{position:absolute;right:12px;top:12px;font-size:24px;width:42px;height:42px}
 dialog p{font-size:13px;color:var(--dim);line-height:1.6}
-#draft{margin-top:12px}
+#legacyBox{border:1px solid var(--edge);padding:12px;border-radius:14px;margin:12px 0}#legacyBox summary{cursor:pointer;font-weight:700}#legacyBox textarea{width:100%;display:block;margin:8px 0}#gameReviews{overflow-wrap:anywhere;border-bottom:1px solid var(--edge);padding-bottom:12px}#gameReviews a{color:var(--tone);text-decoration:underline}
+#gameCount{color:var(--tone)}#reviewList{max-height:42vh;overflow:auto}#reviewList button{margin:4px 0}#gameLatest{overflow-wrap:anywhere}
+.game .art.community{display:grid;place-items:center;background:radial-gradient(circle at 80% 0%,#8569ff,transparent 65%),linear-gradient(135deg,#10152e,#4838ac);color:white}
+.community strong{font-size:clamp(19px,3vw,28px);letter-spacing:-.04em;max-width:85%;overflow-wrap:anywhere;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 [data-dark]{color-scheme:dark;--paper:#211f35;--edge:#413e57;--soft:#393057;--dim:#c0bbd8;--tone:#bfabff;--ink:#f7f6ff}
 [data-dark] body{background:#131221}
 [data-dark] :is(header,main,footer){--muted:var(--dim);--cyan:var(--tone);--line:var(--edge)}
@@ -626,13 +629,13 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
           <button class="btn-auth" type="button" id="googleLoginBtn">Masuk dengan Google</button>
         </div>
 <button type="button" id="zaProfileAdmin" hidden>⚙️ Dashboard Admin</button>
-<button type="button" id="zaCheck" hidden>Cek akses admin · v1.5</button>
+<button type="button" id="zaCheck" hidden>Cek akses admin · v1.7</button>
 <small id="loginStatus" role="status" style="display:block;overflow-wrap:anywhere"></small><hr>
 <button data-view="saved"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Game disimpan</button>
 <button data-view="suggest"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 21L3 12C-3 4 8 0 12 7C16 0 27 4 21 12Z"/></svg>Cocok buat kamu</button>
 <button data-view="recent"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>Terakhir dibuka</button>
 <button data-view="reviews"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h18v14H9l-6 5zM8 8h8m-8 4h5"/></svg>Ulasan saya</button><hr>
-<button id="register"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10Q21 5 22 18Q22 22 16 16H8Q2 22 2 18Q3 5 7 5M6 11h4M8 9v4M15 10h.5M18 12h.5"/></svg>Punya game? Daftarkan</button>
+<button id="register"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10Q21 5 22 18Q22 22 16 16H8Q2 22 2 18Q3 5 7 5M6 11h4M8 9v4M15 10h.5M18 12h.5"/></svg>Daftarkan Game</button>
 <button id="night" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 14A10 10 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg>Mode gelap<i></i></button>
 </div></div>
       </div>
@@ -645,10 +648,10 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <label>Ulasan<textarea rows="4" required maxlength="500" name="comment"></textarea></label>
 <button class="btn">Simpan ulasan</button> <button type="button" id="erase">Hapus</button></form></dialog>
 <dialog id="submission" aria-labelledby="submitTitle"><button class="dismiss" aria-label="Tutup">×</button><h2 id="submitTitle">Daftarkan game</h2>
-<p>Ajukan game milikmu untuk ditinjau Zanvora Studio. Kirim draf lewat chat setelah mengisi formulir ini.</p>
-<form id="submitForm"><label>Nama game<input name="title" required maxlength="90"></label><label>Developer atau studio<input name="dev" required maxlength="80"></label><label>Tautan game<input name="url" required type="url" placeholder="https://" pattern="https://.+" maxlength="400"></label><label>Deskripsi singkat<textarea name="description" required maxlength="400"></textarea></label>
-<button class="btn">Salin draf pengajuan</button></form>
-<textarea hidden readonly id="draft" aria-label="Draf pengajuan" rows="4"></textarea><p id="help" role="status"></p><button class="btn" id="openChat" hidden>Buka chat Zanvora</button></dialog>
+<p>Ajukan game milikmu untuk ditinjau Zanvora Studio. Pengajuan langsung masuk ke Dashboard Admin untuk ditinjau. Maksimal satu pengajuan setiap 5 menit.</p>
+<form id="submitForm"><label>Nama game<input name="title" required maxlength="90"></label><label>Developer atau studio<input name="dev" required maxlength="80"></label><label>Genre<input name="genre" required maxlength="36" placeholder="Contoh: Puzzle"></label><label>Tautan game<input name="url" required type="url" placeholder="https://" pattern="https://.+" maxlength="400"></label><label>Deskripsi singkat<textarea name="description" required maxlength="400"></textarea></label>
+<button class="btn" id="sendGame" type="submit">Kirim pengajuan</button></form>
+<p id="help" role="status"></p><p id="gameLatest" role="status"></p></dialog>
 <main>
     <section class="hero wrap" id="home">
       <div class="hero-copy">
@@ -690,13 +693,19 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <dialog class="za-dialog" id="zaOrderDialog"><h2>📢 Pasang Iklan Zanvora</h2><p class="za-note">Pilih durasi, isi detail, lalu bayar dengan QRIS. Aktivasi setelah pembayaran diperiksa admin.</p>
 <form id="zaOrderForm"><div class="za-plans" id="zaPlans"></div><label for="zaTitle">Judul game / brand</label><input id="zaTitle" maxlength="70" required><label for="zaUrl">Link tujuan (https://)</label><input id="zaUrl" type="url" placeholder="https://" required><label for="zaDescription">Deskripsi singkat</label><textarea id="zaDescription" maxlength="220" required></textarea><label for="zaImage">Gambar banner (JPG/PNG/WebP, maks. 300 KB setelah kompresi)</label><input id="zaImage" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Gunakan gambar yang kamu miliki hak penggunaannya.</p><h3>Pembayaran QRIS</h3><img class="za-qris" id="zaQrImage" alt="QRIS pembayaran Zanvora"><p id="zaPaySummary" style="text-align:center;font-weight:700"></p><p class="za-note">Penerima QRIS: Warung Minuman Fauza... Periksa nama penerima saat membayar. QRIS statis: masukkan nominal sesuai paket secara manual.</p><label for="zaProof">Bukti pembayaran (JPG/PNG/WebP)</label><input id="zaProof" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Bukti transfer bukan konfirmasi otomatis. Admin memeriksa dana masuk sebelum menyetujui.</p><p id="zaWait" class="za-note">Maksimal satu pesanan setiap 5 menit per akun.</p><p id="zaOrderStatus" class="za-status" role="status"></p><div class="za-actions"><button type="button" class="za-btn za-outline" id="zaOrderClose">Batal</button><button type="submit" class="za-btn" id="zaSubmit">Kirim Pesanan</button></div></form></dialog>
 <dialog class="za-dialog" id="zaCheckDialog" aria-labelledby="zaCheckTitle">
-<h2 id="zaCheckTitle">Akses admin · v1.5</h2>
+<h2 id="zaCheckTitle">Akses admin · v1.7</h2>
 <p id="zaIdentity" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 <p id="zaReason" role="status"></p>
 <div class="za-actions"><button class="za-btn" id="zaRetry">Periksa ulang</button>
 <button class="za-btn" id="zaEnter" hidden>Buka dashboard</button>
 <button class="za-btn za-outline" id="zaDismiss">Tutup</button></div></dialog>
-<dialog class="za-dialog" id="zaAdminDialog"><h2>👑 Dashboard Zanvora Ads</h2><p class="za-note">Khusus akun admin terverifikasi. Pastikan dana benar-benar masuk sebelum menyetujui pesanan.</p><div id="zaAdminStatus" class="za-status"></div><h3>Pengaturan QRIS</h3><img class="za-qris" id="zaAdminQr" alt="QRIS aktif"><label for="zaQrFile">Ganti gambar QRIS</label><input type="file" id="zaQrFile" accept="image/png,image/jpeg,image/webp"><button class="za-btn" id="zaSaveQr">Simpan QRIS</button><h3>Harga Paket</h3><div id="zaPriceSettings"></div><button class="za-btn" id="zaSavePrices">Simpan Harga</button><h3>Pesanan & Banner</h3><div id="zaOrders"></div><div class="za-actions"><button class="za-btn za-outline" id="zaAdminClose">Tutup</button></div></dialog>
+<dialog class="za-dialog" id="zaAdminDialog"><h2>Dashboard Admin</h2><section id="gameReviews"><h3>Pengajuan Game <span id="gameCount"></span></h3><details id="legacyBox" hidden>
+<summary>Masukkan pengajuan lama</summary>
+<p class="za-note">Tempel hanya draf game lama. Hapus percakapan pribadi dan kontak. Pengajuan dicatat atas akun admin yang memasukkan data, dengan jeda 5 menit per pengajuan.</p>
+<label for="oldText">Draf game</label><textarea id="oldText" rows="5" maxlength="3000" placeholder="Nama game oleh Developer&#10;https://contoh.com/game&#10;Deskripsi game"></textarea>
+<button class="za-btn" type="button" id="loadOld">Periksa formulir</button>
+<p id="oldHint" role="status"></p></details><div id="reviewMsg" role="status"></div><div id="reviewList">Memuat pengajuan…</div></section>
+<h3>Manajemen iklan</h3><p class="za-note">Khusus akun admin terverifikasi. Pastikan dana benar-benar masuk sebelum menyetujui pesanan.</p><div id="zaAdminStatus" class="za-status"></div><h3>Pengaturan QRIS</h3><img class="za-qris" id="zaAdminQr" alt="QRIS aktif"><label for="zaQrFile">Ganti gambar QRIS</label><input type="file" id="zaQrFile" accept="image/png,image/jpeg,image/webp"><button class="za-btn" id="zaSaveQr">Simpan QRIS</button><h3>Harga Paket</h3><div id="zaPriceSettings"></div><button class="za-btn" id="zaSavePrices">Simpan Harga</button><h3>Pesanan & Banner</h3><div id="zaOrders"></div><div class="za-actions"><button class="za-btn za-outline" id="zaAdminClose">Tutup</button></div></dialog>
     <section class="wrap" id="games">
       <div class="section-head">
         <h2 id="catalogTitle">Koleksi Game</h2>
@@ -746,7 +755,7 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
         <div class="about-card">
           <h3>CREATE • PLAY • INNOVATE</h3>
           <p>Zanvora Studio membuat game browser dan mengumpulkan pilihan game dari developer lain. Nama pembuat tercantum di setiap kartu.</p>
-          <p>Punya game sendiri? Buka Profilku dan pilih Daftarkan untuk mengajukannya.</p>
+          <p>Masuk dengan Google, buka Profilku, lalu pilih Daftarkan Game.</p>
         </div>
         <div class="values">
           <div class="value">
@@ -998,6 +1007,10 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 
           const artDiv = document.createElement("div");
           artDiv.className = "art";
+          if(info.community){
+            artDiv.classList.add('community');
+            const caption=document.createElement('strong');caption.textContent=info.title;artDiv.append(caption);
+          }
 
           artDiv.addEventListener("click", e => {if(!e.target.closest("button"))detailBtn.click()});
           const save=document.createElement("button");
@@ -1733,7 +1746,7 @@ const GENRE_LABELS={arcade:['🎱','Arcade 3D'],simulation:['🏙️','Simulasi'
 function normalizeGenre(value){
  const raw=String(value||'').trim().toLowerCase();
  const aliases={'3d arcade':'arcade','arcade 3d':'arcade','3d simulation':'simulation','simulasi':'simulation','colony strategy':'strategy','strategi':'strategy','mengemudi':'driving','balapan':'racing','petualangan':'adventure','aksi':'action','olahraga':'sports','edukasi':'education'};
- return aliases[raw]||raw.replace(/\s+/g,'-');
+ return Object.hasOwn(aliases,raw)?aliases[raw]:raw.replace(/\s+/g,'-');
 }
 function gameGenres(game){
  const raw=game?.genres ?? game?.genre ?? '';
@@ -1763,7 +1776,7 @@ function gameGenres(game){
  return [...keys].filter(Boolean);
 }
 function genreLabel(key){
- if(GENRE_LABELS[key])return GENRE_LABELS[key].join(' ');
+ if(Object.hasOwn(GENRE_LABELS,key))return GENRE_LABELS[key].join(' ');
  const label=key.replace(/-/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase());
  return '🎮 '+label;
 }
@@ -1860,20 +1873,24 @@ gamesListEl.addEventListener('click',e=>{
 });
 el('mPlayLink').addEventListener('click',()=>visit(activeModalId));
 for(const btn of document.querySelectorAll('.dismiss'))btn.onclick=()=>btn.closest('dialog').close();
-el('register').onclick=()=>{expand(false);el('submission').showModal()};
-el('submitForm').onsubmit=async e=>{
- e.preventDefault();
- const f=new FormData(e.target);
- const text=['Halo Zanvora! Saya ingin mengajukan game untuk ditinjau.',f.get('title')+' oleh '+f.get('dev'),f.get('url'),f.get('description')].join('\n');
- el('draft').hidden=false;el('draft').value=text;
- el('draft').select();
- try{await navigator.clipboard.writeText(text);el('help').textContent='Draf disalin. Tempel di chat Zanvora dan tekan Kirim.'}
- catch{el('help').textContent='Salin draf berikut, lalu tempel dan kirim melalui chat Zanvora.'}
- el('openChat').hidden=false;
+el('register').onclick=async()=>{
+ expand(false);
+ if(!window.openGameRegistration){showToast('Modul pendaftaran belum siap. Coba lagi sebentar.');return}
+ if(!window.openGameRegistration()){
+   if(!window.zanvoraLoginGoogle){showToast('Login Google belum siap.');return}
+   await window.zanvoraLoginGoogle();
+   if(!window.openGameRegistration())showToast('Masuk dengan akun Google terverifikasi untuk mendaftarkan game.');
+ }
 };
-el('openChat').onclick=()=>{
- if(!window.$crisp||typeof window.$crisp.is!=='function'){el('help').textContent='Chat belum tersedia. Periksa koneksi atau coba lagi nanti. Draf belum dikirim.';return}
- el('submission').close();window.$crisp.push(['do','chat:open']);
+window.showCommunityGames=rows=>{
+ for(const id of Object.keys(GAME_DETAILS))if(GAME_DETAILS[id].community)delete GAME_DETAILS[id];
+ for(const [key,row] of Object.entries(rows)){
+  if(!/^[a-zA-Z0-9_-]{20}$/.test(key)||!row)continue;
+  let url;try{url=new URL(row.url)}catch{continue}
+  if(url.protocol!=='https:'||url.username||url.password)continue;
+  GAME_DETAILS['community-'+key]={community:true,external:true,title:row.title,developer:row.dev,genre:row.genre,playUrl:url.href,summary:row.description,desc:row.description,badge:'GAME KOMUNITAS',meta:'Oleh '+row.dev+' • '+row.genre,ctrlDesktop:'Ikuti petunjuk di dalam game.',ctrlMobile:'Ikuti petunjuk di dalam game.',notes:['Game dan progres dikelola oleh developer di situs eksternal.']};
+ }
+ renderGameCards();cards.splice(0,cards.length,...gamesListEl.querySelectorAll('.game'));renderFollowButtons();renderRecentBadges();syncCardPlayButtons();updateGames();
 };
 updateGames();
       function openModal(gameId, triggerEl) {
@@ -2057,8 +2074,11 @@ updateGames();
         } else if (msg.type === "back_to_portal") handleBackToPortalMessage(msg);
       });
 
-      document.querySelectorAll("[data-detail]").forEach((btn) => btn.addEventListener("click", () => openModal(btn.getAttribute("data-detail"), btn)));
-      document.querySelectorAll("[data-follow]").forEach((btn) => btn.addEventListener("click", () => toggleFollow(btn.getAttribute("data-follow"))));
+      gamesListEl.addEventListener('click',e=>{
+        const detail=e.target.closest('[data-detail]'),follow=e.target.closest('[data-follow]');
+        if(detail)openModal(detail.dataset.detail,detail);
+        if(follow)toggleFollow(follow.dataset.follow);
+      });
       mFollowBtn.addEventListener("click", () => { if (activeModalId) toggleFollow(activeModalId); });
       searchInput.addEventListener("input", updateGames);
       mClose.addEventListener("click", closeModal);
@@ -2839,7 +2859,6 @@ updateGames();
     }
   </script>
 
-  <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="ce661b66-bfce-4784-b83b-656712481fae";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 <script>
 const links = [...document.querySelectorAll('nav a')];
 function highlightSection(){
@@ -2907,6 +2926,8 @@ $('zaSavePrices').onclick=async()=>{if(!admin)return;const v={};for(const p of p
 let stopOrders=null,epoch=0,stopLimit=null;
 function toggleAccess(ok){
   admin=ok;
+  $('legacyBox').hidden=!ok;
+  if(!ok){$('legacyBox').open=false;$('oldText').value='';$('oldHint').textContent='';}
   $('zaCheck').hidden=$('zaEnter').hidden=$('zaAdminOpen').hidden=$('zaProfileAdmin').hidden=!ok;
   if(!ok){
     $('zaCheckDialog').close();
@@ -2933,7 +2954,7 @@ function checkAccess(){
   },()=>{
     if(n!==epoch)return;
     orders={};renderAdmin();
-    $('zaAdminStatus').textContent='Pesanan tidak terbaca. Periksa rules v1.4 dan koneksi.';
+    $('zaAdminStatus').textContent='Pesanan tidak terbaca. Periksa rules v1.5 dan koneksi.';
     $('zaReason').textContent='Firebase menolak atau gagal membaca pesanan. Periksa rules dan coba lagi.';
   });
 }
@@ -2943,7 +2964,7 @@ function watchAccess(u){
   if(user?.uid!==u?.uid){
     $('zaOrderDialog').close();$('zaOrderForm').reset();$('zaOrderStatus').textContent='';
   }
-  user=u;lastAt=0;busy=false;tick();
+  user=u;lastAt=0;busy=false;importing=false;tick();watchGames(u,n);
   if(!u||u.isAnonymous)return;
   if(isAdmin(u))checkAccess();
   stopLimit=onValue(ref(db,'zanvoraAds/orderLimits/'+u.uid+'/at'),snap=>{
@@ -2960,6 +2981,131 @@ $('zaRetry').onclick=async()=>{
   $('zaReason').textContent='Memeriksa ulang…';
   try{await u.reload();await u.getIdToken(true);if(auth.currentUser?.uid===u.uid)watchAccess(auth.currentUser)}
   catch{ $('zaReason').textContent='Sesi tidak dapat diperbarui. Periksa koneksi dan masuk kembali.' }
+};
+function parseLegacy(text){
+ const rows=text.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(/^Halo Zanvora!/i.test(rows[0]||''))rows.shift();
+ const pair=(rows[0]||'').match(/^(.+?)\s+oleh\s+(.+)$/i);
+ const url=gameURL(rows[1]);
+ if(!pair||!url||rows.length<3)return null;
+ const item={title:pair[1],dev:pair[2],url,description:rows.slice(2).join(' ')};
+ return item.title.length<=90&&item.dev.length<=80&&item.url.length<=400&&item.description.length<=400?item:null;
+}
+let importing=false;
+$('loadOld').onclick=()=>{
+ const u=auth.currentUser;
+ if(!admin||!isAdmin(u)||u.uid!==user?.uid)return;
+ const hint=$('oldHint');
+ if(!u.emailVerified){hint.textContent='Masuk dengan akun Google terverifikasi.';return}
+ const item=parseLegacy($('oldText').value);
+ if(!item){hint.textContent='Gunakan tiga baris sesuai contoh. Periksa nama, tautan HTTPS dan deskripsi maksimal 400 karakter.';return}
+ if(Object.values(queue).some(d=>d.url===item.url&&d.status!=='rejected')){
+  hint.textContent='Tautan ini sudah diajukan atau diterbitkan.';return
+ }
+ const form=$('submitForm');
+ if([...form.querySelectorAll('input,textarea')].some(x=>x.value.trim())&&!confirm('Ganti isi formulir yang belum dikirim?'))return;
+ form.reset();
+ for(const [key,value] of Object.entries(item))form.elements.namedItem(key).value=value;
+ importing=true;hint.textContent='';
+ $('help').textContent='Pilih genre dan periksa semua data sebelum mengirim. Judul, developer, genre, tautan dan deskripsi akan tampil jika disetujui.';
+ gameReady();$('submission').showModal();form.elements.namedItem('genre').focus();
+};
+$('submission').onclose=()=>{
+ if(importing){$('submitForm').reset();$('help').textContent='';importing=false}
+};
+const gr=ref(db,'gameReview');
+let stopQueue,stopLatest,stopDecision,lastGameAt=0,queue={},sendingGame=false;
+function gameURL(raw){
+ try{const link=new URL(raw);return link.protocol==='https:'&&!link.username&&!link.password?link.href:null}catch{return null}
+}
+function gameReady(){
+ const seconds=Math.max(0,Math.ceil((lastGameAt+300000-Date.now()-offset)/1000));
+ $('sendGame').disabled=sendingGame||seconds>0;
+ $('sendGame').textContent=sendingGame?'Mengirim…':seconds?'Kirim lagi dalam '+Math.floor(seconds/60)+'m '+seconds%60+'d':'Kirim pengajuan';
+ return !seconds&&!sendingGame;
+}
+setInterval(()=>{if($('submission').open)gameReady()},1000);
+function watchGames(u,n){
+ stopQueue?.();stopLatest?.();stopDecision?.();
+ lastGameAt=0;queue={};sendingGame=false;
+ $('submission').close();$('submitForm').reset();
+ $('help').textContent=$('gameLatest').textContent=$('reviewMsg').textContent='';
+ $('reviewList').replaceChildren();$('gameCount').textContent='';
+ if(!u||u.isAnonymous)return;
+ stopLatest=onValue(ref(db,'gameReview/limits/'+u.uid),snap=>{
+   if(n!==epoch)return;
+   const latest=snap.val();
+   lastGameAt=latest?.at||0;gameReady();stopDecision?.();$('gameLatest').textContent='';
+   if(latest?.id)stopDecision=onValue(ref(db,'gameReview/requests/'+latest.id),s=>{
+     if(n!==epoch)return;
+     const d=s.val();
+     $('gameLatest').textContent=d?'Pengajuan terakhir · '+d.title+' — '+({pending:'Menunggu tinjauan',approved:'Disetujui',rejected:'Ditolak'}[d.status]||''):'';
+   },()=>{});
+ },()=>{});
+ if(isAdmin(u))stopQueue=onValue(ref(db,'gameReview/requests'),snap=>{
+   if(n!==epoch||!admin||auth.currentUser?.uid!==u.uid)return;
+   queue=snap.val()||{};renderQueue();
+ },()=>{if(n===epoch)$('reviewMsg').textContent='Pengajuan tidak terbaca. Periksa rules V1.5 dan koneksi.'});
+}
+$('submitForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!gameReady())return;
+ const u=auth.currentUser,n=epoch;
+ if(!u||u.uid!==user?.uid||!u.emailVerified||u.isAnonymous){$('help').textContent='Masuk ulang dengan Google.';return}
+ const f=new FormData(e.target),values={};
+ for(const field of ['title','dev','genre','url','description']){
+  values[field]=String(f.get(field)||'').trim();
+  if(!values[field]){$('help').textContent='Lengkapi semua kolom.';return}
+ }
+ values.url=gameURL(values.url);
+ if(!values.url||values.url.length>400){$('help').textContent='Gunakan tautan HTTPS tanpa data login, maksimal 400 karakter.';return}
+ sendingGame=true;gameReady();$('help').textContent='Mengirim ke admin…';
+ try{
+  const id=push(ref(db,'gameReview/requests')).key;
+  await update(gr,{['requests/'+id]:{...values,uid:u.uid,email:u.email,status:'pending',createdAt:serverTimestamp()},['limits/'+u.uid]:{id,at:serverTimestamp()}});
+  if(n===epoch){
+    e.target.reset();
+    if(importing){
+     $('oldText').value='';$('legacyBox').open=false;
+     $('reviewMsg').textContent='Pengajuan lama masuk antrean. Periksa game sebelum menyetujui.';
+     $('submission').close();
+    }else $('help').textContent='Pengajuan terkirim. Cek status terakhir di sini.';
+  }
+ }catch{if(n===epoch)$('help').textContent='Pengajuan gagal. Periksa koneksi, login Google, dan jeda 5 menit.'}
+ finally{if(n===epoch){sendingGame=false;gameReady()}}
+};
+function renderQueue(){
+ const list=$('reviewList');
+ const pending=Object.entries(queue).filter(([,d])=>d.status==='pending').sort((a,b)=>a[1].createdAt-b[1].createdAt);
+ $('gameCount').textContent='('+pending.length+')';
+ list.innerHTML=pending.map(([id,d])=>{
+  const url=gameURL(d.url);
+  return '<article class="za-admin-row"><b>'+esc(d.title)+'</b> · '+esc(d.genre)+'<p>'+esc(d.dev)+' · '+(adminUIDs.has(d.uid)?'Dikirim admin · ':'')+esc(d.email)+'</p><p>'+esc(d.description)+'</p>'+
+   (url?'<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Periksa game ↗ '+esc(new URL(url).hostname)+'</a></p><button type="button" class="za-btn" data-accept="'+esc(id)+'">Setujui &amp; terbitkan</button> ':'Tautan tidak valid ')+
+   '<button type="button" class="za-btn za-outline" data-decline="'+esc(id)+'">Tolak</button></article>';
+ }).join('')||'<p>Belum ada game yang menunggu tinjauan.</p>';
+}
+$('reviewList').onclick=async e=>{
+ const btn=e.target.closest('[data-accept],[data-decline]');
+ if(!btn||!admin||!isAdmin(auth.currentUser)||auth.currentUser.uid!==user?.uid)return;
+ const id=btn.dataset.accept||btn.dataset.decline,d=queue[id],accept=!!btn.dataset.accept,n=epoch;
+ if(d?.status!=='pending'||!confirm((accept?'Terbitkan di katalog':'Tolak pengajuan')+' “'+d.title+'”?'))return;
+ const changes={['requests/'+id+'/status']:accept?'approved':'rejected'};
+ if(accept){
+   if(!gameURL(d.url))return;
+   const {title,dev,description,genre,url}=d;
+   changes['catalog/'+id]={title,dev,description,genre,url};
+ }
+ btn.disabled=true;$('reviewMsg').textContent='Menyimpan…';
+ try{await update(gr,changes);if(n===epoch)$('reviewMsg').textContent=d.title+(accept?' diterbitkan.':' ditolak.')}
+ catch{if(n===epoch)$('reviewMsg').textContent='Keputusan gagal disimpan. Periksa koneksi atau status pengajuan.'}
+ finally{btn.disabled=false}
+};
+onValue(ref(db,'gameReview/catalog'),snap=>window.showCommunityGames?.(snap.val()||{}),()=>console.warn('Katalog komunitas belum tersedia.'));
+
+window.openGameRegistration=()=>{
+ if(!user||user.uid!==auth.currentUser?.uid||user.isAnonymous||!user.emailVerified)return false;
+ gameReady();$('submission').showModal();return true;
 };
 onAuthStateChanged(auth,watchAccess);
 onValue(ref(db,'zanvoraAds/config'),s=>{const v=s.val()||{};qr=typeof v.qris==='string'&&v.qris.startsWith('data:image/')?v.qris:qrDefault;$('zaQrImage').src=qr;$('zaAdminQr').src=qr;plans=defaults.map(p=>({...p,price:Number.isInteger(v.prices?.[p.id])?v.prices[p.id]:p.price}));renderPlans()},e=>{console.warn('Zanvora Ads config:',e.message);$('zaQrImage').src=qrDefault;renderPlans()});
