@@ -629,9 +629,9 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
           <button class="btn-auth" type="button" id="googleLoginBtn">Masuk dengan Google</button>
         </div>
 <button type="button" id="zaProfileAdmin" hidden>⚙️ Dashboard Admin</button>
-<button type="button" id="zaCheck" hidden>Cek akses admin · v1.9</button>
+<button type="button" id="zaCheck" hidden>Cek akses admin · v2.0</button>
 <details id="accountInfo" hidden style="margin:10px 0;overflow-wrap:anywhere;font-size:13px">
-<summary style="cursor:pointer;font-weight:650">Detail akun · v1.9</summary>
+<summary style="cursor:pointer;font-weight:650">Detail akun · v2.0</summary>
 <p id="sessionDetail" style="white-space:pre-line;user-select:text;line-height:1.6"></p>
 <button type="button" class="btn-auth secondary" id="pickGoogle">Ganti akun Google</button>
 </details>
@@ -698,7 +698,7 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <dialog class="za-dialog" id="zaOrderDialog"><h2>📢 Pasang Iklan Zanvora</h2><p class="za-note">Pilih durasi, isi detail, lalu bayar dengan QRIS. Aktivasi setelah pembayaran diperiksa admin.</p>
 <p id="adSession" role="status">Memeriksa sesi Firebase…</p><button type="button" class="za-btn za-outline" id="adAuth">Masuk / periksa akun Google</button><form id="zaOrderForm"><div class="za-plans" id="zaPlans"></div><label for="zaTitle">Judul game / brand</label><input id="zaTitle" maxlength="70" required><label for="zaUrl">Link tujuan (https://)</label><input id="zaUrl" type="url" placeholder="https://" required><label for="zaDescription">Deskripsi singkat</label><textarea id="zaDescription" maxlength="220" required></textarea><label for="zaImage">Gambar banner (JPG/PNG/WebP, maks. 300 KB setelah kompresi)</label><input id="zaImage" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Gunakan gambar yang kamu miliki hak penggunaannya.</p><h3>Pembayaran QRIS</h3><img class="za-qris" id="zaQrImage" alt="QRIS pembayaran Zanvora"><p id="zaPaySummary" style="text-align:center;font-weight:700"></p><p class="za-note">Penerima QRIS: Warung Minuman Fauza... Periksa nama penerima saat membayar. QRIS statis: masukkan nominal sesuai paket secara manual.</p><label for="zaProof">Bukti pembayaran (JPG/PNG/WebP)</label><input id="zaProof" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Bukti transfer bukan konfirmasi otomatis. Admin memeriksa dana masuk sebelum menyetujui.</p><p id="zaWait" class="za-note">Maksimal satu pesanan setiap 5 menit per akun.</p><p id="zaOrderStatus" class="za-status" role="status"></p><div class="za-actions"><button type="button" class="za-btn za-outline" id="zaOrderClose">Batal</button><button type="submit" class="za-btn" id="zaSubmit" disabled>Kirim Pesanan</button></div></form></dialog>
 <dialog class="za-dialog" id="zaCheckDialog" aria-labelledby="zaCheckTitle">
-<h2 id="zaCheckTitle">Akses admin · v1.9</h2>
+<h2 id="zaCheckTitle">Akses admin · v2.0</h2>
 <p id="zaIdentity" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 <p id="zaReason" role="status"></p>
 <div class="za-actions"><button class="za-btn" id="zaRetry">Periksa ulang</button>
@@ -710,7 +710,7 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <label for="oldText">Draf game</label><textarea id="oldText" rows="5" maxlength="3000" placeholder="Nama game oleh Developer&#10;https://contoh.com/game&#10;Deskripsi game"></textarea>
 <button class="za-btn" type="button" id="loadOld">Periksa formulir</button>
 <p id="oldHint" role="status"></p></details><div id="reviewMsg" role="status"></div><div id="reviewList">Memuat pengajuan…</div></section>
-<h3>Manajemen iklan</h3><p class="za-note">Khusus akun admin terverifikasi. Pastikan dana benar-benar masuk sebelum menyetujui pesanan.</p><div id="zaAdminStatus" class="za-status"></div><h3>Pengaturan QRIS</h3><img class="za-qris" id="zaAdminQr" alt="QRIS aktif"><label for="zaQrFile">Ganti gambar QRIS</label><input type="file" id="zaQrFile" accept="image/png,image/jpeg,image/webp"><button class="za-btn" id="zaSaveQr">Simpan QRIS</button><h3>Harga Paket</h3><div id="zaPriceSettings"></div><button class="za-btn" id="zaSavePrices">Simpan Harga</button><h3>Pesanan & Banner</h3><div id="zaOrders"></div><div class="za-actions"><button class="za-btn za-outline" id="zaAdminClose">Tutup</button></div></dialog>
+<h3>Manajemen iklan</h3><p class="za-note">Akses khusus UID admin. Pastikan dana benar-benar masuk sebelum menyetujui pesanan.</p><div id="zaAdminStatus" class="za-status"></div><h3>Pengaturan QRIS</h3><img class="za-qris" id="zaAdminQr" alt="QRIS aktif"><label for="zaQrFile">Ganti gambar QRIS</label><input type="file" id="zaQrFile" accept="image/png,image/jpeg,image/webp"><button class="za-btn" id="zaSaveQr">Simpan QRIS</button><h3>Harga Paket</h3><div id="zaPriceSettings"></div><button class="za-btn" id="zaSavePrices">Simpan Harga</button><h3>Pesanan & Banner</h3><div id="zaOrders"></div><div class="za-actions"><button class="za-btn za-outline" id="zaAdminClose">Tutup</button></div></dialog>
     <section class="wrap" id="games">
       <div class="section-head">
         <h2 id="catalogTitle">Koleksi Game</h2>
@@ -2873,7 +2873,7 @@ if(!validSession()){$('zaOrderStatus').textContent='Sesi berubah. Buka kembali P
 const n=epoch,uid=user.uid,status=$('zaOrderStatus');
 busy=true;tick();status.textContent='Mengirim pesanan…';
 try{
-const url=safeUrl($('zaUrl').value);if(!url)throw Error('Tautan harus menggunakan https://');const p=plans.find(p=>p.id===selected);const [image,proof]=await Promise.all([imageData($('zaImage').files[0]),imageData($('zaProof').files[0])]);if(n!==epoch||uid!==auth.currentUser?.uid)return;const order={uid:user.uid,email:verifiedEmail,title:$('zaTitle').value.trim().slice(0,70),description:$('zaDescription').value.trim().slice(0,220),url,image,proof,plan:p.id,days:p.days,price:p.price,status:'pending',createdAt:serverTimestamp()};if(!order.title||!order.description)throw Error('Judul dan deskripsi wajib diisi.');const r=push(ref(db,'zanvoraAds/orders'));await update(ref(db,'zanvoraAds'),{
+const url=safeUrl($('zaUrl').value);if(!url)throw Error('Tautan harus menggunakan https://');const p=plans.find(p=>p.id===selected);const [image,proof]=await Promise.all([imageData($('zaImage').files[0]),imageData($('zaProof').files[0])]);if(n!==epoch||uid!==auth.currentUser?.uid)return;const order={uid:user.uid,email:sessionEmail,title:$('zaTitle').value.trim().slice(0,70),description:$('zaDescription').value.trim().slice(0,220),url,image,proof,plan:p.id,days:p.days,price:p.price,status:'pending',createdAt:serverTimestamp()};if(!order.title||!order.description)throw Error('Judul dan deskripsi wajib diisi.');const r=push(ref(db,'zanvoraAds/orders'));await update(ref(db,'zanvoraAds'),{
   ['orders/'+r.key]:order,
   ['orderLimits/'+uid]:{at:serverTimestamp(),id:r.key}
 });
@@ -2881,7 +2881,7 @@ if(epoch!==n)return;
 status.textContent='Pesanan terkirim. ID '+r.key+' — menunggu pemeriksaan admin.';
 $('zaOrderForm').reset();renderPlans();
 }catch(err){
- if(n===epoch)status.textContent=/permission/i.test(String(err))?'Pesanan ditolak. Periksa jeda 5 menit, harga paket, dan login Google. Jika sudah membayar, simpan bukti dan jangan bayar ulang.':'Gagal mengirim. '+(err.message||'Periksa koneksi.');
+ if(n===epoch)status.textContent=/permission/i.test(String(err))?'Pesanan ditolak. Periksa Rules V2.0, jeda 5 menit, harga paket, dan login Google. Jika sudah membayar, simpan bukti dan jangan bayar ulang.':'Gagal mengirim. '+(err.message||'Periksa koneksi.');
 }finally{if(n===epoch){busy=false;tick()}}
 };
 function renderAdmin(){if(!admin)return;$('zaAdminQr').src=qr;$('zaPriceSettings').innerHTML=plans.map(p=>`<label>${p.name} (${p.days} hari) <input type="number" min="1000" max="10000000" step="100" data-price="${p.id}" value="${p.price}"></label>`).join('');const entries=Object.entries(orders).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));$('zaOrders').innerHTML=entries.length?entries.map(([id,o])=>`<div class="za-admin-row"><b>${esc(o.title)}</b> · ${esc(o.status)}<p>${esc(o.email)} · ${money(o.price)} · ${Number(o.days)} hari</p><p><a href="${esc(safeUrl(o.url)||'#')}" target="_blank" rel="noopener noreferrer">Tautan iklan</a> · ID ${esc(id)}</p><img src="${esc(o.image)}" alt="Banner"><img src="${esc(o.proof)}" alt="Bukti pembayaran"><p>${o.expiresAt?'Berakhir: '+new Date(o.expiresAt).toLocaleString('id-ID'):''}</p>${o.status==='pending'?`<button class="za-btn" data-approve="${esc(id)}">Setujui (dana sudah masuk)</button><button class="za-btn za-outline" data-reject="${esc(id)}">Tolak</button>`:''}${o.status==='active'?`<button class="za-btn za-outline" data-stop="${esc(id)}">Nonaktifkan</button>`:''}</div>`).join(''):'<p>Belum ada pesanan.</p>';
@@ -2920,7 +2920,7 @@ function checkAccess(){
   },()=>{
     if(n!==epoch)return;
     orders={};renderAdmin();
-    $('zaAdminStatus').textContent='Pesanan tidak terbaca. Periksa rules v1.5 dan koneksi.';
+    $('zaAdminStatus').textContent='Pesanan tidak terbaca. Periksa rules v2.0 dan koneksi.';
     $('zaReason').textContent='Firebase menolak atau gagal membaca pesanan. Periksa rules dan coba lagi.';
   });
 }
@@ -2931,7 +2931,7 @@ function watchAccess(u){
     $('zaOrderDialog').close();$('submission').close();
     $('zaOrderForm').reset();$('zaOrderStatus').textContent='';
   }
-  user=u;verifiedEmail='';lastAt=0;busy=false;importing=false;
+  user=u;sessionEmail='';sessionUID=null;sessionProvider='';emailConfirmed=null;lastAt=0;busy=false;importing=false;
   for(const id of ['gameAuth','adAuth'])$(id).hidden=false;
   for(const id of ['gameSession','adSession'])$(id).textContent=u&&!u.isAnonymous?'Periksa sesi Google untuk melanjutkan.':'Masuk dengan Google untuk melanjutkan.';
   if(isAdmin(u))checkAccess();
@@ -3015,7 +3015,7 @@ function watchGames(u,n){
  if(isAdmin(u))stopQueue=onValue(ref(db,'gameReview/requests'),snap=>{
    if(n!==epoch||!admin||auth.currentUser?.uid!==u.uid)return;
    queue=snap.val()||{};renderQueue();
- },()=>{if(n===epoch)$('reviewMsg').textContent='Pengajuan tidak terbaca. Periksa rules V1.5 dan koneksi.'});
+ },()=>{if(n===epoch)$('reviewMsg').textContent='Pengajuan tidak terbaca. Periksa rules V2.0 dan koneksi.'});
 }
 $('submitForm').onsubmit=async e=>{
  e.preventDefault();
@@ -3032,7 +3032,7 @@ $('submitForm').onsubmit=async e=>{
  sendingGame=true;gameReady();$('help').textContent='Mengirim ke admin…';
  try{
   const id=push(ref(db,'gameReview/requests')).key;
-  await update(gr,{['requests/'+id]:{...values,uid:u.uid,email:verifiedEmail,status:'pending',createdAt:serverTimestamp()},['limits/'+u.uid]:{id,at:serverTimestamp()}});
+  await update(gr,{['requests/'+id]:{...values,uid:u.uid,email:sessionEmail,status:'pending',createdAt:serverTimestamp()},['limits/'+u.uid]:{id,at:serverTimestamp()}});
   if(n===epoch){
     e.target.reset();
     if(importing){
@@ -3041,7 +3041,7 @@ $('submitForm').onsubmit=async e=>{
      $('submission').close();
     }else $('help').textContent='Pengajuan terkirim. Cek status terakhir di sini.';
   }
- }catch{if(n===epoch)$('help').textContent='Pengajuan gagal. Periksa koneksi, login Google, dan jeda 5 menit.'}
+ }catch{if(n===epoch)$('help').textContent='Pengajuan gagal. Periksa Rules V2.0, koneksi, login Google, dan jeda 5 menit.'}
  finally{if(n===epoch){sendingGame=false;gameReady()}}
 };
 function renderQueue(){
@@ -3073,7 +3073,7 @@ $('reviewList').onclick=async e=>{
 };
 onValue(ref(db,'gameReview/catalog'),snap=>window.showCommunityGames?.(snap.val()||{}),()=>console.warn('Katalog komunitas belum tersedia.'));
 
-var verifiedEmail='',checking=false;
+var sessionEmail='',sessionUID=null,sessionProvider='',emailConfirmed=null,checking=false;
 let authCheck=null;
 function bounded(p,ms=10000){
  let id;return Promise.race([p,new Promise((_,reject)=>{id=setTimeout(()=>reject({code:'session-timeout'}),ms)})]).finally(()=>clearTimeout(id));
@@ -3085,28 +3085,37 @@ function modalStatus(text){
 }
 async function checkModal(interactive){
  if(authCheck)return authCheck;
- if(!auth.currentUser||auth.currentUser.isAnonymous){
+ if(!auth.currentUser||auth.currentUser.isAnonymous||(interactive&&sessionProvider&&sessionProvider!=='google.com')){
    if(!interactive){modalStatus('Masuk dengan Google untuk melanjutkan.');return false}
    // Call popup directly from the tap, without waiting for a network request first.
    await window.zanvoraLoginGoogle(true);
  }
  modalStatus('Memeriksa sesi Google…');
  authCheck=requireGoogle().then(ok=>{
-   modalStatus(ok?'Login Google aktif · '+verifiedEmail:'Sesi belum terverifikasi. Ketuk periksa akun untuk mencoba lagi. '+$('loginStatus').textContent);
+   modalStatus(ok?'Login Google aktif'+(sessionEmail?' · '+sessionEmail:''):'Login Google belum siap. Ketuk periksa akun untuk mencoba lagi. '+$('loginStatus').textContent);
    return ok;
  }).finally(()=>{authCheck=null});
  return authCheck;
 }
 function validSession(){
- return !!(verifiedEmail && user && !user.isAnonymous && user.uid===auth.currentUser?.uid);
+ return !!(sessionUID && user && !user.isAnonymous && sessionUID===user.uid && user.uid===auth.currentUser?.uid);
+}
+function showSessionDetail(u){
+ $('sessionDetail').textContent=!u?'':[
+   u.email||'Akun tanpa email',
+   'UID '+u.uid,
+   'Akses: '+(isAdmin(u)?'Admin Zanvora':'Pengguna biasa'),
+   'Provider: '+(sessionProvider||u.providerData?.map(p=>p.providerId).join(', ')||'belum diperiksa'),
+   'Email Firebase: '+(emailConfirmed===null?'belum diperiksa':emailConfirmed?'terverifikasi':'belum terverifikasi')
+ ].join('\n');
 }
 function syncAccess(){
  const u=auth.currentUser;
  const signed=!!u&&!u.isAnonymous;
  $('accountInfo').hidden=!signed;
- $('sessionDetail').textContent=signed?[u.email||'Akun tanpa email','UID '+u.uid].join('\n'):'';
+ showSessionDetail(signed?u:null);
   if(user?.uid!==u?.uid||user?.isAnonymous!==u?.isAnonymous||epoch===0){
-    watchAccess(u);
+    watchAccess(u);showSessionDetail(signed?u:null);
     if($('submission').open||$('zaOrderDialog').open)checkModal(false);
   }
  else {user=u;if(isAdmin(u)!==admin)checkAccess()}
@@ -3123,7 +3132,7 @@ async function requireGoogle(){
    syncAccess();
    const u=auth.currentUser;
    if(!u||u.isAnonymous)return false;
-   const check=t=>t.signInProvider==='google.com'&&t.claims.email_verified===true&&typeof t.claims.email==='string'&&t.claims.email;
+   const check=t=>(t.signInProvider||t.claims?.firebase?.sign_in_provider)==='google.com';
    let info=await bounded(u.getIdTokenResult());
    if(!check(info)){
      await bounded(u.reload());
@@ -3133,14 +3142,21 @@ async function requireGoogle(){
    if(auth.currentUser?.uid!==u.uid)return false;
    syncAccess();
    if(!check(info)){
-     verifiedEmail='';
-     sessionError(info.signInProvider!=='google.com'?'Sesi ini bukan sesi Google. Pilih Profilku → Detail akun → Ganti akun Google.':'Google belum mengonfirmasi email akun ini. Pilih akun terverifikasi di Detail akun.');
+     sessionEmail='';sessionUID=null;
+     sessionProvider=info.signInProvider||info.claims?.firebase?.sign_in_provider||'tidak diketahui';
+     showSessionDetail(u);
+     sessionError('Sesi Firebase menggunakan '+sessionProvider+'. Pilih Ganti akun Google di Profilku untuk masuk melalui Google.');
      return false;
    }
-   verifiedEmail=info.claims.email;
+   sessionEmail=typeof info.claims?.email==='string'?info.claims.email:'';
+   sessionUID=u.uid;
+   sessionProvider=info.signInProvider||info.claims?.firebase?.sign_in_provider||'google.com';
+   emailConfirmed=info.claims?.email_verified===true;
+   showSessionDetail(u);
    $('loginStatus').textContent='';
    return true;
  }catch(err){
+   sessionUID=null;sessionEmail='';
    sessionError('Gagal memeriksa sesi. Coba lagi. ['+(err.code||'session-error')+']');
    console.error(err);return false;
  }finally{checking=false}
