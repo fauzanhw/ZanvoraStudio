@@ -330,7 +330,7 @@ h1{letter-spacing:-.051em}
 .person img{width:100%;height:100%;object-fit:cover}
 #panel{position:absolute;top:calc(100% + 13px);right:0;width:min(330px,92vw);padding:16px;background:var(--paper);box-shadow:0 16px 60px #21124926;border:1px solid var(--edge);border-radius:23px;max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain}
 #panel hr{border:0;border-top:1px solid var(--edge);margin:9px 0}
-#panel>button,.userIntro{display:flex;align-items:center;gap:14px;width:100%;padding:12px 10px;text-align:left;border-radius:12px;min-height:46px}
+#panel #zaProfileAdmin[hidden],#zaAdminOpen[hidden],#panel .userIntro[hidden]{display:none!important}#panel #zaProfileAdmin{color:var(--tone);font-weight:700}#panel .auth-box{flex-wrap:wrap}#panel>button,.userIntro{display:flex;align-items:center;gap:14px;width:100%;padding:12px 10px;text-align:left;border-radius:12px;min-height:46px}
 #panel>button:hover,#panel>button:focus-visible{background:var(--soft)}
 #panel>button svg,.userIntro svg{color:var(--tone)}
 .userIntro{padding-top:4px}
@@ -624,7 +624,9 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <div class="userIntro"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg><div><strong>Profilku</strong><small>Belum masuk</small></div></div>
 <div class="auth-box" id="authBox">
           <button class="btn-auth" type="button" id="googleLoginBtn">Masuk dengan Google</button>
-        </div><hr>
+        </div>
+<button type="button" id="zaProfileAdmin" hidden>⚙️ Dashboard Admin</button>
+<small id="loginStatus" role="status" style="display:block;overflow-wrap:anywhere"></small><hr>
 <button data-view="saved"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Game disimpan</button>
 <button data-view="suggest"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 21L3 12C-3 4 8 0 12 7C16 0 27 4 21 12Z"/></svg>Cocok buat kamu</button>
 <button data-view="recent"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>Terakhir dibuka</button>
@@ -2090,7 +2092,6 @@ updateGames();
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
-      signInWithRedirect,
       getRedirectResult,
       setPersistence,
       browserLocalPersistence,
@@ -2346,6 +2347,7 @@ updateGames();
             photoURL: currentProfile.photoURL,
             updatedAt: Date.now()
           });
+          if(gen !== authGeneration)return;
           writeProfileCache(user.uid, currentProfile);
         }
         updateAuthUI();
@@ -2575,49 +2577,82 @@ updateGames();
       }).join("");
     }
 
-    async function loginGoogle() {
-      if (isLoggingIn) return;
-      if (!isConfigured || !auth || !provider) {
-        window.zanvoraShowToast?.("Firebase belum siap. Periksa konfigurasi dan koneksi internet.");
-        return;
-      }
-
-      isLoggingIn = true;
-      provider.setCustomParameters({ prompt: "select_account" });
-
-      try {
-        await signInWithPopup(auth, provider);
-        window.zanvoraShowToast?.("Login Google berhasil. Profil & peringkat aktif!");
-      } catch (err) {
-        const code = err?.code || "unknown";
-        console.error("Google Sign-In Error:", err);
-
-        if (
-          code === "auth/popup-blocked" ||
-          code === "auth/operation-not-supported-in-this-environment"
-        ) {
-          try {
-            window.zanvoraShowToast?.("Popup diblokir. Mencoba login melalui redirect...");
-            await signInWithRedirect(auth, provider);
-            return;
-          } catch (redirectErr) {
-            console.error("Google Redirect Error:", redirectErr);
-            window.zanvoraShowToast?.(`Login redirect gagal [${redirectErr?.code || "redirect"}]: ${redirectErr?.message || "Coba Chrome terbaru."}`);
+    let authReady=false;
+    async function applyUser(user){
+          if(authReady && currentUser?.uid===user?.uid)return;
+          authReady=true;
+          authGeneration += 1;
+          const gen = authGeneration;
+          currentUser = user || null;
+          loginMessage("");
+          const profileSync=loadAndSyncProfile(currentUser,gen);
+          try { attachDbListeners() } catch(err){console.warn("Leaderboard",err)}
+          await profileSync;
+          if (gen !== authGeneration) return;
+          window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
+          if (currentUser) {
+            try {
+              const pending = JSON.parse(localStorage.getItem("zanvora_pending_scores_v1") || "{}");
+              for (const [gId, val] of Object.entries(pending || {})) {
+                const num = Number(val);
+                if (gameDetails[gId] && Number.isFinite(num) && num >= 0) {
+                  const res = await window.zanvoraSubmitScore(gId, num);
+                  if (res?.ok) {
+                    delete pending[gId];
+                    localStorage.setItem("zanvora_pending_scores_v1", JSON.stringify(pending));
+                  }
+                }
+              }
+            } catch {}
           }
-        } else if (code === "auth/unauthorized-domain") {
-          window.zanvoraShowToast?.("Tambahkan fauzanhw.github.io ke Firebase Authentication > Settings > Authorized domains.");
-        } else if (code === "auth/popup-closed-by-user") {
-          window.zanvoraShowToast?.("Jendela login Google ditutup sebelum selesai.");
-        } else {
-          window.zanvoraShowToast?.(`Login gagal [${code}]: ${err?.message || "Periksa pengaturan Firebase."}`);
-        }
-      } finally {
-        isLoggingIn = false;
-      }
+    }
+
+    const loginStatus=document.getElementById("loginStatus");
+    function loginMessage(text) {
+      loginStatus.textContent=text;
+      if(text) window.zanvoraShowToast?.(text);
+    }
+    function showLoginError(err){
+      const code=err?.code || "unknown";
+      const reason={
+        "auth/popup-blocked":"Izinkan pop-up untuk situs Zanvora di Chrome, lalu coba lagi.",
+        "auth/operation-not-supported-in-this-environment":"Buka situs Zanvora langsung di Chrome, bukan lewat aplikasi lain.",
+        "auth/popup-closed-by-user":"Login belum selesai. Pilih akun dan tunggu sampai Google menutup jendela.",
+        "auth/network-request-failed":"Periksa koneksi internet lalu coba lagi.",
+        "auth/unauthorized-domain":"Domain ini belum diizinkan di Firebase Authentication.",
+        "auth/web-storage-unsupported":"Buka tab Chrome biasa dan izinkan penyimpanan situs."
+      }[code] || "Sesi Google belum aktif. Coba lagi di tab Chrome biasa.";
+      loginMessage(reason+" ["+code+"]");
+    }
+    function refreshSession(){
+      if(authReady && auth.currentUser?.uid !== currentUser?.uid) applyUser(auth.currentUser);
+    }
+    window.addEventListener("pageshow",refreshSession);
+    window.addEventListener("focus",refreshSession);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden) refreshSession()});
+    async function loginGoogle() {
+      if(isLoggingIn)return;
+      if(!authReady || !provider){loginMessage("Masih menghubungkan ke Firebase. Coba lagi sebentar.");return}
+      if(auth.currentUser){refreshSession();return}
+      isLoggingIn=true;
+      loginMessage("Menunggu konfirmasi Google…");
+      try {
+        provider.setCustomParameters({prompt:"select_account"});
+        const result=await signInWithPopup(auth,provider);
+        if(!result.user || result.user.uid!==auth.currentUser?.uid) throw {code:"session-missing"};
+        refreshSession();
+        loginMessage("");
+        window.zanvoraShowToast?.("Berhasil masuk dengan Google.");
+      } catch(err) {
+        if(auth.currentUser){refreshSession();loginMessage("")}
+        else showLoginError(err);
+      } finally { isLoggingIn=false }
     }
     window.zanvoraLoginGoogle = loginGoogle;
 
     function updateAuthUI() {
+      document.querySelector("#panel .userIntro").hidden=!!currentUser;
+      document.querySelector("#panel .userIntro small").textContent=authReady?"Belum masuk":"Memeriksa sesi…";
       if (currentUser) {
         const p = getActiveProfile();
         const safeName = escapeHtml(p.displayName);
@@ -2636,10 +2671,9 @@ updateGames();
         `;
         document.getElementById("editProfileBtn")?.addEventListener("click", openProfileModal);
         document.getElementById("googleLogoutBtn")?.addEventListener("click", async () => {
-          authGeneration += 1;
-          detachDbListeners();
           try {
             await signOut(auth);
+            refreshSession();
             window.zanvoraShowToast?.("Berhasil keluar dari akun Google.");
           } catch (err) {
             window.zanvoraShowToast?.(`Gagal keluar: ${err?.code || err?.message || "unknown"}`);
@@ -2650,7 +2684,7 @@ updateGames();
         lbBanner.querySelector("#lbLoginBtn")?.remove();
       } else {
         authBox.innerHTML = `<button class="btn-auth" type="button" id="googleLoginBtn">Masuk dengan Google</button>`;
-        document.getElementById("googleLoginBtn")?.addEventListener("click", loginGoogle);
+
         lbBanner.classList.add("guest");
         lbBannerText.textContent = "Progres tamu tersimpan di perangkat ini. Masuk dengan Google untuk mengatur profil dan ikut peringkat.";
         let lbBtn = document.getElementById("lbLoginBtn");
@@ -2662,7 +2696,7 @@ updateGames();
           lbBtn.textContent = "Login Google";
           lbBanner.appendChild(lbBtn);
         }
-        lbBtn.onclick = loginGoogle;
+
       }
     }
 
@@ -2785,44 +2819,9 @@ updateGames();
           console.warn("Firebase persistence fallback:", persistenceError);
         }
 
-        getRedirectResult(auth)
-          .then((res) => {
-            if (res?.user) {
-              window.zanvoraShowToast?.(`Redirect sukses: ${res.user.displayName || "Pemain Google"}`);
-            }
-          })
-          .catch((err) => {
-            if (err?.code) {
-              console.error("Google Redirect Error:", err);
-              window.zanvoraShowToast?.(`Redirect gagal [${err.code}]: ${err.message || ""}`);
-            }
-          });
-
-        onAuthStateChanged(auth, async (user) => {
-          authGeneration += 1;
-          const gen = authGeneration;
-          currentUser = user || null;
-          detachDbListeners();
-          attachDbListeners();
-          await loadAndSyncProfile(currentUser, gen);
-          if (gen !== authGeneration) return;
-          window.dispatchEvent(new CustomEvent("zanvora:auth-changed", { detail: window.zanvoraGetAuthUser() }));
-          if (currentUser) {
-            try {
-              const pending = JSON.parse(localStorage.getItem("zanvora_pending_scores_v1") || "{}");
-              for (const [gId, val] of Object.entries(pending || {})) {
-                const num = Number(val);
-                if (gameDetails[gId] && Number.isFinite(num) && num >= 0) {
-                  const res = await window.zanvoraSubmitScore(gId, num);
-                  if (res?.ok) {
-                    delete pending[gId];
-                    localStorage.setItem("zanvora_pending_scores_v1", JSON.stringify(pending));
-                  }
-                }
-              }
-            } catch {}
-          }
-        });
+        onAuthStateChanged(auth,()=>applyUser(auth.currentUser),showLoginError);
+        // Accept returns from a login started on the previous version.
+        getRedirectResult(auth).then(refreshSession).catch(err=>{if(!auth.currentUser)showLoginError(err)});
       } catch (err) {
         const msg = `Error init Firebase: ${err?.code || err?.message || "unknown"}`;
         renderLeaderboardTable(msg);
@@ -2867,9 +2866,20 @@ $('zaOrderForm').onsubmit=async e=>{e.preventDefault();if(!user){alert('Silakan 
 function renderAdmin(){if(!admin)return;$('zaAdminQr').src=qr;$('zaPriceSettings').innerHTML=plans.map(p=>`<label>${p.name} (${p.days} hari) <input type="number" min="1000" max="10000000" step="100" data-price="${p.id}" value="${p.price}"></label>`).join('');const entries=Object.entries(orders).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));$('zaOrders').innerHTML=entries.length?entries.map(([id,o])=>`<div class="za-admin-row"><b>${esc(o.title)}</b> · ${esc(o.status)}<p>${esc(o.email)} · ${money(o.price)} · ${Number(o.days)} hari</p><p><a href="${esc(safeUrl(o.url)||'#')}" target="_blank" rel="noopener noreferrer">Tautan iklan</a> · ID ${esc(id)}</p><img src="${o.image||''}" alt="Banner"><img src="${o.proof||''}" alt="Bukti pembayaran"><p>${o.expiresAt?'Berakhir: '+new Date(o.expiresAt).toLocaleString('id-ID'):''}</p>${o.status==='pending'?`<button class="za-btn" data-approve="${id}">Setujui (dana sudah masuk)</button><button class="za-btn za-outline" data-reject="${id}">Tolak</button>`:''}${o.status==='active'?`<button class="za-btn za-outline" data-stop="${id}">Nonaktifkan</button>`:''}</div>`).join(''):'<p>Belum ada pesanan.</p>';
 $('zaOrders').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>act(b.dataset.approve,'approve'));$('zaOrders').querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>act(b.dataset.reject,'reject'));$('zaOrders').querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>act(b.dataset.stop,'stop'))}
 async function act(id,type){if(!admin||!orders[id])return;const o=orders[id];if(type==='approve'){const active=Object.values(ads).filter(a=>a.status==='active'&&a.expiresAt>Date.now()).length;if(active>=9){alert('Slot sponsor penuh (9 slot). Tunggu banner kedaluwarsa.');return}if(!confirm('Sudah periksa dana masuk dan konten iklan? Aktifkan '+o.title+'?'))return;const now=Date.now(),banner={title:o.title,description:o.description,url:o.url,image:o.image,uid:o.uid,status:'active',approvedAt:now,expiresAt:now+o.days*86400000};try{await update(ref(db),{[`zanvoraAds/banners/${id}`]:banner,[`zanvoraAds/orders/${id}/status`]:'active',[`zanvoraAds/orders/${id}/approvedAt`]:now,[`zanvoraAds/orders/${id}/expiresAt`]:banner.expiresAt});}catch(e){alert('Gagal: '+e.message)}}else{if(!confirm(type==='reject'?'Tolak pesanan ini?':'Nonaktifkan banner ini?'))return;try{await update(ref(db),{[`zanvoraAds/orders/${id}/status`]:type==='reject'?'rejected':'stopped',...(type==='stop'?{[`zanvoraAds/banners/${id}/status`]:'stopped'}:{})})}catch(e){alert('Gagal: '+e.message)}}}
-$('zaAdminOpen').onclick=()=>{renderAdmin();$('zaAdminDialog').showModal()};$('zaAdminClose').onclick=()=>$('zaAdminDialog').close();$('zaSaveQr').onclick=async()=>{if(!admin)return;try{const data=await imageData($('zaQrFile').files[0]);await set(ref(db,'zanvoraAds/config/qris'),data);alert('QRIS berhasil diperbarui.')}catch(e){alert(e.message)}};
+$('zaProfileAdmin').onclick=$('zaAdminOpen').onclick=()=>{if(!admin||!isAdmin(auth.currentUser))return;renderAdmin();$('zaAdminDialog').showModal()};$('zaAdminClose').onclick=()=>$('zaAdminDialog').close();$('zaSaveQr').onclick=async()=>{if(!admin)return;try{const data=await imageData($('zaQrFile').files[0]);await set(ref(db,'zanvoraAds/config/qris'),data);alert('QRIS berhasil diperbarui.')}catch(e){alert(e.message)}};
 $('zaSavePrices').onclick=async()=>{if(!admin)return;const v={};for(const p of plans){const n=Number(document.querySelector(`[data-price="${p.id}"]`).value);if(!Number.isInteger(n)||n<1000||n>10000000){alert('Harga tidak valid.');return}v[p.id]=n}try{await set(ref(db,'zanvoraAds/config/prices'),v);alert('Harga berhasil disimpan.')}catch(e){alert(e.message)}};
-onAuthStateChanged(auth,u=>{user=u;admin=isAdmin(u);$('zaAdminOpen').hidden=!admin;if(admin){onValue(ref(db,'zanvoraAds/orders'),s=>{orders=s.val()||{};renderAdmin()},e=>{$('zaAdminStatus').textContent=e.message})}});
+let stopOrders=null;
+onAuthStateChanged(auth,u=>{
+  stopOrders?.();stopOrders=null;
+  user=u;admin=isAdmin(u);orders={};
+  $('zaAdminDialog').close();
+  $('zaOrders').replaceChildren();
+  $('zaAdminStatus').textContent='';
+  $('zaProfileAdmin').hidden=$('zaAdminOpen').hidden=!admin;
+  if(admin)stopOrders=onValue(ref(db,'zanvoraAds/orders'),s=>{
+    if(admin && auth.currentUser?.uid===u.uid){orders=s.val()||{};renderAdmin()}
+  },e=>{$('zaAdminStatus').textContent=e.message});
+});
 onValue(ref(db,'zanvoraAds/config'),s=>{const v=s.val()||{};qr=typeof v.qris==='string'&&v.qris.startsWith('data:image/')?v.qris:qrDefault;$('zaQrImage').src=qr;$('zaAdminQr').src=qr;plans=defaults.map(p=>({...p,price:Number.isInteger(v.prices?.[p.id])?v.prices[p.id]:p.price}));renderPlans()},e=>{console.warn('Zanvora Ads config:',e.message);$('zaQrImage').src=qrDefault;renderPlans()});
 onValue(ref(db,'zanvoraAds/banners'),s=>{ads=s.val()||{};renderSlider()},e=>console.warn('Zanvora Ads banners:',e.message));renderPlans();renderSlider();
 </script></body>
