@@ -629,10 +629,10 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
           <button class="btn-auth" type="button" id="googleLoginBtn">Masuk dengan Google</button>
         </div>
 <button type="button" id="zaProfileAdmin" hidden>⚙️ Dashboard Admin</button>
-<button type="button" id="zaCheck" hidden>Cek akses admin · v2.1</button>
+<button type="button" id="zaCheck" hidden>Cek akses admin · v2.2</button>
 <details id="accountInfo" hidden style="margin:10px 0;overflow-wrap:anywhere;font-size:13px">
-<summary style="cursor:pointer;font-weight:650">Detail akun · v2.1</summary>
-<p id="sessionDetail" style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;user-select:text;line-height:1.6"></p><button type="button" class="btn-auth secondary" id="copyUid">Salin UID lengkap</button><button type="button" class="btn-auth secondary" id="refreshIdentity">Periksa token Firebase</button><p id="identityCheck" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+<summary style="cursor:pointer;font-weight:650">Detail akun · v2.2</summary>
+<label for="fullFirebaseUid" style="display:block;text-align:left">UID Firebase lengkap</label><textarea id="fullFirebaseUid" readonly rows="2" style="box-sizing:border-box;width:100%;max-width:100%;text-align:left;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;word-break:break-all;font:12px monospace;resize:none" spellcheck="false"></textarea><p id="sessionDetail" style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;user-select:text;line-height:1.6"></p><button type="button" class="btn-auth secondary" id="copyUid">Salin UID lengkap</button><button type="button" class="btn-auth secondary" id="refreshIdentity">Periksa token Firebase</button><p id="identityCheck" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
 <button type="button" class="btn-auth secondary" id="pickGoogle">Ganti akun Google</button>
 </details>
 <small id="loginStatus" role="status" style="display:block;overflow-wrap:anywhere"></small><hr>
@@ -698,7 +698,7 @@ html[data-dark] header a.brand .brand-word small { color: #bca8ff !important; }
 <dialog class="za-dialog" id="zaOrderDialog"><h2>📢 Pasang Iklan Zanvora</h2><p class="za-note">Pilih durasi, isi detail, lalu bayar dengan QRIS. Aktivasi setelah pembayaran diperiksa admin.</p>
 <p id="adSession" role="status">Memeriksa sesi Firebase…</p><button type="button" class="za-btn za-outline" id="adAuth">Masuk / periksa akun Google</button><form id="zaOrderForm"><div class="za-plans" id="zaPlans"></div><label for="zaTitle">Judul game / brand</label><input id="zaTitle" maxlength="70" required><label for="zaUrl">Link tujuan (https://)</label><input id="zaUrl" type="url" placeholder="https://" required><label for="zaDescription">Deskripsi singkat</label><textarea id="zaDescription" maxlength="220" required></textarea><label for="zaImage">Gambar banner (JPG/PNG/WebP, maks. 300 KB setelah kompresi)</label><input id="zaImage" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Gunakan gambar yang kamu miliki hak penggunaannya.</p><h3>Pembayaran QRIS</h3><img class="za-qris" id="zaQrImage" alt="QRIS pembayaran Zanvora"><p id="zaPaySummary" style="text-align:center;font-weight:700"></p><p class="za-note">Penerima QRIS: Warung Minuman Fauza... Periksa nama penerima saat membayar. QRIS statis: masukkan nominal sesuai paket secara manual.</p><label for="zaProof">Bukti pembayaran (JPG/PNG/WebP)</label><input id="zaProof" type="file" accept="image/png,image/jpeg,image/webp" required><p class="za-note">Bukti transfer bukan konfirmasi otomatis. Admin memeriksa dana masuk sebelum menyetujui.</p><p id="zaWait" class="za-note">Maksimal satu pesanan setiap 5 menit per akun.</p><p id="zaOrderStatus" class="za-status" role="status"></p><div class="za-actions"><button type="button" class="za-btn za-outline" id="zaOrderClose">Batal</button><button type="submit" class="za-btn" id="zaSubmit" disabled>Kirim Pesanan</button></div></form></dialog>
 <dialog class="za-dialog" id="zaCheckDialog" aria-labelledby="zaCheckTitle">
-<h2 id="zaCheckTitle">Akses admin · v2.1</h2>
+<h2 id="zaCheckTitle">Akses admin · v2.2</h2>
 <p id="zaIdentity" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 <p id="zaReason" role="status"></p>
 <div class="za-actions"><button class="za-btn" id="zaRetry">Periksa ulang</button>
@@ -2664,7 +2664,7 @@ updateGames();
     async function loginGoogle(force=false) {
       if(isLoggingIn)return;
       if(!authReady || !provider){loginMessage("Masih menghubungkan ke Firebase. Coba lagi sebentar.");return}
-      if(auth.currentUser&&!auth.currentUser.isAnonymous&&force!==true){refreshSession();return}
+      if(auth.currentUser&&!auth.currentUser.isAnonymous&&force!==true){refreshSession();window.zvCommerceSync?.();return}
       isLoggingIn=true;
       loginMessage("Menunggu konfirmasi Google…");
       try {
@@ -2672,6 +2672,7 @@ updateGames();
         const result=await signInWithPopup(auth,provider);
         if(!result.user || result.user.uid!==auth.currentUser?.uid) throw {code:"session-missing"};
         refreshSession();
+        window.zvCommerceSync?.();
         loginMessage("");
         window.zanvoraShowToast?.("Berhasil masuk dengan Google.");
       } catch(err) {
@@ -3087,7 +3088,7 @@ function modalStatus(text){
  tick();gameReady();
 }
 async function checkModal(interactive){
- if(authCheck?.uid===auth.currentUser?.uid)return authCheck.promise;
+ if(authCheck && authCheck.uid===auth.currentUser?.uid)return authCheck.promise;
  if(!auth.currentUser||auth.currentUser.isAnonymous||(interactive&&sessionProvider&&sessionProvider!=='google.com')){
    if(!interactive){modalStatus('Masuk dengan Google untuk melanjutkan.');return false}
    // Call popup directly from the tap, without waiting for a network request first.
@@ -3105,9 +3106,11 @@ function validSession(){
  return !!(sessionUID && user && !user.isAnonymous && sessionUID===user.uid && user.uid===auth.currentUser?.uid);
 }
 function showSessionDetail(u){
+ $('fullFirebaseUid').value=u?.uid||'';
  $('sessionDetail').textContent=!u?'':[
-   u.email||'Akun tanpa email',
+   u.email||u.providerData?.find(p=>p.providerId==='google.com')?.email||'Email tidak tersedia',
    'UID: '+u.uid+' ('+u.uid.length+' karakter)',
+   'Awalan UID: '+u.uid.slice(0,2),
    'Akses: '+(isAdmin(u)?'Admin Zanvora':'Pengguna biasa'),
    'Provider: '+(sessionProvider||u.providerData?.map(p=>p.providerId).join(', ')||'belum diperiksa'),
    'Email Firebase: '+(emailConfirmed===null?'belum diperiksa':emailConfirmed?'terverifikasi':'belum terverifikasi')
@@ -3130,7 +3133,7 @@ function sessionError(msg){
 }
 function requireGoogle(){
  const uid=auth.currentUser?.uid;
- if(googleCheck?.uid===uid)return googleCheck.promise;
+ if(googleCheck && googleCheck.uid===uid)return googleCheck.promise;
  const entry={uid};googleCheck=entry;entry.promise=verifyGoogle().finally(()=>{if(googleCheck===entry)googleCheck=null});return entry.promise;
 }
 async function verifyGoogle(){
@@ -3140,7 +3143,7 @@ async function verifyGoogle(){
    syncAccess();
    const u=auth.currentUser;
    if(!u||u.isAnonymous)return false;
-   const check=t=>t.claims?.firebase?.sign_in_provider==='google.com';
+   const check=t=>(t.claims?.firebase?.sign_in_provider||t.signInProvider)==='google.com';
    let info=await bounded(u.getIdTokenResult());
    if(!check(info)){
      await bounded(u.reload());
@@ -3149,7 +3152,7 @@ async function verifyGoogle(){
    }
    if(auth.currentUser?.uid!==u.uid)return false;
    syncAccess();
-   if(info.claims?.sub!==u.uid){sessionUID=null;sessionEmail='';sessionError('UID token tidak cocok dengan sesi. Pilih Ganti akun Google.');return false;}
+   if((info.claims?.sub||info.claims?.user_id)!==u.uid){sessionUID=null;sessionEmail='';sessionError('UID token tidak cocok dengan sesi. Pilih Ganti akun Google.');return false;}
    if(!check(info)){
      sessionEmail='';sessionUID=null;
      sessionProvider=info.signInProvider||info.claims?.firebase?.sign_in_provider||'tidak diketahui';
